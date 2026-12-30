@@ -397,7 +397,7 @@ export default function Settings() {
               </section>
             </div>
             {team ? (
-              <section className="iam-list">
+              <section>
                 <h2>
                   Anggota tim <span>{team.members.length}</span>
                 </h2>

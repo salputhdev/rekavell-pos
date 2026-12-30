@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { auth } from "../apps/api/server";
 import { grant, b, isolated } from "./fixtures";
 import { db, scoped } from "../packages/db/index";
+import { audit } from "./axe";
 assert.equal(process.env.FIXTURE_MODE, "isolated");
 const body = {
   email: randomUUID() + "@example.org",
@@ -41,6 +42,7 @@ try {
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       await page.waitForTimeout(400);
+      await audit(page, `masuk ${width} ${colorScheme}`);
       if (process.env.SHOTS)
         await page.screenshot({
           animations: "disabled",
@@ -54,6 +56,7 @@ try {
     );
     await login.click();
     await page.getByText(/alamat email yang valid/).waitFor();
+    await audit(page, `validasi ${width}`);
     await email.fill(body.email);
     await pass.fill("invalid-password");
     await page.getByLabel("Lihat kata sandi").click();
@@ -73,6 +76,27 @@ try {
       assert(box && box.height >= 44 && box.y + box.height <= 740);
       await apply.tap();
       await draft.fill("Hanya untuk A");
+      for (const colorScheme of ["dark", "light"] as const) {
+        await page.emulateMedia({ colorScheme });
+        await page.waitForTimeout(400);
+        await audit(page, `akses ${width} ${colorScheme}`);
+      }
+      // A failed check locks the screen without destroying unsaved work.
+      await page.route("**/api/v1/session", (route) =>
+        route.fulfill({ status: 503, body: "{}" }),
+      );
+      await page.getByText("Akses terkunci").waitFor({ timeout: 10000 });
+      assert.equal(await draft.isVisible(), false);
+      assert.equal(await apply.isVisible(), false);
+      await audit(page, `terkunci ${width}`);
+      if (process.env.SHOTS)
+        await page.screenshot({
+          path: process.env.SHOTS + "/" + width + "-locked.png",
+        });
+      await page.unroute("**/api/v1/session");
+      await page.getByRole("button", { name: "Periksa kembali" }).tap();
+      await draft.waitFor();
+      assert.equal(await draft.inputValue(), "Hanya untuk A");
       await picker.selectOption({ label: "Usaha B · B" });
       await apply.focus();
       await page.keyboard.press("Enter");
@@ -120,6 +144,7 @@ try {
     );
     await page.reload();
     await page.getByText(/belum dapat diperiksa/).waitFor();
+    await audit(page, `gagal ${width}`);
     await page.unroute("**/api/v1/session");
     await page.getByText("Periksa kembali").click();
     await email.waitFor();

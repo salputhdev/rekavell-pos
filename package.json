@@ -62,6 +62,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/swagger-ui-express": "^4",
+    "axe-core": "^4.14.1",
     "esbuild": "^0.27",
     "openapi-typescript": "^7",
     "playwright": "^1.56",

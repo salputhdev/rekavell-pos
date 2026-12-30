@@ -148,3 +148,30 @@ Respons hilang, worker dan Redis dimatikan paksa, antrean kosong dan sinyal Sock
 - Hanya `document.created` yang memiliki konsumen. Event lain, seperti `tenant.created`, tersimpan sebagai `ready` sampai konsumennya dibangun di FR-AUD.
 - Pencarian transaksi dengan ID asal terbukti di database. Rute `getOperation` menjadi bagian FR-CSH.
 - UAT-08, UAT-15 dan UAT-23 penuh menunggu modul penerimaan, kasir dan QRIS.
+
+## INI-08 · 30 Desember 2026
+
+`rv.css` dan `icons.css` identik dengan ekspor Rekavell Studio 1.9. Checksum ketiga aset diperiksa CI lewat `docs/Design.sha256`. Peta komponen ada di `docs/Design.md`.
+
+### Celah yang ditutup
+| Celah | Perbaikan |
+|---|---|
+| Satu pemeriksaan sesi gagal (tiap 4 detik) membongkar layar dan menghapus catatan yang sedang diketik | Layar menampilkan Akses terkunci dan isian kembali sesudah koneksi pulih, sesuai alternatif `getSession` di Review-RC2. Sesi berakhir, peran dicabut dan pergantian usaha tetap menghapus isian |
+| `--text-danger` tidak ada di Studio, sehingga galat halaman tim tampil dengan warna teks biasa | Memakai `--danger-foreground` |
+| Penanda langkah memakai warna primitif dan putih tetap | Memakai `--action-primary-background` dan `--action-primary-foreground` |
+| Galat server saat masuk ditampilkan sebagai sandi salah | Pesan terpisah untuk status 500 ke atas |
+
+### Hasil
+- `tests/design.test.ts`: tidak ada token, kelas atau ikon tanpa definisi. Tidak ada warna mentah atau primitif di CSS lokal.
+- `tests/axe.ts`: nol pelanggaran WCAG 2.1 A dan AA yang dapat dideteksi axe, serta semua kontrol minimal 44 px. Diuji pada 360, 768, 1024 dan 1440 px. Layar akses, masuk dan tim diuji terang dan gelap. Pendaftaran diuji terang di semua langkah dan gelap di profil usaha.
+- Audit diuji dengan cacat sengaja: kontras rendah, isian tanpa label, tombol kecil dan tombol ikon tanpa nama ditolak.
+- Pergantian usaha A ke B dengan draf, muat ulang, pencabutan peran dan sesi tetap lulus.
+- `scripts/native-qa.sh` lulus pada salinan dengan port 55433 dan 56380.
+
+`axe-core` 4.14 (MPL-2.0) hanya dependensi pengembangan dan tidak ikut ke aplikasi.
+
+### Terbuka
+- `data-brand` belum dipasang, sehingga tampilan memakai palet dasar Studio. Studio punya tema `toko`, `restoran` dan lainnya. Perlu keputusan pemilik.
+- Halaman pendaftaran dan tim masih mengosongkan layar saat koneksi putus sesaat. Tinjau di UI-ORG dan UI-IAM.
+- CSS kedua halaman itu masih memakai ukuran `px` langsung, bukan token jarak dan huruf Studio. Tautan "Terima undangan staf" terlalu rapat dengan label Nama usaha.
+- Uji pembaca layar dan perangkat fisik belum dilakukan. UAT-10 dan UAT-44 menunggu modul kasir dan alat merchant.

@@ -1,3 +1,4 @@
+import { audit } from "./axe";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { randomUUID as uuid } from "node:crypto";
@@ -30,6 +31,7 @@ try {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
+      await audit(page, `${step} ${width}`);
       if (shots)
         await page.screenshot({
           path: shots + "/" + width + "-" + step + ".png",
@@ -39,6 +41,7 @@ try {
     };
     await page.goto(process.env.APP_ORIGIN + "/start");
     await title("Buat akun pemilik");
+    await audit(page, `daftar ${width}`);
     const email = uuid() + "@example.org",
       password = uuid();
     const enter = async () => {
