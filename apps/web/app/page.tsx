@@ -95,7 +95,9 @@ function Session() {
             ? "Belum berhasil keluar. Coba lagi."
             : r.status === 429
               ? "Terlalu banyak percobaan. Tunggu sebentar."
-              : "Gagal masuk. Periksa email dan kata sandi, lalu coba lagi.",
+              : r.status >= 500
+                ? "Layanan belum dapat dihubungi. Coba lagi."
+                : "Gagal masuk. Periksa email dan kata sandi, lalu coba lagi.",
         );
         return;
       }
@@ -109,7 +111,7 @@ function Session() {
     }
   }
   if (q.isPending) return <p role="status">Memeriksa sesi…</p>;
-  if (q.isError)
+  if (q.isError && !q.data)
     return (
       <>
         <p role="alert">
@@ -129,19 +131,35 @@ function Session() {
   if (q.data)
     return (
       <>
-        <h1>Sesi aktif</h1>
-        {!pending && (
-          <Access
-            key={q.data.subject_id}
-            session={q.data}
-            refresh={q.refetch}
-          />
+        <h1>{q.isError ? "Akses terkunci" : "Sesi aktif"}</h1>
+        {q.isError && (
+          <>
+            <p role="alert">
+              Sesi belum dapat diperiksa. Isian Anda masih tersimpan dan tampil
+              lagi setelah koneksi pulih.
+            </p>
+            <Action onClick={() => q.refetch()} disabled={q.isFetching}>
+              <Icon name="refresh-cw" />
+              <span>Periksa kembali</span>
+            </Action>
+          </>
         )}
-        {"mfa_enabled" in q.data && typeof q.data.mfa_enabled === "boolean" && (
-          <a className="btn" data-v="outline" href="/settings">
-            Tim dan akses
-          </a>
-        )}
+        {/* Hide, not unmount: a dropped poll must not discard unsaved work. */}
+        <div className={q.isError ? "hidden" : "contents"}>
+          {!pending && (
+            <Access
+              key={q.data.subject_id}
+              session={q.data}
+              refresh={q.refetch}
+            />
+          )}
+          {"mfa_enabled" in q.data &&
+            typeof q.data.mfa_enabled === "boolean" && (
+              <a className="btn" data-v="outline" href="/settings">
+                Tim dan akses
+              </a>
+            )}
+        </div>
         {warning}
         <Action variant="outline" disabled={pending} onClick={() => change()}>
           <Icon name="log-out" />

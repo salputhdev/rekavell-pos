@@ -89,8 +89,8 @@
   color: var(--text-primary);
 }
 .rv .org li[aria-current] > span {
-  background: var(--blue-600);
-  color: white;
+  background: var(--action-primary-background);
+  color: var(--action-primary-foreground);
   border-color: transparent;
 }
 .rv .org li[data-done="true"] > span {

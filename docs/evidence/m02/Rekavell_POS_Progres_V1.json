@@ -105,6 +105,13 @@
         true
       ],
       "notes": "30-12-2026. Replay paralel, konflik isi, rollback tiap langkah dan pengiriman ganda lulus. Event gagal kini ditunda lalu dead, tidak menyumbat antrean. Terbuka: konsumen event lain di FR-AUD. docs/evidence/m02/README.md"
+    },
+    "INI-08": {
+      "checks": [
+        true,
+        true
+      ],
+      "notes": "30-12-2026. Aset identik Studio 1.9. Empat lebar, dua tema, axe nol pelanggaran, sasaran 44 px. Koneksi putus kini mengunci layar tanpa menghapus isian. Terbuka: data-brand, pembaca layar, perangkat fisik. docs/evidence/m02/README.md"
     }
   }
 }

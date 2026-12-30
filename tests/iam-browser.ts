@@ -1,3 +1,4 @@
+import { audit } from "./axe";
 import { chromium, type Page } from "playwright";
 import assert from "node:assert/strict";
 import { randomUUID as uuid } from "node:crypto";
@@ -90,7 +91,13 @@ try {
   await owner.getByLabel(/Alasan pencabutan/).waitFor();
   for (const width of [360, 768, 1024, 1440]) {
     await owner.setViewportSize({ width, height: 900 });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await owner.emulateMedia({ colorScheme });
+      await wait(400);
+      await audit(owner, `tim ${width} ${colorScheme}`);
+    }
     await owner.emulateMedia({ colorScheme: width === 768 ? "dark" : "light" });
+    await wait(400);
     assert(
       await owner.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
