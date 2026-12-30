@@ -239,6 +239,8 @@ Hanya pemulihan lokal dengan data sintetis. Staging, R2 dan pemantauan tetap di 
 ### Uji atas pengujian
 Latihan menolak enam kerusakan sengaja: penolakan salinan di `guard()` dihapus, salinan tidak ditandai hanya-baca, satu baris berubah, hak DELETE audit bocor, FORCE RLS mati dan sandi tidak dirotasi. Tanpa kerusakan, latihan lulus lagi.
 
+CI pertama di PR #82 gagal karena `docker compose exec` membutuhkan `PG_PASSWORD` (run 52773941004). Uji ulang jalur Docker lalu menemukan bahwa image PostgreSQL menerima koneksi loopback tanpa sandi, sehingga rotasi sandi tidak benar-benar teruji. Klaster pemulihan kini mewajibkan SCRAM.
+
 ### Terbuka
 - Pembayaran eksternal belum ada di kode, sehingga pemblokirannya belum dapat diuji. Ulangi latihan ini saat FR-QRP menambahkan penyedia.
 - Penulisan dihentikan selama latihan. RPO belum terukur, dan waktu pemulihan data kecil ini bukan bukti RTO.

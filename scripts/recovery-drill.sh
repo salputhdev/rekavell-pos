@@ -24,7 +24,7 @@ source_pwd=${MIGRATION_URL#postgres://postgres:}
 source_pwd=${source_pwd%%@*}
 rw='-c default_transaction_read_only=off'
 if [[ ${DRILL_DOCKER:-} == 1 ]];then
-  src(){ docker compose exec -T postgres env PGUSER=postgres "$@"; }
+  src(){ docker compose --env-file .env.localdev exec -T postgres env PGUSER=postgres "$@"; }
   dst(){ docker exec -i -e PGOPTIONS -e PGPASSWORD -e PGUSER="${PGUSER:-postgres}" -e PGHOST=127.0.0.1 "$box" "$@"; }
 else
   src(){ env PGHOST=127.0.0.1 PGPORT=55432 PGUSER=postgres PGPASSWORD="$source_pwd" "$@"; }
@@ -39,7 +39,8 @@ src pg_dump "$name" | text >"$tmp/before"
 src pg_dump -Fc "$name" >"$tmp/archive"
 start=$(node -p 'Date.now()')
 if [[ ${DRILL_DOCKER:-} == 1 ]];then
-  box=$(POSTGRES_PASSWORD=$admin docker run -d -e POSTGRES_PASSWORD -p 127.0.0.1:55439:5432 postgres:17)
+  # The image trusts loopback by default, which would hide a failed rotation.
+  box=$(POSTGRES_PASSWORD=$admin docker run -d -e POSTGRES_PASSWORD -e POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 -p 127.0.0.1:55439:5432 postgres:17)
   for _ in {1..60};do if dst pg_isready -q;then break;fi;sleep .5;done
 else
   printf '%s\n' "$admin" >"$tmp/pwd"
