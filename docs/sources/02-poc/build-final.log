@@ -1,0 +1,41 @@
+$ pnpm generate && turbo run build
+$ openapi-typescript packages/contract/openapi.json -o packages/contract/schema.d.ts
+✨ openapi-typescript 7.13.0
+🚀 packages/contract/openapi.json → packages/contract/schema.d.ts [321.4ms]
+
+   • turbo 2.11.17
+   • Packages in scope: @pos/api, @pos/contract, @pos/db, @pos/web
+   • Running build in 4 packages
+   • Remote caching disabled
+
+@pos/api:build: cache miss, executing 0806c785d647f842
+@pos/web:build: cache hit, replaying logs 92dc3fb012396668
+@pos/web:build: $ next build --webpack && node sw-build.mjs
+@pos/web:build: ▲ Next.js 16.5.3 (webpack)
+@pos/web:build: ✓ Running next.config.mjs took 28ms
+@pos/web:build: - Experiments (use with caution):
+@pos/web:build:   · cpus: 2
+@pos/web:build: 
+@pos/web:build:   Creating an optimized production build ...
+@pos/web:build: ✓ Compiled successfully in 5.9s
+@pos/web:build:   Running TypeScript ...
+@pos/web:build:   Finished TypeScript in 3.6s ...
+@pos/web:build:   Collecting page data using 2 workers ...
+@pos/web:build:   Generating static pages using 2 workers (0/3) ...
+@pos/web:build: ✓ Generating static pages using 2 workers (3/3) in 191ms
+@pos/web:build:   Finalizing page optimization ...
+@pos/web:build:   Collecting build traces ...
+@pos/web:build: 
+@pos/web:build: Route (app)
+@pos/web:build: ┌ ○ /
+@pos/web:build: └ ○ /_not-found
+@pos/web:build: 
+@pos/web:build: 
+@pos/web:build: ○  (Static)  prerendered as static content
+@pos/web:build: 
+@pos/api:build: $ tsc --noEmit -p ../../tsconfig.json
+
+ Tasks:    2 successful, 2 total
+Cached:    1 cached, 2 total
+  Time:    4.455s 
+

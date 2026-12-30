@@ -1,0 +1,98 @@
+$ sh tests/verify.sh
+rk_poc_test_1798440619602 [ { postgres: '17.9', forced_rls: '142' } ]
+Seeded A1 A2 / A3 / B1
+
+ RUN  v4.1.12 /workspace/scratch/2a979ef68300/poc
+
+ ✓ tests/flow.test.ts > RLS · no context, rollback, two tenants and two outlets 92ms
+stdout | tests/flow.test.ts > UAT 10, 11, 13–15 · discount version, underpayment, simultaneous retries, lost reply and ledger
+cash A1-01-C00101 {
+  cash: '242000',
+  stock: 46,
+  held: 20,
+  reserved: 0,
+  receipts: 1,
+  ack: '0'
+} {
+  hpp: '32200',
+  pays: '1',
+  allocations: '1',
+  events: '1',
+  audit: '1',
+  sold: 14
+}
+
+ ✓ tests/flow.test.ts > UAT 10, 11, 13–15 · discount version, underpayment, simultaneous retries, lost reply and ledger 290ms
+ ✓ tests/flow.test.ts > QRIS 19, 21–23 · mock QRIS, mismatch, no cash change, repeated settlement and late pending 114ms
+stdout | tests/flow.test.ts > QRIS 25–26 · timeout kept, verified expiry, second receipt unapplied
+two references { n: '2', applied: '3500', received: '7000', review: '1' }
+
+stdout | tests/flow.test.ts > UAT 49 · separate registers compete for the last free unit
+race [ 'paid', 'STOCK_CONFLICT' ] {
+  cash: '333000',
+  stock: 20,
+  held: 20,
+  reserved: 0,
+  receipts: 3,
+  ack: '0'
+}
+
+ ✓ tests/flow.test.ts > QRIS 25–26 · timeout kept, verified expiry, second receipt unapplied 152ms
+ ✓ tests/flow.test.ts > UAT 49 · separate registers compete for the last free unit 87ms
+stdout | tests/flow.test.ts > UAT 39 · gap, conflict, 20 receipts and two prefix replays
+replay A1 { n: 20, revenue: '70000', delta: -20 } 605 ms incl. duplicate requests
+
+ ✓ tests/flow.test.ts > UAT 39 · gap, conflict, 20 receipts and two prefix replays 661ms
+stdout | tests/flow.test.ts > 100 receipts · second outlet, continuous ACK, reconciled ledger
+replay A3 { n: 100, revenue: '350000', delta: -100 } 2493 ms incl. duplicate requests
+
+ ✓ tests/flow.test.ts > 100 receipts · second outlet, continuous ACK, reconciled ledger 2523ms
+ ✓ tests/flow.test.ts > Stock ledger reconciles to every balance across both tenants 6ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  13:50:22
+   Duration  5.77s (transform 248ms, setup 0ms, import 1.48s, tests 4.07s, environment 0ms)
+
+rk_poc_test_1798440628362 [ { postgres: '17.9', forced_rls: '142' } ]
+Seeded A1 A2 / A3 / B1
+
+ RUN  v4.1.12 /workspace/scratch/2a979ef68300/poc
+
+stdout | tests/dual.test.ts > UAT 50 · separate grants, overrun and swapped sync order
+order 12 {
+  stock: 53,
+  held: 0,
+  carrying_value: '121900',
+  receipts: '7',
+  revenue: '24500'
+}
+
+ ✓ tests/dual.test.ts > UAT 50 · separate grants, overrun and swapped sync order 411ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:50:30
+   Duration  1.41s (transform 142ms, setup 0ms, import 794ms, tests 413ms, environment 0ms)
+
+rk_poc_test_1798440632081 [ { postgres: '17.9', forced_rls: '142' } ]
+Seeded A1 A2 / A3 / B1
+
+ RUN  v4.1.12 /workspace/scratch/2a979ef68300/poc
+
+stdout | tests/dual.test.ts > UAT 50 · separate grants, overrun and swapped sync order
+order 21 {
+  stock: 53,
+  held: 0,
+  carrying_value: '121900',
+  receipts: '7',
+  revenue: '24500'
+}
+
+ ✓ tests/dual.test.ts > UAT 50 · separate grants, overrun and swapped sync order 577ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:50:34
+   Duration  1.79s (transform 112ms, setup 0ms, import 797ms, tests 581ms, environment 0ms)
+

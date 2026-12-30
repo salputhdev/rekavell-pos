@@ -1,0 +1,52 @@
+name: Foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server nginx
+          sha256sum -c docs/BASELINE.sha256
+          sha256sum -c docs/Design.sha256
+          pip install -r packages/contract/requirements.txt
+          python packages/contract/verify_contract.py
+          pnpm install --frozen-lockfile
+          pnpm generate
+          git diff --exit-code packages/contract/schema.d.ts
+          pnpm lint
+          python scripts/validate.py
+          bash scripts/type-probe.sh
+          pnpm test
+          pnpm build
+          pnpm exec playwright install --with-deps chromium
+          bash scripts/local.sh init
+          bash scripts/local.sh test
+          bash scripts/restore-local.sh
+          (
+            set -a
+            source .env.localdev
+            set +a
+            docker compose exec -T postgres createdb -U postgres rekavell_org
+            export APP_ORIGIN=http://127.0.0.1:3100 FIXTURE_MODE=isolated REDIS_URL=redis://127.0.0.1:56379
+            export MIGRATION_URL="postgres://postgres:$PG_PASSWORD@127.0.0.1:55432/rekavell_org"
+            export DATABASE_URL="postgres://pos_runtime:$RUNTIME_PASSWORD@127.0.0.1:55432/rekavell_org"
+            bash scripts/test-org.sh
+          )
+          python -m venv "$RUNNER_TEMP/obj"
+          source "$RUNNER_TEMP/obj/bin/activate"
+          pip install -r ops/requirements.txt
+          bash scripts/object-drill.sh

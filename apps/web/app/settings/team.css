@@ -1,0 +1,188 @@
+.rv .iam {
+  min-height: 100svh;
+  background: var(--surface-app);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  padding-bottom: 56px;
+}
+.rv .iam header {
+  background: var(--surface-default);
+  border-bottom: 1px solid var(--border-default);
+}
+.rv .iam header div,
+.rv .iam header strong,
+.rv .iam-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rv .iam header div,
+.rv .iam-wrap {
+  width: min(980px, 90%);
+  margin: auto;
+}
+.rv .iam header div {
+  height: 70px;
+  justify-content: space-between;
+}
+.rv .iam header strong {
+  font-size: 17px;
+  letter-spacing: -0.04em;
+}
+.rv .iam a,
+.rv .iam .link,
+.rv .iam summary {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-link);
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  gap: 6px;
+}
+.rv .iam p {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.rv .iam .eyebrow {
+  margin-top: 44px;
+  font-size: 12px;
+  color: var(--text-link);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+.rv .iam h1 {
+  font-size: 30px;
+  line-height: 1.35;
+  margin: 6px 0;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+}
+.rv .iam h2 {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+}
+.rv .iam-grid,
+.rv .iam-column,
+.rv .iam form,
+.rv .iam section,
+.rv .iam aside {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 16px;
+}
+.rv .iam-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  margin-top: 26px;
+  align-items: start;
+  gap: 24px;
+  border: none;
+  padding: 0;
+}
+.rv .iam section,
+.rv .iam aside {
+  padding: 26px;
+  background: var(--surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.rv .iam aside {
+  background: var(--surface-subtle);
+  max-width: 430px;
+}
+.rv .iam aside i {
+  color: var(--text-link);
+  font-size: 24px;
+}
+.rv .iam form {
+  margin-top: 8px;
+}
+.rv .iam .inp,
+.rv .iam .btn {
+  min-height: 44px;
+  font-size: 15px;
+}
+.rv .iam article {
+  border-top: 1px solid var(--border-default);
+  padding-top: 16px;
+  margin-top: 8px;
+}
+.rv .iam-user > i,
+.rv .iam h2 span {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-hover);
+  color: var(--text-link);
+  font-style: normal;
+  font-weight: 650;
+}
+.rv .iam h2 span {
+  height: 26px;
+  min-width: 26px;
+  font-size: 13px;
+  margin-left: 4px;
+}
+.rv .iam details form {
+  background: var(--surface-subtle);
+  padding: 16px;
+  border-radius: 10px;
+}
+.rv .iam code,
+.rv .iam p.iam-info,
+.rv .iam p.iam-alert {
+  padding: 14px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  background: var(--surface-default);
+  color: var(--text-link);
+  margin-top: 12px;
+  border: 1px solid var(--border-default);
+}
+.rv .iam p.iam-alert {
+  color: var(--text-danger, var(--text-primary));
+}
+.rv .iam code {
+  background: var(--surface-subtle);
+  font-family: var(--font-mono);
+  user-select: all;
+}
+.rv .iam :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (max-width: 740px) {
+  .rv .iam-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .rv .iam section,
+  .rv .iam aside {
+    padding: 18px;
+  }
+  .rv .iam .eyebrow {
+    margin-top: 24px;
+  }
+  .rv .iam header strong {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .rv .iam header div {
+    height: 60px;
+  }
+  .rv .iam h1 {
+    font-size: 25px;
+  }
+  .rv .iam .inp {
+    font-size: 16px;
+  }
+}

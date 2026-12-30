@@ -1,0 +1,445 @@
+﻿domain,table,columns,target,target_columns,nullable
+A,onboarding_step,tenant_id,tenant,id,False
+A,membership,tenant_id,tenant,id,False
+A,outlet,tenant_id,tenant,id,False
+A,outlet_policy,tenant_id,tenant,id,False
+A,outlet_policy,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+A,role_assignment,tenant_id,tenant,id,False
+A,role_assignment,"tenant_id, membership_id",membership,"tenant_id, id",False
+A,role_assignment,"tenant_id, outlet_id",outlet,"tenant_id, id",True
+A,session_revocation,tenant_id,tenant,id,False
+A,session_revocation,"tenant_id, membership_id",membership,"tenant_id, id",False
+A,approval,tenant_id,tenant,id,False
+A,approval,"tenant_id, document_id",document,"tenant_id, id",False
+A,approval,"tenant_id, requester_id",membership,"tenant_id, id",False
+A,approval,"tenant_id, approver_id",membership,"tenant_id, id",True
+A,approval_use,tenant_id,tenant,id,False
+A,approval_use,"tenant_id, approval_id",approval,"tenant_id, id",False
+A,approval_use,"tenant_id, operation_id",operation,"tenant_id, id",False
+A,approval_use,"tenant_id, used_by_id",membership,"tenant_id, id",False
+B,register,tenant_id,tenant,id,False
+B,register,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+B,drawer,tenant_id,tenant,id,False
+B,drawer,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+B,device,tenant_id,tenant,id,False
+B,pair_token,tenant_id,tenant,id,False
+B,pair_token,"tenant_id, register_id",register,"tenant_id, id",False
+B,device_binding,tenant_id,tenant,id,False
+B,device_binding,"tenant_id, device_id",device,"tenant_id, id",False
+B,device_binding,"tenant_id, register_id, outlet_id",register,"tenant_id, id, outlet_id",False
+B,device_binding,"tenant_id, drawer_id, outlet_id",drawer,"tenant_id, id, outlet_id",False
+B,device_binding,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+B,device_binding,"tenant_id, pair_token_id, register_id",pair_token,"tenant_id, id, register_id",False
+B,device_epoch,tenant_id,tenant,id,False
+B,device_epoch,"tenant_id, binding_id, device_id, register_id, drawer_id, outlet_id",device_binding,"tenant_id, id, device_id, register_id, drawer_id, outlet_id",False
+B,device_epoch,"tenant_id, device_id",device,"tenant_id, id",False
+B,device_epoch,"tenant_id, register_id",register,"tenant_id, id",False
+B,device_epoch,"tenant_id, drawer_id",drawer,"tenant_id, id",False
+B,device_epoch,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+B,shift,tenant_id,tenant,id,False
+B,shift,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+B,shift,"tenant_id, register_id",register,"tenant_id, id",False
+B,shift,"tenant_id, drawer_id",drawer,"tenant_id, id",False
+B,shift,"tenant_id, device_epoch_id, register_id, drawer_id, outlet_id",device_epoch,"tenant_id, id, register_id, drawer_id, outlet_id",False
+B,shift,"tenant_id, cashier_id",membership,"tenant_id, id",False
+B,opening_count,tenant_id,tenant,id,False
+B,opening_count,"tenant_id, shift_id",shift,"tenant_id, id",False
+B,closing_count,tenant_id,tenant,id,False
+B,closing_count,"tenant_id, shift_id",shift,"tenant_id, id",False
+B,closing_count,"tenant_id, counted_by_id",membership,"tenant_id, id",False
+B,shift_close,tenant_id,tenant,id,False
+B,shift_close,"tenant_id, shift_id",shift,"tenant_id, id",False
+B,shift_close,"tenant_id, reviewer_id",membership,"tenant_id, id",False
+B,day_close,tenant_id,tenant,id,False
+B,day_close,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+B,day_close,"tenant_id, closed_by_id",membership,"tenant_id, id",False
+B,discrepancy,tenant_id,tenant,id,False
+B,discrepancy,"tenant_id, document_id",document,"tenant_id, id",False
+B,discrepancy,"tenant_id, owner_id",membership,"tenant_id, id",True
+C,operation,tenant_id,tenant,id,False
+C,operation,"tenant_id, outlet_id",outlet,"tenant_id, id",True
+C,document,tenant_id,tenant,id,False
+C,document,"tenant_id, operation_id",operation,"tenant_id, id",False
+C,document,"tenant_id, outlet_id",outlet,"tenant_id, id",True
+C,attachment_link,tenant_id,tenant,id,False
+C,attachment_link,"tenant_id, document_id",document,"tenant_id, id",False
+C,attachment_link,"tenant_id, uploaded_by_id",membership,"tenant_id, id",False
+C,audit_event,tenant_id,tenant,id,False
+C,audit_event,"tenant_id, operation_id",operation,"tenant_id, id",True
+C,audit_event,"tenant_id, document_id",document,"tenant_id, id",True
+C,audit_event,"tenant_id, outlet_id",outlet,"tenant_id, id",True
+C,outbox,tenant_id,tenant,id,False
+C,outbox,"tenant_id, operation_id",operation,"tenant_id, id",False
+C,outbox,"tenant_id, outlet_id",outlet,"tenant_id, id",True
+C,consumer_inbox,tenant_id,tenant,id,False
+C,consumer_inbox,"tenant_id, outbox_id",outbox,"tenant_id, id",False
+C,notification_job,tenant_id,tenant,id,False
+C,notification_job,"tenant_id, audit_event_id",audit_event,"tenant_id, id",False
+C,delivery_attempt,tenant_id,tenant,id,False
+C,delivery_attempt,"tenant_id, notification_job_id",notification_job,"tenant_id, id",False
+D,catalog_version,tenant_id,tenant,id,False
+D,import_batch,tenant_id,tenant,id,False
+D,import_batch,"tenant_id, catalog_version_id",catalog_version,"tenant_id, id",False
+D,import_row,tenant_id,tenant,id,False
+D,import_row,"tenant_id, import_batch_id",import_batch,"tenant_id, id",False
+D,product,tenant_id,tenant,id,False
+D,variant,tenant_id,tenant,id,False
+D,variant,"tenant_id, product_id",product,"tenant_id, id",False
+D,catalog_item,tenant_id,tenant,id,False
+D,catalog_item,"tenant_id, catalog_version_id",catalog_version,"tenant_id, id",False
+D,catalog_item,"tenant_id, variant_id",variant,"tenant_id, id",False
+D,unit_conversion,tenant_id,tenant,id,False
+D,unit_conversion,"tenant_id, variant_id",variant,"tenant_id, id",False
+D,barcode,tenant_id,tenant,id,False
+D,barcode,"tenant_id, unit_conversion_id",unit_conversion,"tenant_id, id",False
+D,price_version,tenant_id,tenant,id,False
+D,price_rule,tenant_id,tenant,id,False
+D,price_rule,"tenant_id, price_version_id",price_version,"tenant_id, id",False
+D,price_rule,"tenant_id, outlet_id",outlet,"tenant_id, id",True
+D,price_rule,"tenant_id, unit_conversion_id",unit_conversion,"tenant_id, id",False
+D,promotion,tenant_id,tenant,id,False
+D,tax_rule,tenant_id,tenant,id,False
+D,tax_rule,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+D,service_charge_rule,tenant_id,tenant,id,False
+D,service_charge_rule,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+D,receipt_template,tenant_id,tenant,id,False
+D,receipt_template,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+E,supplier,tenant_id,tenant,id,False
+E,purchase_order,tenant_id,tenant,id,False
+E,purchase_order,"tenant_id, document_id",document,"tenant_id, id",False
+E,purchase_order,"tenant_id, supplier_id",supplier,"tenant_id, id",False
+E,purchase_order,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+E,purchase_order,"tenant_id, approval_id",approval,"tenant_id, id",True
+E,po_line,tenant_id,tenant,id,False
+E,po_line,"tenant_id, purchase_order_id",purchase_order,"tenant_id, id",False
+E,po_line,"tenant_id, unit_conversion_id",unit_conversion,"tenant_id, id",False
+E,goods_receipt,tenant_id,tenant,id,False
+E,goods_receipt,"tenant_id, document_id",document,"tenant_id, id",False
+E,goods_receipt,"tenant_id, purchase_order_id",purchase_order,"tenant_id, id",False
+E,goods_receipt,"tenant_id, stock_location_id",stock_location,"tenant_id, id",False
+E,receipt_line,tenant_id,tenant,id,False
+E,receipt_line,"tenant_id, purchase_order_id",purchase_order,"tenant_id, id",False
+E,receipt_line,"tenant_id, goods_receipt_id, purchase_order_id",goods_receipt,"tenant_id, id, purchase_order_id",False
+E,receipt_line,"tenant_id, po_line_id, purchase_order_id",po_line,"tenant_id, id, purchase_order_id",False
+E,receipt_line,"tenant_id, lot_id",lot,"tenant_id, id",True
+E,supplier_claim,tenant_id,tenant,id,False
+E,supplier_claim,"tenant_id, receipt_line_id",receipt_line,"tenant_id, id",False
+E,supplier_claim,"tenant_id, replacement_id",receipt_line,"tenant_id, id",True
+F,stock_location,tenant_id,tenant,id,False
+F,stock_location,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+F,lot,tenant_id,tenant,id,False
+F,lot,"tenant_id, variant_id",variant,"tenant_id, id",False
+F,serial_unit,tenant_id,tenant,id,False
+F,serial_unit,"tenant_id, variant_id",variant,"tenant_id, id",False
+F,serial_unit,"tenant_id, lot_id, variant_id",lot,"tenant_id, id, variant_id",True
+F,serial_unit,"tenant_id, stock_location_id",stock_location,"tenant_id, id",True
+F,stock_balance,tenant_id,tenant,id,False
+F,stock_balance,"tenant_id, location_id",stock_location,"tenant_id, id",False
+F,stock_balance,"tenant_id, variant_id",variant,"tenant_id, id",False
+F,stock_balance,"tenant_id, lot_id, variant_id",lot,"tenant_id, id, variant_id",True
+F,stock_move,tenant_id,tenant,id,False
+F,stock_move,"tenant_id, stock_balance_id, variant_id, location_id",stock_balance,"tenant_id, id, variant_id, location_id",False
+F,stock_move,"tenant_id, variant_id",variant,"tenant_id, id",False
+F,stock_move,"tenant_id, location_id",stock_location,"tenant_id, id",False
+F,stock_move,"tenant_id, document_id",document,"tenant_id, id",False
+F,stock_move,"tenant_id, reversal_id",stock_move,"tenant_id, id",True
+F,stock_hold,tenant_id,tenant,id,False
+F,stock_hold,"tenant_id, stock_balance_id",stock_balance,"tenant_id, id",False
+F,stock_hold,"tenant_id, document_id",document,"tenant_id, id",False
+F,stock_reservation,tenant_id,tenant,id,False
+F,stock_reservation,"tenant_id, stock_balance_id",stock_balance,"tenant_id, id",False
+F,stock_reservation,"tenant_id, sale_line_id",sale_line,"tenant_id, id",False
+F,stock_reservation,"tenant_id, payment_attempt_id",payment_attempt,"tenant_id, id",True
+F,stock_count,tenant_id,tenant,id,False
+F,stock_count,"tenant_id, stock_location_id",stock_location,"tenant_id, id",False
+F,stock_count,"tenant_id, document_id",document,"tenant_id, id",False
+F,stock_count,"tenant_id, approval_id",approval,"tenant_id, id",True
+F,count_line,tenant_id,tenant,id,False
+F,count_line,"tenant_id, stock_count_id",stock_count,"tenant_id, id",False
+F,count_line,"tenant_id, stock_balance_id",stock_balance,"tenant_id, id",False
+G,transfer,tenant_id,tenant,id,False
+G,transfer,"tenant_id, document_id",document,"tenant_id, id",False
+G,transfer,"tenant_id, origin_id",stock_location,"tenant_id, id",False
+G,transfer,"tenant_id, destination_id",stock_location,"tenant_id, id",False
+G,transfer,"tenant_id, transit_id",stock_location,"tenant_id, id",False
+G,transfer_line,tenant_id,tenant,id,False
+G,transfer_line,"tenant_id, transfer_id",transfer,"tenant_id, id",False
+G,transfer_line,"tenant_id, variant_id",variant,"tenant_id, id",False
+G,transfer_line,"tenant_id, lot_id, variant_id",lot,"tenant_id, id, variant_id",True
+G,transfer_receipt,tenant_id,tenant,id,False
+G,transfer_receipt,"tenant_id, transfer_line_id",transfer_line,"tenant_id, id",False
+G,transfer_receipt,"tenant_id, received_by_id",membership,"tenant_id, id",False
+G,transit_balance,tenant_id,tenant,id,False
+G,transit_balance,"tenant_id, transfer_line_id",transfer_line,"tenant_id, id",False
+G,offline_grant,tenant_id,tenant,id,False
+G,offline_grant,"tenant_id, device_epoch_id",device_epoch,"tenant_id, id",False
+G,offline_grant,"tenant_id, shift_id, device_epoch_id",shift,"tenant_id, id, device_epoch_id",False
+G,offline_grant,"tenant_id, catalog_version_id",catalog_version,"tenant_id, id",False
+G,offline_grant,"tenant_id, price_version_id",price_version,"tenant_id, id",False
+G,grant_line,tenant_id,tenant,id,False
+G,grant_line,"tenant_id, offline_grant_id",offline_grant,"tenant_id, id",False
+G,grant_line,"tenant_id, stock_balance_id",stock_balance,"tenant_id, id",False
+G,device_cursor,tenant_id,tenant,id,False
+G,device_cursor,"tenant_id, device_epoch_id",device_epoch,"tenant_id, id",False
+G,sync_operation,tenant_id,tenant,id,False
+G,sync_operation,"tenant_id, device_id",device,"tenant_id, id",False
+G,sync_operation,"tenant_id, device_epoch_id, device_id, epoch",device_epoch,"tenant_id, id, device_id, epoch",False
+G,sync_operation,"tenant_id, operation_id",operation,"tenant_id, id",False
+G,sync_operation,"tenant_id, offline_grant_id, device_epoch_id",offline_grant,"tenant_id, id, device_epoch_id",False
+H,sales_order,tenant_id,tenant,id,False
+H,sales_order,"tenant_id, document_id",document,"tenant_id, id",False
+H,sales_order,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+H,sales_order,"tenant_id, shift_id, outlet_id",shift,"tenant_id, id, outlet_id",False
+H,sales_order,"tenant_id, customer_id",customer,"tenant_id, id",True
+H,sales_order,"tenant_id, price_version_id",price_version,"tenant_id, id",False
+H,sale_line,tenant_id,tenant,id,False
+H,sale_line,"tenant_id, order_id",sales_order,"tenant_id, id",False
+H,sale_line,"tenant_id, variant_id",variant,"tenant_id, id",False
+H,sale_line,"tenant_id, unit_conversion_id, variant_id",unit_conversion,"tenant_id, id, variant_id",False
+H,order_snapshot,tenant_id,tenant,id,False
+H,order_snapshot,"tenant_id, order_id",sales_order,"tenant_id, id",False
+H,sale_line_lot,tenant_id,tenant,id,False
+H,sale_line_lot,"tenant_id, sale_line_id",sale_line,"tenant_id, id",False
+H,sale_line_lot,"tenant_id, lot_id",lot,"tenant_id, id",True
+H,sale_line_lot,"tenant_id, serial_unit_id",serial_unit,"tenant_id, id",True
+H,redemption,tenant_id,tenant,id,False
+H,redemption,"tenant_id, promotion_id",promotion,"tenant_id, id",False
+H,redemption,"tenant_id, order_id",sales_order,"tenant_id, id",False
+H,discount_allocation,tenant_id,tenant,id,False
+H,discount_allocation,"tenant_id, sale_line_id",sale_line,"tenant_id, id",False
+H,discount_allocation,"tenant_id, redemption_id",redemption,"tenant_id, id",True
+H,discount_allocation,"tenant_id, approval_id",approval,"tenant_id, id",True
+H,bill_part,tenant_id,tenant,id,False
+H,bill_part,"tenant_id, order_id",sales_order,"tenant_id, id",False
+H,item_allocation,tenant_id,tenant,id,False
+H,item_allocation,"tenant_id, order_id",sales_order,"tenant_id, id",False
+H,item_allocation,"tenant_id, bill_part_id, order_id",bill_part,"tenant_id, id, order_id",False
+H,item_allocation,"tenant_id, sale_line_id, order_id",sale_line,"tenant_id, id, order_id",False
+H,receipt,tenant_id,tenant,id,False
+H,receipt,"tenant_id, order_id, shift_id",sales_order,"tenant_id, id, shift_id",False
+H,receipt,"tenant_id, operation_id",operation,"tenant_id, id",False
+H,receipt,"tenant_id, shift_id, device_epoch_id",shift,"tenant_id, id, device_epoch_id",False
+H,receipt,"tenant_id, device_epoch_id",device_epoch,"tenant_id, id",False
+H,receipt,"tenant_id, receipt_template_id",receipt_template,"tenant_id, id",False
+I,merchant_account,tenant_id,tenant,id,False
+I,payment_attempt,tenant_id,tenant,id,False
+I,payment_attempt,"tenant_id, bill_part_id",bill_part,"tenant_id, id",False
+I,payment_attempt,"tenant_id, merchant_account_id",merchant_account,"tenant_id, id",False
+I,payment_attempt,"tenant_id, operation_id",operation,"tenant_id, id",False
+I,provider_inbox,tenant_id,tenant,id,False
+I,provider_inbox,"tenant_id, merchant_account_id",merchant_account,"tenant_id, id",False
+I,provider_inbox,"tenant_id, payment_attempt_id, merchant_account_id",payment_attempt,"tenant_id, id, merchant_account_id",True
+I,payment,tenant_id,tenant,id,False
+I,payment,"tenant_id, operation_id",operation,"tenant_id, id",False
+I,payment,"tenant_id, shift_id",shift,"tenant_id, id",True
+I,payment,"tenant_id, payment_attempt_id, merchant_account_id",payment_attempt,"tenant_id, id, merchant_account_id",True
+I,payment,"tenant_id, merchant_account_id",merchant_account,"tenant_id, id",True
+I,payment_allocation,tenant_id,tenant,id,False
+I,payment_allocation,"tenant_id, payment_id",payment,"tenant_id, id",False
+I,payment_allocation,"tenant_id, bill_part_id",bill_part,"tenant_id, id",False
+I,tender_evidence,tenant_id,tenant,id,False
+I,tender_evidence,"tenant_id, payment_id, merchant_account_id",payment,"tenant_id, id, merchant_account_id",False
+I,tender_evidence,"tenant_id, merchant_account_id",merchant_account,"tenant_id, id",False
+I,tender_evidence,"tenant_id, attachment_link_id",attachment_link,"tenant_id, id",True
+I,cash_move,tenant_id,tenant,id,False
+I,cash_move,"tenant_id, shift_id",shift,"tenant_id, id",False
+I,cash_move,"tenant_id, document_id",document,"tenant_id, id",False
+I,cash_move,"tenant_id, operation_id",operation,"tenant_id, id",False
+I,cash_move,"tenant_id, payment_id",payment,"tenant_id, id",True
+I,cash_move,"tenant_id, refund_id",refund,"tenant_id, id",True
+I,cash_move,"tenant_id, approval_use_id",approval_use,"tenant_id, id",True
+I,cash_move,"tenant_id, attachment_link_id",attachment_link,"tenant_id, id",True
+I,cash_move,"tenant_id, reversal_id",cash_move,"tenant_id, id",True
+J,return_case,tenant_id,tenant,id,False
+J,return_case,"tenant_id, document_id",document,"tenant_id, id",False
+J,return_case,"tenant_id, order_id",sales_order,"tenant_id, id",False
+J,return_case,"tenant_id, approval_id",approval,"tenant_id, id",True
+J,return_line,tenant_id,tenant,id,False
+J,return_line,"tenant_id, order_id",sales_order,"tenant_id, id",False
+J,return_line,"tenant_id, return_case_id, order_id",return_case,"tenant_id, id, order_id",False
+J,return_line,"tenant_id, sale_line_id, order_id",sale_line,"tenant_id, id, order_id",False
+J,return_line,"tenant_id, stock_location_id",stock_location,"tenant_id, id",True
+J,return_line,"tenant_id, inspected_by_id",membership,"tenant_id, id",True
+J,refund,tenant_id,tenant,id,False
+J,refund,"tenant_id, document_id",document,"tenant_id, id",False
+J,refund,"tenant_id, return_case_id",return_case,"tenant_id, id",True
+J,refund,"tenant_id, approval_id",approval,"tenant_id, id",False
+J,refund,"tenant_id, operation_id",operation,"tenant_id, id",False
+J,refund,"tenant_id, shift_id",shift,"tenant_id, id",True
+J,refund_allocation,tenant_id,tenant,id,False
+J,refund_allocation,"tenant_id, refund_id",refund,"tenant_id, id",False
+J,refund_allocation,"tenant_id, payment_id",payment,"tenant_id, id",False
+J,payout_batch,tenant_id,tenant,id,False
+J,payout_batch,"tenant_id, merchant_account_id",merchant_account,"tenant_id, id",False
+J,payout_line,tenant_id,tenant,id,False
+J,payout_line,"tenant_id, payout_batch_id",payout_batch,"tenant_id, id",False
+J,payout_line,"tenant_id, payment_id",payment,"tenant_id, id",True
+J,payout_line,"tenant_id, refund_id",refund,"tenant_id, id",True
+J,fee_component,tenant_id,tenant,id,False
+J,fee_component,"tenant_id, payout_line_id",payout_line,"tenant_id, id",False
+J,bank_line,tenant_id,tenant,id,False
+J,bank_match,tenant_id,tenant,id,False
+J,bank_match,"tenant_id, bank_line_id",bank_line,"tenant_id, id",False
+J,bank_match,"tenant_id, payout_batch_id",payout_batch,"tenant_id, id",False
+J,bank_match,"tenant_id, matched_by_id",membership,"tenant_id, id",False
+K,customer,tenant_id,tenant,id,False
+K,consent,tenant_id,tenant,id,False
+K,consent,"tenant_id, customer_id",customer,"tenant_id, id",False
+K,points_ledger,tenant_id,tenant,id,False
+K,points_ledger,"tenant_id, customer_id",customer,"tenant_id, id",False
+K,points_ledger,"tenant_id, operation_id",operation,"tenant_id, id",False
+K,points_ledger,"tenant_id, order_id",sales_order,"tenant_id, id",True
+K,points_ledger,"tenant_id, source_id",points_ledger,"tenant_id, id",True
+K,points_balance,tenant_id,tenant,id,False
+K,points_balance,"tenant_id, customer_id",customer,"tenant_id, id",False
+K,preorder,tenant_id,tenant,id,False
+K,preorder,"tenant_id, order_id",sales_order,"tenant_id, id",False
+K,preorder,"tenant_id, deposit_ledger_id",deposit_ledger,"tenant_id, id",True
+K,preorder,"tenant_id, attachment_link_id",attachment_link,"tenant_id, id",True
+K,serial_assignment,tenant_id,tenant,id,False
+K,serial_assignment,"tenant_id, serial_unit_id",serial_unit,"tenant_id, id",False
+K,serial_assignment,"tenant_id, sale_line_id",sale_line,"tenant_id, id",False
+K,warranty,tenant_id,tenant,id,False
+K,warranty,"tenant_id, serial_assignment_id",serial_assignment,"tenant_id, id",False
+K,trade_in_receipt,tenant_id,tenant,id,False
+K,trade_in_receipt,"tenant_id, document_id",document,"tenant_id, id",False
+K,trade_in_receipt,"tenant_id, order_id",sales_order,"tenant_id, id",False
+K,trade_in_receipt,"tenant_id, variant_id",variant,"tenant_id, id",False
+K,trade_in_receipt,"tenant_id, serial_unit_id",serial_unit,"tenant_id, id",True
+K,trade_in_receipt,"tenant_id, approval_id",approval,"tenant_id, id",False
+L,recipe_version,tenant_id,tenant,id,False
+L,recipe_version,"tenant_id, variant_id",variant,"tenant_id, id",False
+L,ingredient_line,tenant_id,tenant,id,False
+L,ingredient_line,"tenant_id, recipe_version_id",recipe_version,"tenant_id, id",False
+L,ingredient_line,"tenant_id, variant_id",variant,"tenant_id, id",False
+L,ingredient_line,"tenant_id, child_id",recipe_version,"tenant_id, id",True
+L,modifier_rule,tenant_id,tenant,id,False
+L,modifier_rule,"tenant_id, recipe_version_id",recipe_version,"tenant_id, id",False
+L,station,tenant_id,tenant,id,False
+L,station,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+L,kitchen_ticket,tenant_id,tenant,id,False
+L,kitchen_ticket,"tenant_id, station_id",station,"tenant_id, id",False
+L,kitchen_ticket,"tenant_id, order_id",sales_order,"tenant_id, id",False
+L,kitchen_ticket_line,tenant_id,tenant,id,False
+L,kitchen_ticket_line,"tenant_id, order_id",sales_order,"tenant_id, id",False
+L,kitchen_ticket_line,"tenant_id, kitchen_ticket_id, order_id",kitchen_ticket,"tenant_id, id, order_id",False
+L,kitchen_ticket_line,"tenant_id, sale_line_id, order_id",sale_line,"tenant_id, id, order_id",False
+L,kitchen_ticket_line,"tenant_id, recipe_version_id",recipe_version,"tenant_id, id",True
+L,ingredient_issue,tenant_id,tenant,id,False
+L,ingredient_issue,"tenant_id, kitchen_ticket_line_id",kitchen_ticket_line,"tenant_id, id",False
+L,ingredient_issue,"tenant_id, variant_id",variant,"tenant_id, id",False
+L,ingredient_issue,"tenant_id, stock_move_id, stock_balance_id",stock_move,"tenant_id, id, stock_balance_id",False
+L,ingredient_issue,"tenant_id, stock_balance_id",stock_balance,"tenant_id, id",False
+L,production_batch,tenant_id,tenant,id,False
+L,production_batch,"tenant_id, document_id",document,"tenant_id, id",False
+L,production_batch,"tenant_id, recipe_version_id",recipe_version,"tenant_id, id",False
+L,material_issue,tenant_id,tenant,id,False
+L,material_issue,"tenant_id, production_batch_id",production_batch,"tenant_id, id",False
+L,material_issue,"tenant_id, stock_move_id",stock_move,"tenant_id, id",False
+L,output_lot,tenant_id,tenant,id,False
+L,output_lot,"tenant_id, production_batch_id",production_batch,"tenant_id, id",False
+L,output_lot,"tenant_id, lot_id",lot,"tenant_id, id",False
+L,output_lot,"tenant_id, stock_move_id",stock_move,"tenant_id, id",False
+L,waste_line,tenant_id,tenant,id,False
+L,waste_line,"tenant_id, production_batch_id",production_batch,"tenant_id, id",True
+L,waste_line,"tenant_id, ingredient_issue_id",ingredient_issue,"tenant_id, id",True
+L,waste_line,"tenant_id, variant_id",variant,"tenant_id, id",False
+M,dining_table,tenant_id,tenant,id,False
+M,dining_table,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+M,table_session,tenant_id,tenant,id,False
+M,table_session,"tenant_id, dining_table_id",dining_table,"tenant_id, id",False
+M,table_session,"tenant_id, order_id",sales_order,"tenant_id, id",False
+M,fulfillment,tenant_id,tenant,id,False
+M,fulfillment,"tenant_id, order_id",sales_order,"tenant_id, id",False
+M,dispatch_attempt,tenant_id,tenant,id,False
+M,dispatch_attempt,"tenant_id, fulfillment_id",fulfillment,"tenant_id, id",False
+M,handover_evidence,tenant_id,tenant,id,False
+M,handover_evidence,"tenant_id, fulfillment_id",fulfillment,"tenant_id, id",False
+M,handover_evidence,"tenant_id, dispatch_attempt_id",dispatch_attempt,"tenant_id, id",True
+M,handover_evidence,"tenant_id, attachment_link_id",attachment_link,"tenant_id, id",True
+N,resource,tenant_id,tenant,id,False
+N,resource,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+N,resource,"tenant_id, staff_id",membership,"tenant_id, id",True
+N,booking,tenant_id,tenant,id,False
+N,booking,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+N,booking,"tenant_id, service_id",variant,"tenant_id, id",False
+N,booking,"tenant_id, customer_id",customer,"tenant_id, id",True
+N,resource_slot,tenant_id,tenant,id,False
+N,resource_slot,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+N,resource_slot,"tenant_id, booking_id, outlet_id",booking,"tenant_id, id, outlet_id",False
+N,resource_slot,"tenant_id, resource_id, outlet_id",resource,"tenant_id, id, outlet_id",False
+N,waitlist_entry,tenant_id,tenant,id,False
+N,waitlist_entry,"tenant_id, outlet_id",outlet,"tenant_id, id",False
+N,waitlist_entry,"tenant_id, customer_id",customer,"tenant_id, id",True
+N,waitlist_entry,"tenant_id, booking_id",booking,"tenant_id, id",True
+N,work_order,tenant_id,tenant,id,False
+N,work_order,"tenant_id, document_id",document,"tenant_id, id",False
+N,work_order,"tenant_id, order_id",sales_order,"tenant_id, id",False
+N,work_order,"tenant_id, booking_id",booking,"tenant_id, id",True
+N,work_event,tenant_id,tenant,id,False
+N,work_event,"tenant_id, work_order_id",work_order,"tenant_id, id",False
+N,work_event,"tenant_id, staff_id",membership,"tenant_id, id",False
+N,work_event,"tenant_id, approval_id",approval,"tenant_id, id",True
+N,inspection,tenant_id,tenant,id,False
+N,inspection,"tenant_id, work_order_id",work_order,"tenant_id, id",False
+N,inspection,"tenant_id, checked_by_id",membership,"tenant_id, id",False
+N,claim_redemption,tenant_id,tenant,id,False
+N,claim_redemption,"tenant_id, work_order_id",work_order,"tenant_id, id",False
+N,claim_redemption,"tenant_id, handled_by_id",membership,"tenant_id, id",False
+N,claim_redemption,"tenant_id, attachment_link_id",attachment_link,"tenant_id, id",True
+O,deposit_ledger,tenant_id,tenant,id,False
+O,deposit_ledger,"tenant_id, document_id",document,"tenant_id, id",False
+O,deposit_ledger,"tenant_id, payment_id",payment,"tenant_id, id",True
+O,deposit_ledger,"tenant_id, refund_id",refund,"tenant_id, id",True
+O,deposit_ledger,"tenant_id, customer_id",customer,"tenant_id, id",True
+O,deposit_ledger,"tenant_id, work_order_id",work_order,"tenant_id, id",True
+O,deposit_ledger,"tenant_id, source_id",deposit_ledger,"tenant_id, id",True
+O,deposit_ledger,"tenant_id, operation_id",operation,"tenant_id, id",False
+O,deposit_balance,tenant_id,tenant,id,False
+O,deposit_balance,"tenant_id, deposit_ledger_id",deposit_ledger,"tenant_id, id",False
+O,deposit_allocation,tenant_id,tenant,id,False
+O,deposit_allocation,"tenant_id, deposit_ledger_id",deposit_ledger,"tenant_id, id",False
+O,deposit_allocation,"tenant_id, work_order_id",work_order,"tenant_id, id",True
+O,deposit_allocation,"tenant_id, bill_part_id",bill_part,"tenant_id, id",False
+O,deposit_allocation,"tenant_id, operation_id",operation,"tenant_id, id",False
+O,package_entitlement,tenant_id,tenant,id,False
+O,package_entitlement,"tenant_id, customer_id",customer,"tenant_id, id",False
+O,package_entitlement,"tenant_id, sale_line_id",sale_line,"tenant_id, id",False
+O,package_usage,tenant_id,tenant,id,False
+O,package_usage,"tenant_id, package_entitlement_id",package_entitlement,"tenant_id, id",False
+O,package_usage,"tenant_id, work_order_id",work_order,"tenant_id, id",False
+O,package_usage,"tenant_id, operation_id",operation,"tenant_id, id",False
+O,commission_rule,tenant_id,tenant,id,False
+O,contribution,tenant_id,tenant,id,False
+O,contribution,"tenant_id, work_order_id",work_order,"tenant_id, id",False
+O,contribution,"tenant_id, sale_line_id",sale_line,"tenant_id, id",False
+O,contribution,"tenant_id, staff_id",membership,"tenant_id, id",False
+O,commission_run,tenant_id,tenant,id,False
+O,commission_run,"tenant_id, approval_id",approval,"tenant_id, id",True
+O,commission_entry,tenant_id,tenant,id,False
+O,commission_entry,"tenant_id, commission_run_id",commission_run,"tenant_id, id",False
+O,commission_entry,"tenant_id, work_order_id",work_order,"tenant_id, id",False
+O,commission_entry,"tenant_id, contribution_id",contribution,"tenant_id, id",False
+O,commission_entry,"tenant_id, commission_rule_id",commission_rule,"tenant_id, id",False
+O,commission_entry,"tenant_id, reversal_id",commission_entry,"tenant_id, id",True
+P,subscription,tenant_id,tenant,id,False
+P,platform_invoice,tenant_id,tenant,id,False
+P,platform_invoice,"tenant_id, subscription_id",subscription,"tenant_id, id",False
+P,entitlement,tenant_id,tenant,id,False
+P,entitlement,"tenant_id, subscription_id",subscription,"tenant_id, id",False
+P,quota_usage,tenant_id,tenant,id,False
+P,quota_usage,"tenant_id, entitlement_id",entitlement,"tenant_id, id",False
+P,support_ticket,tenant_id,tenant,id,False
+P,support_ticket,"tenant_id, opened_by_id",membership,"tenant_id, id",False
+P,access_grant,tenant_id,tenant,id,False
+P,access_grant,"tenant_id, support_ticket_id",support_ticket,"tenant_id, id",False
+P,access_grant,"tenant_id, approved_by_id",membership,"tenant_id, id",False
+P,access_audit,tenant_id,tenant,id,False
+P,access_audit,"tenant_id, access_grant_id",access_grant,"tenant_id, id",False
+P,report_job,tenant_id,tenant,id,False
+P,report_job,"tenant_id, requested_by_id",membership,"tenant_id, id",False
+P,report_job,"tenant_id, outlet_id",outlet,"tenant_id, id",True
+P,projection_cursor,tenant_id,tenant,id,False
+P,file_grant,tenant_id,tenant,id,False
+P,file_grant,"tenant_id, report_job_id",report_job,"tenant_id, id",False
+P,file_grant,"tenant_id, membership_id",membership,"tenant_id, id",False

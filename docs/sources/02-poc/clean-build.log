@@ -1,0 +1,115 @@
+Scope: all 5 workspace projects
+? Verifying lockfile against supply-chain policies (370 entries)...
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +246
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 246, reused 0, downloaded 0, added 0
+Progress: resolved 246, reused 0, downloaded 1, added 0
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /workspace/.pnpm-store/v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 246, reused 0, downloaded 42, added 29
+Progress: resolved 246, reused 0, downloaded 92, added 83
+Progress: resolved 246, reused 0, downloaded 177, added 158
+Progress: resolved 246, reused 0, downloaded 239, added 239
+Progress: resolved 246, reused 0, downloaded 244, added 244
+[WARN] Request took 11118ms: https://registry.npmjs.org/pnpm
+
+   ╭──────────────────────────────────────────────────────────────────────╮
+   │                                                                      │
+   │                 Update available! 11.25.0 → 12.31.0.                 │
+   │                 Changelog: https://pnpm.io/v/12.31.0                 │
+   │   To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -   │
+   │                                                                      │
+   ╰──────────────────────────────────────────────────────────────────────╯
+
+Progress: resolved 246, reused 0, downloaded 245, added 245
+✓ Lockfile passes supply-chain policies (370 entries in 12.8s)
+Progress: resolved 246, reused 0, downloaded 246, added 245
+Progress: resolved 246, reused 0, downloaded 246, added 246, done
+.../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.27.7/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+.../esbuild@0.27.7/node_modules/esbuild postinstall: Done
+
+dependencies:
++ @nestjs/common 11.2.15
++ @nestjs/core 11.2.15
++ @nestjs/platform-express 11.2.15
++ @tanstack/react-query 5.108.10
++ ajv 8.21.0
++ ajv-formats 3.0.1
++ dexie 4.4.7
++ drizzle-orm 0.45.4
++ next 16.5.3
++ openapi-fetch 0.15.2
++ pg 8.23.1
++ react 19.3.1
++ react-dom 19.3.1
++ reflect-metadata 0.2.2
++ rxjs 7.8.2
++ serwist 9.6.0
++ swagger-ui-express 5.0.1
++ zod 4.6.7
++ zustand 5.1.1
+
+devDependencies:
++ @types/express 5.0.6
++ @types/node 24.19.5
++ @types/pg 8.23.1
++ @types/react 19.3.4
++ @types/react-dom 19.3.0
++ @types/swagger-ui-express 4.1.8
++ esbuild 0.27.7
++ openapi-typescript 7.13.0
++ playwright 1.66.1
++ prettier 3.10.3
++ tsx 4.23.16
++ turbo 2.11.17
++ typescript 5.9.3
++ vitest 4.1.12
+
+Done in 14.4s using pnpm v11.25.0
+$ tsc --noEmit
+$ pnpm generate && turbo run build
+$ openapi-typescript packages/contract/openapi.json -o packages/contract/schema.d.ts
+✨ openapi-typescript 7.13.0
+🚀 packages/contract/openapi.json → packages/contract/schema.d.ts [268.1ms]
+
+   • turbo 2.11.17
+   • Packages in scope: @pos/api, @pos/contract, @pos/db, @pos/web
+   • Running build in 4 packages
+   • Remote caching disabled
+
+@pos/api:build: cache miss, executing 0806c785d647f842
+@pos/web:build: cache miss, executing fd28832dd227807a
+@pos/web:build: $ next build --webpack && node sw-build.mjs
+@pos/api:build: $ tsc --noEmit -p ../../tsconfig.json
+@pos/web:build: ▲ Next.js 16.5.3 (webpack)
+@pos/web:build: ✓ Running next.config.mjs took 35ms
+@pos/web:build: - Experiments (use with caution):
+@pos/web:build:   · cpus: 2
+@pos/web:build: 
+@pos/web:build:   Creating an optimized production build ...
+@pos/web:build: ✓ Compiled successfully in 8.3s
+@pos/web:build:   Running TypeScript ...
+@pos/web:build:   Finished TypeScript in 2.4s ...
+@pos/web:build:   Collecting page data using 2 workers ...
+@pos/web:build:   Generating static pages using 2 workers (0/3) ...
+@pos/web:build: ✓ Generating static pages using 2 workers (3/3) in 287ms
+@pos/web:build:   Finalizing page optimization ...
+@pos/web:build:   Collecting build traces ...
+@pos/web:build: 
+@pos/web:build: Route (app)
+@pos/web:build: ┌ ○ /
+@pos/web:build: └ ○ /_not-found
+@pos/web:build: 
+@pos/web:build: 
+@pos/web:build: ○  (Static)  prerendered as static content
+@pos/web:build: 
+
+ Tasks:    2 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    19.167s 
+

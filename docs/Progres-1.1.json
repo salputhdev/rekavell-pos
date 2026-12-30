@@ -1,0 +1,61 @@
+{
+  "key": "RekavellPOS-roadmap-V1.1",
+  "state": {
+    "INI-01": {
+      "s": "Selesai",
+      "note": "0.4.2 • SQL, RC1 dan tiga aset cocok. Sepuluh tes PoC independen lulus. Tidak ada rute lab, persetujuan otomatis atau QR simulasi pada aplikasi. • docs/evidence/042/origins.log"
+    },
+    "INI-02": {
+      "s": "Tertahan",
+      "note": "0.4.2 • PR-04 masih contoh. Perlu wawancara ritel, F&B dan jasa, merchant awal, dua outlet, perangkat, batas offline, serta PIC penghentian. • docs/Fieldwork.md"
+    },
+    "INI-03": {
+      "s": "Tertahan",
+      "note": "0.4.2 • Checkout bersih lulus instalasi terkunci, lint, tes, tipe dan tiga build. Kesalahan TS2322 sengaja ditolak. Repo GitHub dan mesin kedua belum tersedia. • docs/evidence/042/clean.log"
+    },
+    "INI-04": {
+      "s": "Ditinjau",
+      "note": "30 Desember 2026 • Produk menyetujui 21 penerimaan, 24 revisi dan 16 penundaan. RC2 memuat 39 acuan SDD dan 45 operasi tambahan. Seluruh kontrak lulus validasi lokal. Bukti HTTP terbatas pada enam operasi ORG dan IAM. • docs/Review-RC2.csv"
+    },
+    "INI-05": {
+      "s": "Ditinjau",
+      "note": "0.4.2 • Migrasi ulang ditolak. Seluruh 38 tes DDS lulus. Periksa 142 kebijakan baca dan tulis, koneksi berulang, FK silang, session scope dan pencabutan hak fixture. • docs/evidence/042/dds.log"
+    },
+    "INI-06": {
+      "s": "Ditinjau",
+      "note": "0.4.2 • Verifikasi tautan email SMTP lokal sebelum ada anggota, Origin, CSRF, DTO ketat, izin, kedaluwarsa, pencabutan serta format respons dan galat diuji. Pengiriman eksternal belum diuji. • docs/Operations.md"
+    },
+    "INI-07": {
+      "s": "Ditinjau",
+      "note": "0.4.2 • Replay paralel dan respons diabaikan tidak menggandakan dokumen. Worker dihentikan saat transaksi, Redis dimatikan dan antrean dimulai kosong. Satu efek indeks dan satu sinyal pada skenario uji. • docs/Operations.md"
+    },
+    "INI-08": {
+      "s": "Ditinjau",
+      "note": "0.4.2 • Studio 1.9 dengan dua tema, empat lebar, keyboard, sentuhan emulasi, pergantian usaha, draf dan pencabutan izin. • docs/Design.md"
+    },
+    "INI-09": {
+      "s": "Ditinjau",
+      "note": "0.4.2 • Data sintetis dua usaha, tiga outlet, empat terminal. Jam bisnis tetap, empat reset dua urutan, SKU 001 dan barcode 0000123. • docs/evidence/042/previous.log"
+    },
+    "INI-10": {
+      "s": "Tertahan",
+      "note": "0.5.0-local.1 • INI-10A lulus lokal. INI-10B ditunda sampai tersedia staging, wajib sebelum pilot. • docs/Status.md"
+    },
+    "API-ORG": {
+      "s": "Ditinjau",
+      "note": "0.5.0-local.1 • Pembuatan usaha atomik, verifikasi akun, pengiriman ulang dan pengujian RC1 lokal. Menunggu tinjauan dan prasyarat. • docs/sources/05-history/Rekavell_POS_Tahap_05_ORG.md"
+    },
+    "UI-ORG": {
+      "s": "Ditinjau",
+      "note": "0.5.0-local.1 • Empat lebar layar, pemulihan setelah 201 dan latihan terisolasi. Menunggu tinjauan dan prasyarat. • docs/sources/05-history/Rekavell_POS_Tahap_05_ORG.md"
+    },
+    "API-IAM": {
+      "s": "Ditinjau",
+      "note": "0.5.1-local.1 • Peran per outlet, undangan sekali pakai, MFA, pencabutan dan perlindungan pemilik terakhir. UAT lintas modul dan tinjauan belum ditutup. • docs/Status.md"
+    },
+    "UI-IAM": {
+      "s": "Ditinjau",
+      "note": "0.5.1-local.1 • Tim dan akses di /settings. Dua akun browser, perubahan peran, pemulihan dan pencabutan sesi. UAT lintas modul dan tinjauan belum ditutup. • docs/Status.md"
+    }
+  }
+}

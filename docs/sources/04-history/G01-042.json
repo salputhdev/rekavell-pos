@@ -1,0 +1,133 @@
+{
+  "build": "0.4.2",
+  "roadmap": "1.1",
+  "date": "2026-12-29",
+  "approved_by": null,
+  "approval_date": null,
+  "tickets": {
+    "INI-01": {
+      "status": "Lulus lokal",
+      "owner_role": "Teknik",
+      "evidence": [
+        "evidence/042/origins.log",
+        "evidence/042/poc.log",
+        "evidence/042/clean.log"
+      ],
+      "note": "SQL, RC1 dan tiga aset cocok. Sepuluh tes PoC independen lulus. Tidak ada rute lab, persetujuan otomatis atau QR simulasi pada aplikasi.",
+      "depends": []
+    },
+    "INI-02": {
+      "status": "Tertahan",
+      "owner_role": "Produk",
+      "evidence": [
+        "Fieldwork.md",
+        "Device.csv",
+        "Fieldwork.csv",
+        "evidence/042/clean.log"
+      ],
+      "note": "PR-04 masih contoh. Perlu wawancara ritel, F&B dan jasa, merchant awal, dua outlet, perangkat, batas offline, serta PIC penghentian.",
+      "depends": []
+    },
+    "INI-03": {
+      "status": "Menunggu CI",
+      "owner_role": "Teknik",
+      "evidence": [
+        "evidence/042/clean.log"
+      ],
+      "note": "Checkout bersih lulus instalasi terkunci, lint, tes, tipe dan tiga build. Kesalahan TS2322 sengaja ditolak. Repo GitHub dan mesin kedua belum tersedia.",
+      "depends": [
+        "INI-01"
+      ]
+    },
+    "INI-04": {
+      "status": "Menunggu Produk",
+      "owner_role": "Arsitektur",
+      "evidence": [
+        "Review-RC1.csv",
+        "evidence/042/contract.log",
+        "evidence/042/clean.log"
+      ],
+      "note": "39 acuan SDD dan 61 rekomendasi telah ditelaah. Perlu ratifikasi 21 terima, 24 revisi, 16 tunda beserta pemiliknya.",
+      "depends": [
+        "INI-01"
+      ]
+    },
+    "INI-05": {
+      "status": "Lulus lokal",
+      "owner_role": "Data",
+      "evidence": [
+        "evidence/042/dds.log",
+        "evidence/042/clean.log"
+      ],
+      "note": "Migrasi ulang ditolak. Seluruh 38 tes DDS lulus. Periksa 142 kebijakan baca dan tulis, koneksi berulang, FK silang, session scope dan pencabutan hak fixture.",
+      "depends": [
+        "INI-03"
+      ]
+    },
+    "INI-06": {
+      "status": "Lulus lokal",
+      "owner_role": "Backend",
+      "evidence": [
+        "Operations.md",
+        "evidence/042/clean.log"
+      ],
+      "note": "Verifikasi tautan email SMTP lokal sebelum ada anggota, Origin, CSRF, DTO ketat, izin, kedaluwarsa, pencabutan serta format respons dan galat diuji. Pengiriman eksternal belum diuji.",
+      "depends": [
+        "INI-03",
+        "INI-04"
+      ]
+    },
+    "INI-07": {
+      "status": "Lulus lokal",
+      "owner_role": "Backend",
+      "evidence": [
+        "Operations.md",
+        "evidence/042/clean.log"
+      ],
+      "note": "Replay paralel dan respons diabaikan tidak menggandakan dokumen. Worker dihentikan saat transaksi, Redis dimatikan dan antrean dimulai kosong. Satu efek indeks dan satu sinyal pada skenario uji.",
+      "depends": [
+        "INI-05",
+        "INI-06"
+      ]
+    },
+    "INI-08": {
+      "status": "Lulus lokal",
+      "owner_role": "Frontend",
+      "evidence": [
+        "Design.md",
+        "evidence/042/shots/360-scope.png",
+        "evidence/042/clean.log"
+      ],
+      "note": "Studio 1.9 dengan dua tema, empat lebar, keyboard, sentuhan emulasi, pergantian usaha, draf dan pencabutan izin.",
+      "depends": [
+        "INI-03"
+      ]
+    },
+    "INI-09": {
+      "status": "Lulus lokal",
+      "owner_role": "QA",
+      "evidence": [
+        "evidence/042/previous.log",
+        "evidence/042/clean.log"
+      ],
+      "note": "Data sintetis dua usaha, tiga outlet, empat terminal. Jam bisnis tetap, empat reset dua urutan, SKU 001 dan barcode 0000123.",
+      "depends": [
+        "INI-05",
+        "INI-06"
+      ]
+    },
+    "INI-10": {
+      "status": "Tertahan",
+      "owner_role": "DevOps",
+      "evidence": [
+        "Operations.md",
+        "evidence/042/clean.log"
+      ],
+      "note": "Restore terpisah, rotasi sandi basis, Nginx TLS, probe, monitor dan penyimpanan S3 tiruan lulus lokal. Belum ada staging, R2 nyata, bukti pemantauan dan persetujuan pemulihan.",
+      "depends": [
+        "INI-03",
+        "INI-05"
+      ]
+    }
+  }
+}

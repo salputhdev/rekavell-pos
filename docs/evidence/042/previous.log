@@ -1,0 +1,187 @@
+packages/db/001_pos.sql: OK
+packages/contract/openapi.json: OK
+packages/contract/openapi.yaml: OK
+packages/contract/API_TRACEABILITY_MATRIX.csv: OK
+packages/contract/postman_collection.json: OK
+apps/web/public/rekavell/icons.css: OK
+apps/web/public/rekavell/mark.png: OK
+apps/web/public/rekavell/rv.css: OK
+OpenAPI valid. JSON = YAML. 100 operasi, 248 skema, 200 contoh, 107 request Postman, 16 kasus negatif ditolak. 38 FR dan 58 UAT terpetakan.
+Validasi statis saja. Tidak ada koneksi ke server POS atau penyedia pembayaran.
+Fixture kas, total baris, versi, kunci replay, kembalian dan contoh ACK konsisten.
+PASS RC1 39 SDD + 61 proposals, owner and alternative, routes and responses, one payOrder. No lab markers.
+Scope: all 7 workspace projects
+✓ Lockfile passes supply-chain policies (verified 7m ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +324
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /workspace/.pnpm-store/v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 324, reused 324, downloaded 0, added 324, done
+
+dependencies:
++ @biomejs/biome 2.6.12
++ @nestjs/common 11.2.15
++ @nestjs/core 11.2.15
++ @nestjs/platform-express 11.2.15
++ @radix-ui/react-slot 1.5.6
++ @tailwindcss/postcss 4.3.5
++ @tanstack/react-query 5.108.10
++ ajv 8.21.0
++ ajv-formats 3.0.1
++ better-auth 1.7.32
++ bullmq 6.9.3
++ class-variance-authority 0.7.1
++ dexie 4.4.7
++ drizzle-orm 0.45.4
++ ioredis 6.2.0
++ next 16.5.3
++ nodemailer 11.4.1
++ openapi-fetch 0.15.2
++ pg 8.23.1
++ react 19.3.1
++ react-dom 19.3.1
++ react-hook-form 7.94.0
++ redis 6.4.0
++ reflect-metadata 0.2.2
++ rxjs 7.8.2
++ serwist 9.6.0
++ socket.io 4.8.4
++ socket.io-client 4.8.4
++ swagger-ui-express 5.0.1
++ tailwindcss 4.3.5
++ zod 4.6.7
++ zustand 5.1.1
+
+devDependencies:
++ @types/express 5.0.6
++ @types/node 24.19.5
++ @types/nodemailer 8.0.2
++ @types/pg 8.23.1
++ @types/react 19.3.4
++ @types/react-dom 19.3.0
++ @types/swagger-ui-express 4.1.8
++ esbuild 0.27.7
++ openapi-typescript 7.13.0
++ playwright 1.66.1
++ prettier 3.10.3
++ tsx 4.23.16
++ turbo 2.11.17
++ typescript 5.9.3
++ vitest 4.1.12
+
+Done in 1.9s using pnpm v11.25.0
+$ node packages/contract/generate.mjs
+$ biome lint --diagnostic-level=error apps/api/*.ts apps/worker/*.ts apps/web/app/*.tsx packages/db/*.ts packages/domain/*.ts tests/*.ts && prettier --check "apps/**/*.{tsx,ts}" "packages/{db,domain}/*.ts" "tests/*.ts"
+Checked 22 files in 12ms. No fixes applied.
+Checking formatting...
+All matched files use Prettier code style!
+tests/probe-mLolhQ.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+$ tsc --noEmit
+PASS negative TypeScript probe rejected, clean checkout recovered
+$ vitest run
+
+ RUN  v4.1.12 /workspace/scratch/7cf6bfdef82e/check1
+
+
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+   Start at  14:42:23
+   Duration  359ms (transform 89ms, setup 0ms, import 199ms, tests 13ms, environment 0ms)
+
+$ pnpm generate && turbo run build
+$ node packages/contract/generate.mjs
+
+   • turbo 2.11.17
+   • Packages in scope: @pos/api, @pos/contract, @pos/db, @pos/domain, @pos/web, @pos/worker
+   • Running build in 6 packages
+   • Remote caching disabled
+
+@pos/web:build: cache miss, executing 280e2df1024a4375
+@pos/worker:build: cache miss, executing 90e721d53a901d2c
+@pos/api:build: cache miss, executing 1775d837744ecc88
+@pos/worker:build: $ tsc --noEmit -p ../../tsconfig.json
+@pos/web:build: $ next build --webpack
+@pos/api:build: $ tsc --noEmit -p ../../tsconfig.json
+@pos/web:build: ▲ Next.js 16.5.3 (webpack)
+@pos/web:build: ✓ Running next.config.mjs took 29ms
+@pos/web:build: - Experiments (use with caution):
+@pos/web:build:   · cpus: 2
+@pos/web:build: 
+@pos/web:build:   Creating an optimized production build ...
+@pos/web:build: ✓ Compiled successfully in 7.7s
+@pos/web:build:   Running TypeScript ...
+@pos/web:build:   Finished TypeScript in 2.3s ...
+@pos/web:build:   Collecting page data using 2 workers ...
+@pos/web:build:   Generating static pages using 2 workers (0/3) ...
+@pos/web:build: ✓ Generating static pages using 2 workers (3/3) in 192ms
+@pos/web:build:   Finalizing page optimization ...
+@pos/web:build:   Collecting build traces ...
+@pos/web:build: 
+@pos/web:build: Route (app)
+@pos/web:build: ┌ ○ /
+@pos/web:build: └ ○ /_not-found
+@pos/web:build: 
+@pos/web:build: 
+@pos/web:build: ○  (Static)  prerendered as static content
+@pos/web:build: 
+
+ Tasks:    3 successful, 3 total
+Cached:    0 cached, 3 total
+  Time:    17.802s 
+
+waiting for server to start.... done
+server started
+CREATE ROLE
+$ node --import tsx packages/db/migrate.ts
+DDS V1 + Better Auth initialized
+PASS repeat migration rejected
+$ node --import tsx tests/integration.ts
+PASS RLS 142, A1 A2 T1 B1, SKU + barcode, cross-write
+PASS parallel replay, conflict, isolated journal, delayed BullMQ, dedup
+PASS 142 policies read + write, no context, same connection commit/rollback, foreign FK
+PASS 4 resets, clock 2026-12-28T02:00:00Z order opening-first {
+  qty: 60,
+  total: 138000,
+  avg: 2300,
+  remaining: 24,
+  cash: 200000,
+  moves: 60,
+  valuation: 138000
+}
+PASS Better Auth, session, origin, CSRF, expiry
+PASS unverified denied, SMTP capture, verification link, session before membership
+PASS foreign fields, foreign outlet, forged membership, scope replay + conflict
+PASS lost response, kill -9 worker in transaction + Redis, restart empty queue, inbox + cursor + Socket.IO once
+PASS revoke permission, deny replay, switch tenant, revoke session
+▲ Next.js 16.5.3
+- Local:         http://127.0.0.1:3100
+- Network:       http://127.0.0.1:3100
+✓ Ready in 110ms
+✓ Running next.config.mjs took 16ms
+2026-12-29T07:43:00.129Z WARN [Better Auth]: Invalid password
+PASS touch, switch A to B, draft cleared, reload, session ended
+PASS light/dark, focus, validation, visibility, retry 360
+2026-12-29T07:43:02.498Z WARN [Better Auth]: Invalid password
+PASS touch, switch A to B, draft cleared, reload, session ended
+PASS light/dark, focus, validation, visibility, retry 768
+2026-12-29T07:43:04.708Z WARN [Better Auth]: Invalid password
+PASS touch, switch A to B, draft cleared, reload, session ended
+PASS light/dark, focus, validation, visibility, retry 1024
+2026-12-29T07:43:07.053Z WARN [Better Auth]: Invalid password
+PASS screen clears on role and session revocation
+PASS touch, switch A to B, draft cleared, reload, session ended
+PASS light/dark, focus, validation, visibility, retry 1440
+PASS fixture grants revoked
+PASS isolated restore pg_dump / pg_restore, old credential denied, new credential accepted
+PASS two tenant IDs, 6 operations, IDR 200000 opening, stock 60 / 138000, pending 0, inbox 2
+RTO drill ms including initdb, credential rotation and checks = 2609, missing committed operations at snapshot = 0 (quiescent)
+nginx: the configuration file /tmp/tmp.aR3RUm4DQ8/conf syntax is ok
+nginx: configuration file /tmp/tmp.aR3RUm4DQ8/conf test is successful
+PASS Nginx TLS, session probe 401, access log omits query and cookies
+waiting for server to shut down.... done
+server stopped
+PASS local authorized digest matches, anonymous access denied at API endpoint
+PASS-ALL

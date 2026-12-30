@@ -1,0 +1,380 @@
+.rv .org {
+  min-height: 100svh;
+  background: var(--surface-app);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+.rv .org header,
+.rv .org header strong,
+.rv .org .local,
+.rv .org .org-mail,
+.rv .org .org-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rv .org header {
+  justify-content: space-between;
+  height: 72px;
+  background: var(--surface-default);
+  border-bottom: 1px solid var(--border-default);
+  padding: 0 max(5vw, 20px);
+}
+.rv .org header strong {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.rv .org .local {
+  color: var(--text-secondary);
+  font-size: 13px;
+  gap: 6px;
+}
+.rv .org .org-frame {
+  width: min(880px, 92%);
+  margin: clamp(36px, 9vh, 120px) auto 0;
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
+  background: var(--surface-default);
+}
+.rv .org aside {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-subtle);
+  padding: 44px 28px;
+  border-right: 1px solid var(--border-default);
+}
+.rv .org aside p,
+.rv .org .org-caption {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  font-weight: 650;
+}
+.rv .org .org-caption {
+  color: var(--text-link);
+}
+.rv .org ol {
+  margin: 28px 0 48px;
+  list-style: none;
+  display: grid;
+  gap: 26px;
+  padding: 0;
+}
+.rv .org li {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.rv .org li > span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 13px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-default);
+}
+.rv .org li[aria-current] {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.rv .org li[aria-current] > span {
+  background: var(--blue-600);
+  color: white;
+  border-color: transparent;
+}
+.rv .org li[data-done="true"] > span {
+  background: var(--info-background);
+  color: var(--info-foreground);
+  border-color: transparent;
+}
+.rv .org li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 34px;
+  left: 14px;
+  height: 18px;
+  width: 1px;
+  background: var(--border-strong);
+}
+.rv .org .org-note {
+  margin-top: auto;
+  display: flex;
+  gap: 9px;
+  font-weight: 600;
+  align-items: flex-start;
+}
+.rv .org small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+.rv .org section {
+  padding: 44px 54px;
+  min-width: 0;
+  min-height: 534px;
+}
+.rv .org h1 {
+  font-size: 28px;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 10px 0 8px;
+  outline: none;
+}
+.rv .org .org-desc {
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin-bottom: 26px;
+  overflow-wrap: anywhere;
+}
+.rv .org .fld,
+.rv .org .org-label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.rv .org .org-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+}
+.rv .org .inp {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 400;
+}
+.rv .org input[readonly] {
+  background: var(--surface-subtle);
+  border-color: var(--border-default);
+}
+.rv .org fieldset {
+  border: none;
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+}
+.rv .org .org-sectors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.rv .org .org-sectors label,
+.rv .org .org-options label,
+.rv .org .org-summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  font-weight: 550;
+}
+.rv .org .org-summary {
+  cursor: default;
+  overflow-wrap: anywhere;
+}
+.rv .org .org-sectors label {
+  flex-direction: column;
+  gap: 7px;
+}
+.rv .org .org-sectors input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.rv .org .org-sectors label:has(:checked) {
+  color: var(--info-foreground);
+  background: var(--info-background);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.rv .org .org-options {
+  display: grid;
+  gap: 12px;
+}
+.rv .org .org-options input {
+  width: 19px;
+  height: 19px;
+  margin-left: auto;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.rv .org .org-options i,
+.rv .org .org-sectors i,
+.rv .org .org-summary i {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.rv .org button,
+.rv .org .org-mail {
+  min-height: 44px;
+}
+.rv .org .org-mail,
+.rv .org .org-alt button {
+  color: var(--text-link);
+  font-weight: 600;
+  cursor: pointer;
+}
+.rv .org .org-alt {
+  text-align: center;
+  margin-top: 12px;
+  color: var(--text-secondary);
+}
+.rv .org .org-alt button + button {
+  margin-left: 18px;
+}
+.rv .org .org-alt button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+.rv .org .org-message {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  color: var(--info-foreground);
+  background: var(--info-background);
+  border-radius: var(--radius-md);
+}
+.rv .org [role="alert"] {
+  background: var(--danger-background);
+  color: var(--danger-foreground);
+}
+.rv .org .org-practice > div,
+.rv .org .org-practice strong {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-default);
+  font-variant-numeric: tabular-nums;
+}
+.rv .org .org-practice > div > span {
+  flex: 1;
+}
+.rv .org .org-practice strong {
+  justify-content: space-between;
+  font-size: 18px;
+  border: none;
+}
+.rv .org .org-practice button {
+  width: 44px;
+  font-size: 20px;
+}
+.rv .org :is(input, select, a, button):focus-visible,
+.rv .org .org-sectors label:has(:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.rv .org .btn[data-w="full"] {
+  margin-top: 6px;
+}
+@media (max-width: 850px) {
+  .rv .org section {
+    padding: 32px;
+  }
+  .rv .org aside {
+    padding: 34px 18px;
+  }
+}
+@media (max-width: 680px) {
+  .rv .org {
+    background: var(--surface-default);
+  }
+  .rv .org header {
+    height: 60px;
+  }
+  .rv .org header strong {
+    font-size: 16px;
+  }
+  .rv .org header .local {
+    font-size: 11px;
+  }
+  .rv .org .org-frame {
+    display: block;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    width: 100%;
+    margin: 0;
+  }
+  .rv .org aside {
+    padding: 20px 14px 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .rv .org aside p,
+  .rv .org .org-note {
+    display: none;
+  }
+  .rv .org ol {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin: 0;
+  }
+  .rv .org li {
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+    text-align: center;
+  }
+  .rv .org li:not(:last-child)::after {
+    top: 14px;
+    left: calc(50% + 21px);
+    height: 1px;
+    width: calc(100% - 42px);
+  }
+  .rv .org section {
+    min-height: 0;
+    padding: 28px 20px 40px;
+  }
+  .rv .org h1 {
+    font-size: 25px;
+  }
+  .rv .org .org-row {
+    gap: 10px;
+  }
+  .rv .org .org-sectors label {
+    padding: 12px 4px;
+  }
+  .rv .org .org-practice > div {
+    gap: 8px;
+  }
+  .rv .org .org-options label {
+    padding: 12px;
+  }
+  .rv .org .inp {
+    font-size: 16px;
+  }
+}
+@media (max-width: 400px) {
+  .rv .org .org-row {
+    grid-template-columns: 1fr;
+  }
+  .rv .org header {
+    padding: 0 14px;
+  }
+}

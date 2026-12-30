@@ -1,0 +1,13 @@
+﻿ID,Keputusan,Pemilik usulan,Batas keputusan,Bukti yang diperlukan,Status,Keputusan aktual,Versi,Referensi bukti
+01,Profil merchant dan urutan kategori,Produk dan merchant,INI-02,"Profil ritel pertama, alur wawancara, dua outlet dan dua terminal paralel. Tentukan P1 aktif dan penanggung jawab penghentian.",Terbuka,,,
+02,Versi stack dan batas PoC,Pimpinan teknik,INI-03,"Matriks dukungan Node, Next, Nest, pnpm, driver dan PostgreSQL. Komitmen lockfile dan pemisahan fixture.",Terbuka,,,
+03,Kontrak RC1,Arsitektur API,INI-04,"Keputusan untuk 61 usulan dan verifikasi seluruh DTO. Tandai kebutuhan yang belum terwakili seperti impor nota darurat, administrasi dan callback invoice SaaS.",Terbuka,,,
+04,"Identitas, outlet dan hak istimewa",Keamanan,INI-06,"Better Auth, cookie, CSRF, MFA, hak tiap operasi, proses onboarding sebelum tenant dan pencabutan akses.",Terbuka,,,
+05,Artefak Design System,Frontend,INI-08,"Lokasi, versi, token dan daftar komponen siap pakai. Catat celah komponen per UI tanpa membuat sistem baru.",Terbuka,,,
+06,Alat kasir dan mode cetak,Operasi,INT-04,"Model target, OS, driver, ukuran media, HID, laci, jalur browser atau pendamping bila diperlukan. Bukti restart dan cetak fisik.",Terbuka,,,
+07,Merchant sandbox,Pembayaran,INT-05,"Sandbox terpisah, konfigurasi backend, cara verifikasi notifikasi, callback, pemulihan status, pembatalan dan refund. Kunci hanya di pengelola rahasia.",Terbuka,,,
+08,Nilai uang dan persediaan,Keuangan,API-TAX dan API-STK,"Pembulatan, tarif per profil, biaya rata-rata saat posting offline, nilai unit terakhir, saldo DP serta kebijakan pengembalian.",Terbuka,,,
+09,"Jatah, nomor struk dan rekonsiliasi",Merchant dan teknik,API-OFF,"Tinjau usulan dua jam, seratus struk atau Rp5 juta dan batas SKU. Tetapkan strategi beberapa grant per epoch, perangkat hilang dan resolusi manual.",Terbuka,,,
+10,"RPO, RTO dan retensi",DevOps dan keamanan,INI-10 dan QA-03,"Setujui penyimpanan bukti dan jadwal pemulihan. Uji usulan RPO lima menit dan RTO dua jam, termasuk rekonsiliasi offline.",Terbuka,,,
+11,Produk SaaS dan dukungan,Produk dan keuangan,API-BIL,"Harga paket, trial, batas kuota, tenggang, invoice platform, peran dukungan, periode ekspor dan izin sementara.",Terbuka,,,
+12,"Aktivasi, pilot dan penghentian","Merchant, QA dan produk",QA-05,"Persetujuan tertulis per kategori, data awal, perangkat, transaksi sah bernilai kecil setelah aktivasi, pencairan serta prosedur kembali ke proses sebelumnya.",Terbuka,,,

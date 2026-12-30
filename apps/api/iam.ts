@@ -1,0 +1,427 @@
+import { createHash, randomBytes } from "node:crypto";
+import type { PoolClient } from "pg";
+import { z } from "zod";
+import { db, scoped } from "../../packages/db";
+import {
+  acceptance,
+  invitations,
+  roles,
+  revoke,
+  permissions,
+} from "../../packages/domain/iam";
+import { checked } from "./scope";
+import { type Identity, identify, elevated, factor } from "./factor";
+import { AccessError } from "./organization";
+import { sendInvite } from "./mail";
+
+const rolePath = /^\/memberships\/([^/]+)\/roles$/;
+const revokePath = /^\/sessions\/([^/]+)\/revoke$/;
+const filePath = /^\/iam\/files\/([^/]+)$/;
+export function iamPath(path: string, method: string) {
+  return method === "GET"
+    ? path === "/iam/team" || filePath.test(path)
+    : [
+        "/invitations",
+        "/invitations/accept",
+        "/iam/mfa/enroll",
+        "/iam/mfa/verify",
+        "/iam/pin",
+      ].includes(path) ||
+        rolePath.test(path) ||
+        revokePath.test(path);
+}
+function parse<T extends z.ZodType>(schema: T, v: unknown): z.output<T> {
+  const r = schema.safeParse(v);
+  if (!r.success) throw new AccessError(422, "INVALID_INPUT");
+  return r.data;
+}
+function requireAccess(value: unknown, code = "SCOPE_DENIED"): asserts value {
+  if (!value) throw new AccessError(403, code);
+}
+function digest(s: string) {
+  return createHash("sha256").update(s).digest("hex");
+}
+async function active(p: Identity, c: PoolClient | typeof db) {
+  return (
+    await c.query(
+      "select * from public.pos_scope where session_id=$1 order by seq desc limit 1",
+      [p.sid],
+    )
+  ).rows[0];
+}
+async function member(c: PoolClient, id: string) {
+  const {
+    rows: [m],
+  } = await c.query(
+    "select * from pos.membership where id=$1 and state='active' for update",
+    [id],
+  );
+  requireAccess(m);
+  return m;
+}
+async function owner(c: PoolClient, id: string) {
+  return !!(
+    await c.query(
+      "select 1 from pos.role_assignment where membership_id=$1 and role_code='owner' and outlet_id is null and revoked_at is null and permissions ? 'iam.manage'",
+      [id],
+    )
+  ).rowCount;
+}
+async function outlet(c: PoolClient, id: string) {
+  requireAccess(
+    (
+      await c.query(
+        "select 1 from pos.outlet where id=$1 and archived_at is null for share",
+        [id],
+      )
+    ).rowCount,
+  );
+}
+async function grant(
+  c: PoolClient,
+  t: string,
+  id: string,
+  o: string | null,
+  role: keyof typeof permissions,
+) {
+  await c.query(
+    "insert into pos.role_assignment(tenant_id,membership_id,outlet_id,role_code,permissions) values($1,$2,$3,$4,$5)",
+    [t, id, o, role, JSON.stringify(permissions[role])],
+  );
+}
+async function cancelReports(c: PoolClient, id: string, sid?: string) {
+  // Cancel only jobs issued by that session on single-session revocation.
+  await c.query(
+    `update pos.file_grant g set revoked_at=now() from pos.report_job j
+ where j.id=g.report_job_id and g.membership_id=$1 and g.revoked_at is null
+ and ($2::text is null or j.watermark->>'session'=$2)`,
+    [id, sid ?? null],
+  );
+  await c.query(
+    `update pos.report_job set state='expired',file_key=null where requested_by_id=$1
+ and state in ('queued','running','ready') and ($2::text is null or watermark->>'session'=$2)`,
+    [id, sid ?? null],
+  );
+}
+async function team(c: PoolClient) {
+  const members = (
+    await c.query(`select m.id,m.display_name,m.version::text,m.authz_version::text,
+ coalesce(jsonb_agg(jsonb_build_object('role',r.role_code,'outlet_id',r.outlet_id)) filter(where r.id is not null),'[]') as roles
+ from pos.membership m left join pos.role_assignment r on r.membership_id=m.id and r.revoked_at is null
+ where m.state='active' group by m.tenant_id,m.id order by m.created_at`)
+  ).rows;
+  const sessions = (
+    await c.query(`select h.id,h.membership_id from pos.active_handle h join public.session s on s.id=h.session_ref
+ where s."expiresAt">now() and not exists(select 1 from pos.session_revocation x where x.session_ref=h.session_ref)`)
+  ).rows;
+  return { members, sessions };
+}
+async function change(c: PoolClient, t: string, target: string, data: unknown) {
+  const input = parse(roles, data);
+  const m = await member(c, target);
+  if (m.version !== input.expected_version)
+    throw new AccessError(409, "VERSION_CONFLICT");
+  const wasOwner = await owner(c, target),
+    isOwner = input.roles.includes("owner");
+  const outlets = (
+    await c.query(
+      "select id from pos.outlet where archived_at is null order by id for share",
+    )
+  ).rows.map((r) => r.id);
+  requireAccess(input.outlets.every((id) => outlets.includes(id)));
+  if (wasOwner && !isOwner) {
+    const remaining = await c.query(
+      `select 1 from pos.role_assignment r join pos.membership m on r.membership_id=m.id
+ where m.id<>$1 and m.state='active' and r.role_code='owner' and r.outlet_id is null and r.revoked_at is null and r.permissions ? 'iam.manage' for share of m,r`,
+      [target],
+    );
+    if (!remaining.rowCount) throw new AccessError(409, "LAST_OWNER");
+  }
+  // Owner is always tenant-wide. Explicitly replacing that role requires the complete list.
+  if (wasOwner || isOwner)
+    requireAccess(input.outlets.length === outlets.length);
+  await c.query(
+    `update pos.role_assignment set revoked_at=now() where membership_id=$1 and revoked_at is null and ($3 or outlet_id=any($2::uuid[]))`,
+    [target, input.outlets, wasOwner || isOwner],
+  );
+  if (isOwner) await grant(c, t, target, null, "owner");
+  else
+    for (const id of input.outlets)
+      for (const role of input.roles) await grant(c, t, target, id, role);
+  const {
+    rows: [result],
+  } = await c.query(
+    "update pos.membership set authz_version=authz_version+1 where id=$1 returning id membership_id,version::text,authz_version::text",
+    [target],
+  );
+  await c.query(
+    `insert into pos.session_revocation(tenant_id,membership_id,session_ref,authz_version,reason)
+ select $1,$2,id,$3,'ROLE_CHANGED' from public.session where "userId"=$4 and "expiresAt">now() on conflict do nothing`,
+    [t, target, result.authz_version, m.subject_id],
+  );
+  await c.query(
+    "update pos.staff_invitation set cancelled_at=now() where issuer_id=$1 and consumed_at is null and cancelled_at is null",
+    [target],
+  );
+  await cancelReports(c, target);
+  return {
+    result,
+    name: m.display_name,
+    detail: { roles: input.roles, outlets: input.outlets },
+  };
+}
+async function accept(
+  c: PoolClient,
+  t: string,
+  token: string,
+  p: Identity,
+  user: { email: string; name: string },
+) {
+  const {
+    rows: [i],
+  } = await c.query(
+    `select * from pos.staff_invitation where digest=$1 and email=$2 and consumed_at is null
+ and cancelled_at is null and expires_at>clock_timestamp() for update`,
+    [digest(token), user.email.toLowerCase()],
+  );
+  requireAccess(i, "INVITATION_INVALID");
+  const issuer = await member(c, i.issuer_id);
+  requireAccess(
+    issuer.authz_version === i.issuer_version && (await owner(c, i.issuer_id)),
+  );
+  await outlet(c, i.outlet_id);
+  const {
+    rows: [m],
+  } = await c.query(
+    `insert into pos.membership(tenant_id,subject_id,display_name,authz_version,state)
+ values($1,$2,$3,1,'active') on conflict do nothing returning id membership_id,authz_version::text,version::text`,
+    [t, p.subject, user.name],
+  );
+  if (!m) throw new AccessError(409, "ALREADY_MEMBER");
+  await grant(c, t, m.membership_id, i.outlet_id, i.role_code);
+  await c.query(
+    "insert into public.pos_staff_index(subject_id,tenant_id) values($1,$2)",
+    [p.subject, t],
+  );
+  await c.query(
+    "update pos.staff_invitation set consumed_at=now() where id=$1",
+    [i.id],
+  );
+  return {
+    result: m,
+    name: user.name,
+    outlet: i.outlet_id,
+    detail: { role: i.role_code },
+  };
+}
+async function download(
+  c: PoolClient,
+  id: string,
+  access: {
+    membership_id: string;
+    outlet_id: string;
+    authz_version: string;
+    permissions: string[];
+  },
+  p: Identity,
+) {
+  requireAccess(access.permissions.includes("report.download"));
+  const {
+    rows: [file],
+  } = await c.query(
+    `select j.id,b.content from pos.file_grant g join pos.report_job j on j.id=g.report_job_id
+ join pos.iam_file b on b.job_id=j.id and b.tenant_id=j.tenant_id
+ where g.id=$1 and g.membership_id=$2 and j.requested_by_id=$2 and j.outlet_id=$3
+ and g.revoked_at is null and g.expires_at>clock_timestamp() and j.state='ready' and j.file_key is not null
+ and j.watermark->>'authz_version'=$4 and j.watermark->>'session'=$5 for share of g,j`,
+    [id, access.membership_id, access.outlet_id, access.authz_version, p.sid],
+  );
+  requireAccess(file);
+  return file;
+}
+export async function iam(
+  p: Identity,
+  path: string,
+  data: unknown,
+  requestKey: string | undefined,
+  correlation: string,
+) {
+  if (path === "/iam/pin") throw new AccessError(403, "DEVICE_REQUIRED");
+  if (path.startsWith("/iam/mfa/")) return factor(p, path, data);
+  const token =
+    path === "/invitations/accept" ? parse(acceptance, data).token : null;
+  const initial = token ? null : await active(p, db);
+  const t = token ? parse(z.uuid(), token.split(".")[0]) : initial?.tenant_id;
+  requireAccess(t);
+  return scoped(t, async (c) => {
+    const user = await identify(c, p);
+    // Every IAM writer uses the same lock, including competing last-owner changes.
+    await c.query("select pg_advisory_xact_lock(hashtextextended($1,0))", [t]);
+    requireAccess(
+      (
+        await c.query(
+          "select 1 from pos.tenant where state in ('active','trial') for share",
+        )
+      ).rowCount,
+    );
+    let actorName = user.name,
+      o: string | null = null;
+    if (!token) {
+      const latest = await active(p, c);
+      requireAccess(latest?.seq === initial.seq);
+      const access = (await checked(c, p, t)).find(
+        (a) =>
+          a.membership_id === latest.membership_id &&
+          a.outlet_id === latest.outlet_id &&
+          a.authz_version === latest.authz_version,
+      );
+      requireAccess(access);
+      const m = await member(c, access.membership_id);
+      actorName = m.display_name;
+      o = access.outlet_id;
+      const file = path.match(filePath);
+      if (file) return download(c, parse(z.uuid(), file[1]), access, p);
+      requireAccess(await owner(c, m.id));
+      requireAccess(await elevated(c, p), "MFA_REQUIRED");
+      requireAccess(access.permissions.includes("iam.manage"));
+      if (path === "/iam/team")
+        return {
+          ...(await team(c)),
+          membership_id: access.membership_id,
+          outlet_id: access.outlet_id,
+        };
+    }
+    const k = parse(z.uuid(), requestKey);
+    const hash = digest(JSON.stringify([path, p.sid, o, data]));
+    const {
+      rows: [prior],
+    } = await c.query("select * from pos.operation where id=$1", [k]);
+    if (prior) {
+      if (
+        prior.input_digest !== hash ||
+        prior.actor_ref !== p.subject ||
+        prior.action !== path ||
+        prior.status !== "committed"
+      )
+        throw new AccessError(409, "OPERATION_CONFLICT");
+      return prior.result;
+    }
+    const role = path.match(rolePath),
+      session = path.match(revokePath);
+    let result: Record<string, unknown>,
+      action: string,
+      targetName: string,
+      detail: Record<string, unknown> = {};
+    if (token) {
+      const a = await accept(c, t, token, p, user);
+      result = a.result;
+      targetName = a.name;
+      o = a.outlet;
+      action = "membership.changed";
+      detail = a.detail;
+    } else if (path === "/invitations") {
+      const input = parse(invitations, data);
+      await outlet(c, input.outlet_id);
+      o = input.outlet_id;
+      if (input.email === user.email.toLowerCase())
+        throw new AccessError(409, "ALREADY_MEMBER");
+      await c.query(
+        "update pos.staff_invitation set cancelled_at=now() where email=$1 and consumed_at is null and cancelled_at is null",
+        [input.email],
+      );
+      const code = t + "." + randomBytes(32).toString("hex");
+      const {
+        rows: [i],
+      } = await c.query(
+        `insert into pos.staff_invitation(tenant_id,email,outlet_id,role_code,issuer_id,issuer_version,digest,expires_at)
+ values($1,$2,$3,$4,$5,$6,$7,now()+interval '24 hours') returning id invitation_id,expires_at`,
+        [
+          t,
+          input.email,
+          o,
+          input.role,
+          initial.membership_id,
+          initial.authz_version,
+          digest(code),
+        ],
+      );
+      await sendInvite(input.email, code);
+      result = i;
+      action = "staff.invited";
+      targetName = "";
+      detail = { invitation_id: i.invitation_id, role: input.role };
+    } else if (role) {
+      const a = await change(c, t, parse(z.uuid(), role[1]), data);
+      result = a.result;
+      action = "membership.changed";
+      targetName = a.name;
+      detail = a.detail;
+    } else if (session) {
+      const input = parse(revoke, data);
+      const {
+        rows: [h],
+      } = await c.query(
+        `select h.* from pos.active_handle h join public.session s on s.id=h.session_ref where h.id=$1 and s."expiresAt">now()`,
+        [parse(z.uuid(), session[1])],
+      );
+      requireAccess(h);
+      const m = await member(c, h.membership_id);
+      const {
+        rows: [r],
+      } = await c.query(
+        `insert into pos.session_revocation(tenant_id,membership_id,session_ref,authz_version,reason)
+ values($1,$2,$3,$4,$5) on conflict do nothing returning created_at revoked_at`,
+        [t, m.id, h.session_ref, m.authz_version, input.reason],
+      );
+      if (!r) throw new AccessError(409, "ALREADY_REVOKED");
+      await cancelReports(c, m.id, h.session_ref);
+      result = r;
+      action = "session.revoked";
+      targetName = m.display_name;
+      detail = { membership_id: m.id, session_id: h.id, reason: input.reason };
+    } else throw new AccessError(404, "NOT_FOUND");
+    await c.query(
+      `insert into pos.operation(tenant_id,id,actor_ref,outlet_id,action,input_digest,status,result,completed_at)
+ values($1,$2,$3,$4,$5,$6,'committed',$7,now())`,
+      [t, k, p.subject, o, path, hash, result],
+    );
+    await c.query(
+      `insert into pos.audit_event(tenant_id,operation_id,actor_ref,outlet_id,action,occurred_at,redacted,correlation_id)
+ values($1,$2,$3,$4,$5,now(),$6,$7)`,
+      [
+        t,
+        k,
+        p.subject,
+        o,
+        action,
+        {
+          actor_name: actorName,
+          target_name: targetName,
+          membership_id: result.membership_id,
+          ...detail,
+        },
+        correlation,
+      ],
+    );
+    if (action === "membership.changed")
+      await c.query(
+        `insert into pos.outbox(tenant_id,operation_id,outlet_id,occurred_at,correlation_id,aggregate_id,aggregate_type,aggregate_version,event_type,schema_version,payload,state,next_attempt_at,attempts)
+ values($1,$2,$3,now(),$4,$5,'membership',$6,'membership.changed',1,$7,'ready',now(),0)`,
+        [
+          t,
+          k,
+          o,
+          correlation,
+          result.membership_id,
+          result.authz_version,
+          {
+            membership_id: result.membership_id,
+            authz_version: result.authz_version,
+          },
+        ],
+      );
+    if (role || session)
+      await c.query("select pg_notify('pos_access',$1)", [t]);
+    return result;
+  });
+}

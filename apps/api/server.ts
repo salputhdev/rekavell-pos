@@ -1,0 +1,253 @@
+import "reflect-metadata";
+import { mfaEnabled } from "./factor";
+import { iam, iamPath } from "./iam";
+import { localOrg } from "../../packages/db/local";
+import { profile, advance } from "../../packages/domain/organization";
+import { create, lookup, finish, AccessError } from "./organization";
+const org = localOrg(process.env.DATABASE_URL!);
+import { selectScope } from "../../packages/domain";
+import { current, select } from "./scope";
+import { live } from "./live";
+import { verifyMail } from "./mail";
+import { Module } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import type { Request, Response, NextFunction } from "express";
+import { betterAuth } from "better-auth";
+import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+import swagger from "swagger-ui-express";
+import spec from "../../packages/contract/openapi.json" with { type: "json" };
+import type { components } from "../../packages/contract/schema";
+import { db, guard } from "../../packages/db/index";
+const origin = z.url().parse(process.env.APP_ORIGIN);
+const secret = z.string().min(32).parse(process.env.BETTER_AUTH_SECRET);
+if (
+  origin !== new URL(origin).origin ||
+  (!origin.startsWith("https://") && origin !== "http://127.0.0.1:3100")
+)
+  throw Error("APP_ORIGIN");
+export const auth = betterAuth({
+  database: db,
+  baseURL: origin,
+  secret,
+  trustedOrigins: [origin],
+  emailAndPassword: { enabled: true, requireEmailVerification: true },
+  emailVerification: {
+    sendVerificationEmail: verifyMail,
+    sendOnSignUp: org,
+    sendOnSignIn: false,
+    expiresIn: 900,
+  },
+  advanced: { cookies: { session_token: { name: "pos_session" } } },
+});
+export function csrf(token: string) {
+  return createHmac("sha256", secret)
+    .update("csrf:" + token)
+    .digest("hex");
+}
+export function valid(token: string, header: string = "") {
+  return (
+    /^[a-f0-9]{64}$/.test(header) &&
+    timingSafeEqual(Buffer.from(csrf(token)), Buffer.from(header))
+  );
+}
+@Module({})
+class Api {}
+export async function start(port = 3101) {
+  await guard();
+  const app = await NestFactory.create<NestExpressApplication>(Api, {
+    bodyParser: false,
+    logger: false,
+  });
+  const router = app.getHttpAdapter().getInstance();
+  router.disable("x-powered-by");
+  router.use((req: Request, res: Response, next: NextFunction) => {
+    res
+      .set("X-Request-Id", randomUUID())
+      .set("Cache-Control", "private, no-store");
+    if (!["GET", "HEAD"].includes(req.method) && req.get("origin") !== origin)
+      return error(res, 403, "ORIGIN_INVALID");
+    next();
+  });
+  if (org) {
+    router.post("/api/auth/sign-up/email", toNodeHandler(auth));
+    router.post("/api/auth/send-verification-email", toNodeHandler(auth));
+    router.get(
+      "/api/auth/verify-email",
+      async (req: Request, res: Response) => {
+        const token = z.string().min(1).safeParse(req.query.token);
+        if (!token.success)
+          return res.redirect(303, origin + "/start?expired=1");
+        try {
+          await auth.api.verifyEmail({ query: { token: token.data } });
+          return res.redirect(303, origin + "/start?verified=1");
+        } catch {
+          return res.redirect(303, origin + "/start?expired=1");
+        }
+      },
+    );
+  } else router.get("/api/auth/verify-email", toNodeHandler(auth));
+  router.post("/api/auth/sign-in/email", toNodeHandler(auth));
+  router.post("/api/auth/sign-out", async (req: Request, res: Response) => {
+    try {
+      const s = await auth.api.getSession({
+        headers: fromNodeHeaders(req.headers),
+      });
+      if (!s) return error(res, 401, "UNAUTHENTICATED");
+      if (!valid(s.session.token, req.get("X-CSRF-Token")))
+        return error(res, 403, "CSRF_INVALID");
+      await toNodeHandler(auth)(req, res);
+    } catch {
+      if (!res.headersSent) error(res, 503, "UNAVAILABLE");
+    }
+  });
+  router.use(
+    "/api/v1",
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const s = await auth.api.getSession({
+          headers: fromNodeHeaders(req.headers),
+        });
+        if (!s) return error(res, 401, "UNAUTHENTICATED");
+        if (!s.user.emailVerified) return error(res, 403, "EMAIL_UNVERIFIED");
+        if (
+          req.method !== "GET" &&
+          !valid(s.session.token, req.get("X-CSRF-Token"))
+        )
+          return error(res, 403, "CSRF_INVALID");
+        const p = { subject: s.user.id, sid: s.session.id };
+        if (org && req.method === "GET" && iamPath(req.path, "GET")) {
+          const result = await iam(
+            p,
+            req.path,
+            null,
+            undefined,
+            String(res.get("X-Request-Id")),
+          );
+          return res.json(result);
+        }
+        if (
+          req.method === "POST" &&
+          (req.path === "/session/scope" ||
+            (org &&
+              (["/tenants", "/session/onboarding"].includes(req.path) ||
+                iamPath(req.path, "POST"))))
+        ) {
+          if (!req.is("application/json"))
+            return error(res, 400, "INVALID_BODY");
+          let raw = "";
+          req.setEncoding("utf8");
+          for await (const chunk of req) {
+            raw += chunk;
+            if (raw.length > (org && iamPath(req.path, "POST") ? 12288 : 4096))
+              return error(res, 400, "INVALID_BODY");
+          }
+          let data: unknown;
+          try {
+            data = JSON.parse(raw);
+          } catch {
+            return error(res, 400, "INVALID_BODY");
+          }
+          const requestID = String(res.get("X-Request-Id"));
+          if (org && iamPath(req.path, "POST")) {
+            const result = await iam(
+              p,
+              req.path,
+              data,
+              req.get("Idempotency-Key"),
+              requestID,
+            );
+            return res
+              .status(req.path === "/invitations" ? 201 : 200)
+              .json(result);
+          }
+          if (org && req.path === "/tenants") {
+            const body = profile.safeParse(data),
+              uuid = z.uuid().safeParse(req.get("Idempotency-Key"));
+            if (!uuid.success || !body.success)
+              return error(res, 422, "INVALID_TENANT");
+            return res
+              .status(201)
+              .json(await create(p, body.data, uuid.data, requestID));
+          }
+          if (org && req.path === "/session/onboarding") {
+            const body = advance.safeParse(data);
+            if (!body.success) return error(res, 422, "INVALID_STEP");
+            return res.json(await finish(p, body.data, requestID));
+          }
+          const input = selectScope.safeParse(data);
+          const key = z.uuid().safeParse(req.get("Idempotency-Key"));
+          if (!input.success || !key.success)
+            return error(res, 422, "INVALID_SCOPE");
+          const result = await select(
+            p,
+            input.data,
+            key.data,
+            String(res.get("X-Request-Id")),
+          );
+          if (typeof result === "number")
+            return error(
+              res,
+              result,
+              result === 409
+                ? "OPERATION_CONFLICT"
+                : result === 401
+                  ? "UNAUTHENTICATED"
+                  : "SCOPE_DENIED",
+            );
+          return res.json(result);
+        }
+        if (req.method === "GET" && req.path === "/session") {
+          const { selected, choices } = await current(p);
+          const body: components["schemas"]["GetSessionResult"] = {
+            subject_id: z.string().min(1).max(256).parse(s.user.id),
+            permissions: selected?.permissions ?? [],
+            choices,
+            ...(org
+              ? {
+                  mfa_enabled: await mfaEnabled(p),
+                  onboarding:
+                    (await lookup(p, choices.length > 0, selected?.tenant))
+                      ?.progress ?? null,
+                }
+              : {}),
+            ...(selected
+              ? {
+                  membership_id: selected.membership_id,
+                  outlet_id: selected.outlet_id,
+                  authz_version: selected.authz_version,
+                }
+              : {}),
+          };
+          return res.set("X-CSRF-Token", csrf(s.session.token)).json(body);
+        }
+        next();
+      } catch (err) {
+        if (err instanceof AccessError) return error(res, err.status, err.code);
+        return error(res, 503, "UNAVAILABLE");
+      }
+    },
+  );
+  if (process.env.SHOW_SPEC === "1")
+    router.use(
+      "/docs",
+      swagger.serve,
+      swagger.setup(spec, { swaggerOptions: { supportedSubmitMethods: [] } }),
+    );
+  router.use((_req: Request, res: Response) => error(res, 404, "NOT_FOUND"));
+  if (process.env.ENABLE_LIVE === "1")
+    await live(app.getHttpServer(), auth, origin);
+  await app.listen(port, "127.0.0.1");
+  return app;
+}
+function error(res: Response, status: number, code: string) {
+  const body: components["schemas"]["Error"] = {
+    code,
+    message: "Permintaan tidak dapat diproses.",
+    retryable: status >= 500,
+    request_id: String(res.get("X-Request-Id")),
+  };
+  return res.status(status).json(body);
+}

@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+psql --username postgres -v ON_ERROR_STOP=1 --set=pwd="$RUNTIME_PASSWORD" <<'SQL'
+CREATE ROLE pos_runtime LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD :'pwd';
+SQL
