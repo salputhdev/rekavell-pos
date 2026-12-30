@@ -171,7 +171,39 @@ Respons hilang, worker dan Redis dimatikan paksa, antrean kosong dan sinyal Sock
 `axe-core` 4.14 (MPL-2.0) hanya dependensi pengembangan dan tidak ikut ke aplikasi.
 
 ### Terbuka
-- `data-brand` belum dipasang, sehingga tampilan memakai palet dasar Studio. Studio punya tema `toko`, `restoran` dan lainnya. Perlu keputusan pemilik.
+- Tema: pemilik memutuskan tetap memakai tema dasar Rekavell (navy) tanpa `data-brand`.
 - Halaman pendaftaran dan tim masih mengosongkan layar saat koneksi putus sesaat. Tinjau di UI-ORG dan UI-IAM.
 - CSS kedua halaman itu masih memakai ukuran `px` langsung, bukan token jarak dan huruf Studio. Tautan "Terima undangan staf" terlalu rapat dengan label Nama usaha.
 - Uji pembaca layar dan perangkat fisik belum dilakukan. UAT-10 dan UAT-44 menunggu modul kasir dan alat merchant.
+
+## INI-09 · 30 Desember 2026
+
+### Celah yang ditutup
+- ID produk, terminal, satuan dan barcode dibuat acak, dan waktu pembuatannya mengikuti jam nyata. Dua reset hanya dibandingkan lewat tujuh angka total. Sekarang semua ID dan waktu tetap, dan setiap baris dibandingkan.
+- Data dasar tertanam di satu tes. Sekarang `tests/scenario.ts` memberi setiap kasus database sendiri yang disalin dari template, sehingga urutan kasus tidak berpengaruh dan modul berikutnya dapat memakainya.
+
+### Data contoh
+| Data | Nilai |
+|---|---|
+| Jam uji | 28 Desember 2026, 09.00 WIB |
+| Usaha A | Outlet A (A1, A2) dan outlet T (T1). A3 pada lab dipetakan ke T1 lewat `labRegisters`, tidak ada di database |
+| Usaha B | Outlet B (B1) |
+| Barang | Pulpen biru, SKU 001, barcode 0000123 di kedua usaha. Usaha A juga memakai PB1 dan PB12 |
+| Harga | A: Rp3.500 per buah dan Rp36.000 per kotak. B: Rp9.000 per buah |
+| Orang | Pemilik, kepala toko dan kasir di tiap usaha, satu pelanggan per usaha dan satu pemasok di A |
+| Tahap `opening` | Stok 24 bernilai Rp48.000, pesanan 60, modal laci Rp200.000 |
+| Tahap `received` | Stok 60, biaya rata-rata Rp2.300, sisa pesanan 24. Tambahan 36 berasal dari penerimaan SJ-001 |
+
+### Hasil (`tests/reset.ts`)
+- Empat reset berselang-seling sesudah data dirusak, ditambah dua pembangunan ulang dari nol: 30 tabel berisi sama baris demi baris.
+- Dua kasus yang terbuka bersamaan tidak saling memengaruhi.
+- Nol di depan SKU dan barcode tetap utuh. Pencarian `123` tidak menemukan `0000123`.
+- Keranjang UAT-10 menghasilkan 14 buah dan Rp43.000 dari harga di database.
+- Seed berjalan di bawah RLS dengan role sementara yang dihapus. Runtime tidak mendapat hak tambahan.
+- ID acak dan waktu nyata yang sengaja dikembalikan ditolak tes.
+- `scripts/native-qa.sh` lulus pada salinan dengan port 55433 dan 56380.
+
+### Terbuka
+- Jam uji hanya berlaku untuk data. Kode aplikasi dan `now()` di database masih memakai waktu nyata. Modul yang bergantung pada waktu, seperti shift dan tutup hari, perlu menerima waktu sebagai masukan.
+- Peran petugas stok dan keuangan pada dokumen UAT belum dibuat, karena hak keduanya belum ditetapkan di `packages/domain/iam.ts`.
+- UAT-03, UAT-06 dan UAT-13 penuh menunggu modul impor, penerimaan dan kasir.
