@@ -1,0 +1,26 @@
+waiting for server to start.... done
+server started
+$ node --import tsx packages/db/migrate.ts
+DDS V1 + Better Auth initialized
+$ node --import tsx tests/integration.ts
+PASS RLS 142, A1 A2 T1 B1, SKU + barcode, cross-write
+PASS parallel replay, conflict, isolated journal, delayed BullMQ, dedup
+PASS Better Auth, session, origin, CSRF, expiry
+▲ Next.js 16.5.3
+- Local:         http://127.0.0.1:3100
+- Network:       http://127.0.0.1:3100
+✓ Ready in 130ms
+✓ Running next.config.mjs took 22ms
+2026-12-28T11:28:31.910Z WARN [Better Auth]: Invalid password
+PASS invalid login, verified session, reload and logout
+PASS light/dark, focus, validation, visibility, retry 360
+PASS light/dark, focus, validation, visibility, retry 768
+PASS light/dark, focus, validation, visibility, retry 1024
+PASS light/dark, focus, validation, visibility, retry 1440
+waiting for server to shut down.... done
+server stopped
+waiting for server to start.... done
+server started
+PASS isolated cold restore
+waiting for server to shut down.... done
+server stopped

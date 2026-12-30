@@ -1,0 +1,98 @@
+$ sh tests/verify.sh
+rk_poc_test_1798529391462 [ { postgres: '17.11', forced_rls: '142' } ]
+Seeded A1 A2 / A3 / B1
+
+ RUN  v4.1.12 /workspace/scratch/7cf6bfdef82e/poc/Rekavell_POS_PoC_02
+
+ ✓ tests/flow.test.ts > RLS · no context, rollback, two tenants and two outlets 80ms
+stdout | tests/flow.test.ts > UAT 10, 11, 13–15 · discount version, underpayment, simultaneous retries, lost reply and ledger
+cash A1-01-C00101 {
+  cash: '242000',
+  stock: 46,
+  held: 20,
+  reserved: 0,
+  receipts: 1,
+  ack: '0'
+} {
+  hpp: '32200',
+  pays: '1',
+  allocations: '1',
+  events: '1',
+  audit: '1',
+  sold: 14
+}
+
+ ✓ tests/flow.test.ts > UAT 10, 11, 13–15 · discount version, underpayment, simultaneous retries, lost reply and ledger 210ms
+stdout | tests/flow.test.ts > QRIS 25–26 · timeout kept, verified expiry, second receipt unapplied
+two references { n: '2', applied: '3500', received: '7000', review: '1' }
+
+ ✓ tests/flow.test.ts > QRIS 19, 21–23 · mock QRIS, mismatch, no cash change, repeated settlement and late pending 87ms
+ ✓ tests/flow.test.ts > QRIS 25–26 · timeout kept, verified expiry, second receipt unapplied 82ms
+stdout | tests/flow.test.ts > UAT 49 · separate registers compete for the last free unit
+race [ 'paid', 'STOCK_CONFLICT' ] {
+  cash: '333000',
+  stock: 20,
+  held: 20,
+  reserved: 0,
+  receipts: 3,
+  ack: '0'
+}
+
+stdout | tests/flow.test.ts > UAT 39 · gap, conflict, 20 receipts and two prefix replays
+replay A1 { n: 20, revenue: '70000', delta: -20 } 457 ms incl. duplicate requests
+
+ ✓ tests/flow.test.ts > UAT 49 · separate registers compete for the last free unit 67ms
+ ✓ tests/flow.test.ts > UAT 39 · gap, conflict, 20 receipts and two prefix replays 501ms
+stdout | tests/flow.test.ts > 100 receipts · second outlet, continuous ACK, reconciled ledger
+replay A3 { n: 100, revenue: '350000', delta: -100 } 2241 ms incl. duplicate requests
+
+ ✓ tests/flow.test.ts > 100 receipts · second outlet, continuous ACK, reconciled ledger 2260ms
+ ✓ tests/flow.test.ts > Stock ledger reconciles to every balance across both tenants 5ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  14:29:53
+   Duration  5.41s (transform 271ms, setup 0ms, import 1.73s, tests 3.41s, environment 0ms)
+
+rk_poc_test_1798529399288 [ { postgres: '17.11', forced_rls: '142' } ]
+Seeded A1 A2 / A3 / B1
+
+ RUN  v4.1.12 /workspace/scratch/7cf6bfdef82e/poc/Rekavell_POS_PoC_02
+
+stdout | tests/dual.test.ts > UAT 50 · separate grants, overrun and swapped sync order
+order 12 {
+  stock: 53,
+  held: 0,
+  carrying_value: '121900',
+  receipts: '7',
+  revenue: '24500'
+}
+
+ ✓ tests/dual.test.ts > UAT 50 · separate grants, overrun and swapped sync order 207ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:30:01
+   Duration  833ms (transform 78ms, setup 0ms, import 486ms, tests 209ms, environment 0ms)
+
+rk_poc_test_1798529402000 [ { postgres: '17.11', forced_rls: '142' } ]
+Seeded A1 A2 / A3 / B1
+
+ RUN  v4.1.12 /workspace/scratch/7cf6bfdef82e/poc/Rekavell_POS_PoC_02
+
+stdout | tests/dual.test.ts > UAT 50 · separate grants, overrun and swapped sync order
+order 21 {
+  stock: 53,
+  held: 0,
+  carrying_value: '121900',
+  receipts: '7',
+  revenue: '24500'
+}
+
+ ✓ tests/dual.test.ts > UAT 50 · separate grants, overrun and swapped sync order 268ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:30:03
+   Duration  855ms (transform 69ms, setup 0ms, import 448ms, tests 270ms, environment 0ms)
+

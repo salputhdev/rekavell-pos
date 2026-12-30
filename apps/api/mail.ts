@@ -1,0 +1,64 @@
+import { createTransport } from "nodemailer";
+import { z } from "zod";
+export async function verifyMail({
+  user,
+  url,
+}: {
+  user: { email: string };
+  url: string;
+}) {
+  const host = z.string().min(1).parse(process.env.SMTP_HOST);
+  const isolated =
+    process.env.FIXTURE_MODE === "isolated" && host === "127.0.0.1";
+  if (process.env.FIXTURE_MODE && !isolated) throw Error("MAIL_DISABLED");
+  const transport = createTransport({
+    host,
+    port: Number(process.env.SMTP_PORT ?? 465),
+    secure: !isolated && Number(process.env.SMTP_PORT ?? 465) === 465,
+    requireTLS: !isolated,
+    ignoreTLS: isolated,
+    connectionTimeout: 5000,
+    auth: isolated
+      ? undefined
+      : {
+          user: z.string().min(1).parse(process.env.SMTP_USER),
+          pass: z.string().min(1).parse(process.env.SMTP_PASSWORD),
+        },
+  });
+  const link = new URL(url);
+  link.searchParams.delete("callbackURL");
+  if (process.env.ORG_LOCAL === "1" && link.origin !== process.env.APP_ORIGIN)
+    throw Error("INVALID_LINK");
+  await transport.sendMail({
+    from: z.email().parse(process.env.SMTP_FROM),
+    to: z.email().parse(user.email),
+    subject: "Verifikasi email Rekavell POS",
+    text:
+      "Buka tautan ini dalam 15 menit untuk memverifikasi email Anda.\n" +
+      link.href,
+  });
+}
+
+export async function sendInvite(email: string, token: string) {
+  if (
+    process.env.FIXTURE_MODE !== "isolated" ||
+    process.env.SMTP_HOST !== "127.0.0.1" ||
+    process.env.ORG_LOCAL !== "1"
+  )
+    throw Error("MAIL_DISABLED");
+  await createTransport({
+    host: "127.0.0.1",
+    port: Number(process.env.SMTP_PORT),
+    secure: false,
+    ignoreTLS: true,
+    connectionTimeout: 3000,
+    socketTimeout: 5000,
+  }).sendMail({
+    from: z.email().parse(process.env.SMTP_FROM),
+    to: email,
+    subject: "Undangan staf Rekavell POS lokal",
+    text:
+      "Masuk dengan email yang dituju. Kode ini berlaku sekali dalam 24 jam.\nKode undangan " +
+      token,
+  });
+}

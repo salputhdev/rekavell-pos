@@ -1,0 +1,12 @@
+@import "tailwindcss";
+.rv .access{min-height:100svh;display:grid;place-items:center;padding:var(--space-4)}
+.rv .access .card{width:min(380px,100%);padding:calc(var(--space-6) + var(--space-1));gap:var(--space-5)}
+.rv .access .brand{gap:var(--space-2);font-size:var(--text-md)}
+.rv .access h1{font-size:var(--text-2xl);font-weight:700;line-height:1.25}
+.rv .access p{color:var(--text-secondary)}
+.rv .access form{gap:var(--space-4)}
+.rv .access .inp,.rv .access button{min-height:var(--touch-target)}
+.rv .access .inp{font-size:var(--text-md)}
+.rv .access .sq{min-width:var(--touch-target)}
+.rv .access :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+@media(max-width:400px){.rv .access .card{padding:var(--space-5)}}

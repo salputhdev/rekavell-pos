@@ -1,0 +1,74 @@
+{
+  "key": "rekavell-pos-rc2-dev-1",
+  "state": {
+    "ENV-01": {
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "notes": "30-12-2026. Node 24.24.0, pnpm 11.25.0, Python 3.12.16, Compose 5.6.1, PostgreSQL 17.12, Redis 8.12.2, Nginx 1.31.11. Jalur Docker dan native. docs/evidence/m00/versi.txt"
+    },
+    "INI-01": {
+      "checks": [
+        true,
+        true
+      ],
+      "notes": "30-12-2026. Manifest 496/496, BASELINE dan Design cocok dari ekstrak ZIP bersih. Tidak ada penanda lab. docs/evidence/m00/checks.log"
+    },
+    "ENV-02": {
+      "checks": [
+        true,
+        true
+      ],
+      "notes": "30-12-2026. Lockfile beku, venv-pos Python 3.12 dan Chromium terpasang. docs/evidence/m00/checks.log"
+    },
+    "ENV-03": {
+      "checks": [
+        true,
+        true
+      ],
+      "notes": "30-12-2026. Kontrak RC2, lint, probe TS2322, tes dan tiga build lulus. Generator tanpa perubahan. docs/evidence/m00/checks.log"
+    },
+    "ENV-04": {
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "notes": "30-12-2026. Alur Docker dicoba di browser. native-qa exit 0, 38 DDS. runtime.sh perlu chmod +x, uji TLS memakai curl IPv4 karena port 8443 dipakai proyek lain. docs/evidence/m00/README.md"
+    },
+    "GH-01": {
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "notes": "30-12-2026. https://github.com/salputhdev/rekavell-pos privat, main, remote cocok, branch chore/ini-03-baseline. Hambatan: paket Free, proteksi branch HTTP 403, belum aktif. docs/evidence/m01/README.md"
+    },
+    "GH-02": {
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "notes": "30-12-2026. PR https://github.com/salputhdev/rekavell-pos/pull/1 terbuka, belum merge. Pemindaian rahasia bersih. CI https://github.com/salputhdev/rekavell-pos/actions/runs/52711634820 lulus. docs/evidence/m01/README.md"
+    },
+    "GH-03": {
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "notes": "30-12-2026. 11 milestone, 71 issue #2–#72, label dan template PR. https://github.com/salputhdev/rekavell-pos/issues. docs/evidence/m01/README.md"
+    },
+    "GH-04": {
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "notes": "30-12-2026. Proteksi main aktif termasuk admin: PR wajib, check wajib, branch mutakhir, diskusi selesai, tanpa force push dan hapus. Push langsung terbukti ditolak. Squash merge saja. docs/evidence/m01/README.md"
+    }
+  }
+}

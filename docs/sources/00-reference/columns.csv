@@ -1,0 +1,1315 @@
+﻿domain,table,purpose,column,type,nullable,default,pk,reference
+A,tenant,Profil usaha dan bahasa operasional,id,uuid,NO,gen_random_uuid(),PK,
+A,tenant,Profil usaha dan bahasa operasional,name,text,NO,,,
+A,tenant,Profil usaha dan bahasa operasional,locale,text,NO,,,
+A,tenant,Profil usaha dan bahasa operasional,timezone,text,NO,,,
+A,tenant,Profil usaha dan bahasa operasional,profiles,jsonb,NO,,,
+A,tenant,Profil usaha dan bahasa operasional,state,text,NO,,,
+A,tenant,Profil usaha dan bahasa operasional,created_at,timestamptz,NO,clock_timestamp(),,
+A,tenant,Profil usaha dan bahasa operasional,version,bigint,NO,1,,
+A,onboarding_step,Progres aktivasi pemilik,tenant_id,uuid,NO,,PK,tenant.id
+A,onboarding_step,Progres aktivasi pemilik,id,uuid,NO,gen_random_uuid(),PK,
+A,onboarding_step,Progres aktivasi pemilik,step_key,text,NO,,,
+A,onboarding_step,Progres aktivasi pemilik,completed_at,timestamptz,YES,,,
+A,onboarding_step,Progres aktivasi pemilik,details,jsonb,NO,,,
+A,onboarding_step,Progres aktivasi pemilik,created_at,timestamptz,NO,clock_timestamp(),,
+A,onboarding_step,Progres aktivasi pemilik,version,bigint,NO,1,,
+A,membership,Identitas terverifikasi dari Better Auth di usaha ini,tenant_id,uuid,NO,,PK,tenant.id
+A,membership,Identitas terverifikasi dari Better Auth di usaha ini,id,uuid,NO,gen_random_uuid(),PK,
+A,membership,Identitas terverifikasi dari Better Auth di usaha ini,subject_id,text,NO,,,
+A,membership,Identitas terverifikasi dari Better Auth di usaha ini,display_name,text,NO,,,
+A,membership,Identitas terverifikasi dari Better Auth di usaha ini,authz_version,bigint,NO,,,
+A,membership,Identitas terverifikasi dari Better Auth di usaha ini,state,text,NO,,,
+A,membership,Identitas terverifikasi dari Better Auth di usaha ini,created_at,timestamptz,NO,clock_timestamp(),,
+A,membership,Identitas terverifikasi dari Better Auth di usaha ini,version,bigint,NO,1,,
+A,outlet,Cabang dan batas hari buku setempat,tenant_id,uuid,NO,,PK,tenant.id
+A,outlet,Cabang dan batas hari buku setempat,id,uuid,NO,gen_random_uuid(),PK,
+A,outlet,Cabang dan batas hari buku setempat,code,text,NO,,,
+A,outlet,Cabang dan batas hari buku setempat,name,text,NO,,,
+A,outlet,Cabang dan batas hari buku setempat,timezone,text,NO,,,
+A,outlet,Cabang dan batas hari buku setempat,cutoff,time,NO,,,
+A,outlet,Cabang dan batas hari buku setempat,archived_at,timestamptz,YES,,,
+A,outlet,Cabang dan batas hari buku setempat,created_at,timestamptz,NO,clock_timestamp(),,
+A,outlet,Cabang dan batas hari buku setempat,version,bigint,NO,1,,
+A,outlet_policy,Aturan operasional berversi,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id"
+A,outlet_policy,Aturan operasional berversi,id,uuid,NO,gen_random_uuid(),PK,
+A,outlet_policy,Aturan operasional berversi,outlet_id,uuid,NO,,,outlet.id
+A,outlet_policy,Aturan operasional berversi,revision,bigint,NO,,,
+A,outlet_policy,Aturan operasional berversi,effective_at,timestamptz,NO,,,
+A,outlet_policy,Aturan operasional berversi,rules,jsonb,NO,,,
+A,outlet_policy,Aturan operasional berversi,created_at,timestamptz,NO,clock_timestamp(),,
+A,outlet_policy,Aturan operasional berversi,version,bigint,NO,1,,
+A,role_assignment,Peran pada satu cabang atau semua cabang,tenant_id,uuid,NO,,PK,"tenant.id, membership.tenant_id, outlet.tenant_id"
+A,role_assignment,Peran pada satu cabang atau semua cabang,id,uuid,NO,gen_random_uuid(),PK,
+A,role_assignment,Peran pada satu cabang atau semua cabang,membership_id,uuid,NO,,,membership.id
+A,role_assignment,Peran pada satu cabang atau semua cabang,outlet_id,uuid,YES,,,outlet.id
+A,role_assignment,Peran pada satu cabang atau semua cabang,role_code,text,NO,,,
+A,role_assignment,Peran pada satu cabang atau semua cabang,permissions,jsonb,NO,,,
+A,role_assignment,Peran pada satu cabang atau semua cabang,revoked_at,timestamptz,YES,,,
+A,role_assignment,Peran pada satu cabang atau semua cabang,created_at,timestamptz,NO,clock_timestamp(),,
+A,role_assignment,Peran pada satu cabang atau semua cabang,version,bigint,NO,1,,
+A,session_revocation,Pencabutan hak sesi yang terdokumentasi,tenant_id,uuid,NO,,PK,"tenant.id, membership.tenant_id"
+A,session_revocation,Pencabutan hak sesi yang terdokumentasi,id,uuid,NO,gen_random_uuid(),PK,
+A,session_revocation,Pencabutan hak sesi yang terdokumentasi,membership_id,uuid,NO,,,membership.id
+A,session_revocation,Pencabutan hak sesi yang terdokumentasi,session_ref,text,NO,,,
+A,session_revocation,Pencabutan hak sesi yang terdokumentasi,authz_version,bigint,NO,,,
+A,session_revocation,Pencabutan hak sesi yang terdokumentasi,reason,text,NO,,,
+A,session_revocation,Pencabutan hak sesi yang terdokumentasi,created_at,timestamptz,NO,clock_timestamp(),,
+A,approval,Persetujuan nilai dan revisi tertentu,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, membership.tenant_id, membership.tenant_id"
+A,approval,Persetujuan nilai dan revisi tertentu,id,uuid,NO,gen_random_uuid(),PK,
+A,approval,Persetujuan nilai dan revisi tertentu,document_id,uuid,NO,,,document.id
+A,approval,Persetujuan nilai dan revisi tertentu,requester_id,uuid,NO,,,membership.id
+A,approval,Persetujuan nilai dan revisi tertentu,approver_id,uuid,YES,,,membership.id
+A,approval,Persetujuan nilai dan revisi tertentu,revision,bigint,NO,,,
+A,approval,Persetujuan nilai dan revisi tertentu,amount,bigint,YES,,,
+A,approval,Persetujuan nilai dan revisi tertentu,reason,text,NO,,,
+A,approval,Persetujuan nilai dan revisi tertentu,expires_at,timestamptz,NO,,,
+A,approval,Persetujuan nilai dan revisi tertentu,state,text,NO,,,
+A,approval,Persetujuan nilai dan revisi tertentu,created_at,timestamptz,NO,clock_timestamp(),,
+A,approval,Persetujuan nilai dan revisi tertentu,version,bigint,NO,1,,
+A,approval_use,Bukti konsumsi persetujuan sekali,tenant_id,uuid,NO,,PK,"tenant.id, approval.tenant_id, operation.tenant_id, membership.tenant_id"
+A,approval_use,Bukti konsumsi persetujuan sekali,id,uuid,NO,gen_random_uuid(),PK,
+A,approval_use,Bukti konsumsi persetujuan sekali,approval_id,uuid,NO,,,approval.id
+A,approval_use,Bukti konsumsi persetujuan sekali,operation_id,uuid,NO,,,operation.id
+A,approval_use,Bukti konsumsi persetujuan sekali,used_by_id,uuid,NO,,,membership.id
+A,approval_use,Bukti konsumsi persetujuan sekali,created_at,timestamptz,NO,clock_timestamp(),,
+B,register,Terminal logis milik outlet,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id"
+B,register,Terminal logis milik outlet,id,uuid,NO,gen_random_uuid(),PK,
+B,register,Terminal logis milik outlet,outlet_id,uuid,NO,,,outlet.id
+B,register,Terminal logis milik outlet,code,text,NO,,,
+B,register,Terminal logis milik outlet,archived_at,timestamptz,YES,,,
+B,register,Terminal logis milik outlet,created_at,timestamptz,NO,clock_timestamp(),,
+B,register,Terminal logis milik outlet,version,bigint,NO,1,,
+B,drawer,Laci fisik milik outlet,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id"
+B,drawer,Laci fisik milik outlet,id,uuid,NO,gen_random_uuid(),PK,
+B,drawer,Laci fisik milik outlet,outlet_id,uuid,NO,,,outlet.id
+B,drawer,Laci fisik milik outlet,code,text,NO,,,
+B,drawer,Laci fisik milik outlet,archived_at,timestamptz,YES,,,
+B,drawer,Laci fisik milik outlet,created_at,timestamptz,NO,clock_timestamp(),,
+B,drawer,Laci fisik milik outlet,version,bigint,NO,1,,
+B,device,Perangkat terdaftar dan identitas kunci,tenant_id,uuid,NO,,PK,tenant.id
+B,device,Perangkat terdaftar dan identitas kunci,id,uuid,NO,gen_random_uuid(),PK,
+B,device,Perangkat terdaftar dan identitas kunci,key_ref,text,NO,,,
+B,device,Perangkat terdaftar dan identitas kunci,label,text,NO,,,
+B,device,Perangkat terdaftar dan identitas kunci,revoked_at,timestamptz,YES,,,
+B,device,Perangkat terdaftar dan identitas kunci,created_at,timestamptz,NO,clock_timestamp(),,
+B,device,Perangkat terdaftar dan identitas kunci,version,bigint,NO,1,,
+B,pair_token,Token aktivasi tersamar sekali pakai,tenant_id,uuid,NO,,PK,"tenant.id, register.tenant_id"
+B,pair_token,Token aktivasi tersamar sekali pakai,id,uuid,NO,gen_random_uuid(),PK,
+B,pair_token,Token aktivasi tersamar sekali pakai,register_id,uuid,NO,,,register.id
+B,pair_token,Token aktivasi tersamar sekali pakai,token_digest,text,NO,,,
+B,pair_token,Token aktivasi tersamar sekali pakai,expires_at,timestamptz,NO,,,
+B,pair_token,Token aktivasi tersamar sekali pakai,used_at,timestamptz,YES,,,
+B,pair_token,Token aktivasi tersamar sekali pakai,created_at,timestamptz,NO,clock_timestamp(),,
+B,pair_token,Token aktivasi tersamar sekali pakai,version,bigint,NO,1,,
+B,device_binding,Penempatan perangkat pada terminal,tenant_id,uuid,NO,,PK,"tenant.id, device.tenant_id, register.tenant_id, drawer.tenant_id, outlet.tenant_id, pair_token.tenant_id"
+B,device_binding,Penempatan perangkat pada terminal,id,uuid,NO,gen_random_uuid(),PK,
+B,device_binding,Penempatan perangkat pada terminal,device_id,uuid,NO,,,device.id
+B,device_binding,Penempatan perangkat pada terminal,register_id,uuid,NO,,,register.id
+B,device_binding,Penempatan perangkat pada terminal,drawer_id,uuid,NO,,,drawer.id
+B,device_binding,Penempatan perangkat pada terminal,outlet_id,uuid,NO,,,outlet.id
+B,device_binding,Penempatan perangkat pada terminal,pair_token_id,uuid,NO,,,pair_token.id
+B,device_binding,Penempatan perangkat pada terminal,paired_at,timestamptz,NO,,,
+B,device_binding,Penempatan perangkat pada terminal,unpaired_at,timestamptz,YES,,,
+B,device_binding,Penempatan perangkat pada terminal,printer_test_at,timestamptz,YES,,,
+B,device_binding,Penempatan perangkat pada terminal,created_at,timestamptz,NO,clock_timestamp(),,
+B,device_binding,Penempatan perangkat pada terminal,version,bigint,NO,1,,
+B,device_epoch,Generasi urutan lokal setelah pairing,tenant_id,uuid,NO,,PK,"tenant.id, device_binding.tenant_id, device.tenant_id, register.tenant_id, drawer.tenant_id, outlet.tenant_id"
+B,device_epoch,Generasi urutan lokal setelah pairing,id,uuid,NO,gen_random_uuid(),PK,
+B,device_epoch,Generasi urutan lokal setelah pairing,binding_id,uuid,NO,,,device_binding.id
+B,device_epoch,Generasi urutan lokal setelah pairing,device_id,uuid,NO,,,device.id
+B,device_epoch,Generasi urutan lokal setelah pairing,register_id,uuid,NO,,,register.id
+B,device_epoch,Generasi urutan lokal setelah pairing,drawer_id,uuid,NO,,,drawer.id
+B,device_epoch,Generasi urutan lokal setelah pairing,outlet_id,uuid,NO,,,outlet.id
+B,device_epoch,Generasi urutan lokal setelah pairing,epoch,bigint,NO,,,
+B,device_epoch,Generasi urutan lokal setelah pairing,closed_at,timestamptz,YES,,,
+B,device_epoch,Generasi urutan lokal setelah pairing,created_at,timestamptz,NO,clock_timestamp(),,
+B,device_epoch,Generasi urutan lokal setelah pairing,version,bigint,NO,1,,
+B,shift,Periode pertanggungjawaban kasir,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id, register.tenant_id, drawer.tenant_id, device_epoch.tenant_id, membership.tenant_id"
+B,shift,Periode pertanggungjawaban kasir,id,uuid,NO,gen_random_uuid(),PK,
+B,shift,Periode pertanggungjawaban kasir,outlet_id,uuid,NO,,,outlet.id
+B,shift,Periode pertanggungjawaban kasir,register_id,uuid,NO,,,register.id
+B,shift,Periode pertanggungjawaban kasir,drawer_id,uuid,NO,,,drawer.id
+B,shift,Periode pertanggungjawaban kasir,device_epoch_id,uuid,NO,,,device_epoch.id
+B,shift,Periode pertanggungjawaban kasir,cashier_id,uuid,NO,,,membership.id
+B,shift,Periode pertanggungjawaban kasir,business_date,date,NO,,,
+B,shift,Periode pertanggungjawaban kasir,timezone,text,NO,,,
+B,shift,Periode pertanggungjawaban kasir,opened_at,timestamptz,NO,,,
+B,shift,Periode pertanggungjawaban kasir,closed_at,timestamptz,YES,,,
+B,shift,Periode pertanggungjawaban kasir,state,text,NO,,,
+B,shift,Periode pertanggungjawaban kasir,created_at,timestamptz,NO,clock_timestamp(),,
+B,shift,Periode pertanggungjawaban kasir,version,bigint,NO,1,,
+B,opening_count,Pecahan modal awal,tenant_id,uuid,NO,,PK,"tenant.id, shift.tenant_id"
+B,opening_count,Pecahan modal awal,id,uuid,NO,gen_random_uuid(),PK,
+B,opening_count,Pecahan modal awal,shift_id,uuid,NO,,,shift.id
+B,opening_count,Pecahan modal awal,denomination,bigint,NO,,,
+B,opening_count,Pecahan modal awal,pieces,bigint,NO,,,
+B,opening_count,Pecahan modal awal,created_at,timestamptz,NO,clock_timestamp(),,
+B,closing_count,Pecahan fisik per hitungan buta,tenant_id,uuid,NO,,PK,"tenant.id, shift.tenant_id, membership.tenant_id"
+B,closing_count,Pecahan fisik per hitungan buta,id,uuid,NO,gen_random_uuid(),PK,
+B,closing_count,Pecahan fisik per hitungan buta,shift_id,uuid,NO,,,shift.id
+B,closing_count,Pecahan fisik per hitungan buta,counted_by_id,uuid,NO,,,membership.id
+B,closing_count,Pecahan fisik per hitungan buta,round_no,bigint,NO,,,
+B,closing_count,Pecahan fisik per hitungan buta,denomination,bigint,NO,,,
+B,closing_count,Pecahan fisik per hitungan buta,pieces,bigint,NO,,,
+B,closing_count,Pecahan fisik per hitungan buta,created_at,timestamptz,NO,clock_timestamp(),,
+B,shift_close,Hasil kunci shift dan batas sinkronisasi,tenant_id,uuid,NO,,PK,"tenant.id, shift.tenant_id, membership.tenant_id"
+B,shift_close,Hasil kunci shift dan batas sinkronisasi,id,uuid,NO,gen_random_uuid(),PK,
+B,shift_close,Hasil kunci shift dan batas sinkronisasi,shift_id,uuid,NO,,,shift.id
+B,shift_close,Hasil kunci shift dan batas sinkronisasi,expected,bigint,NO,,,
+B,shift_close,Hasil kunci shift dan batas sinkronisasi,physical,bigint,NO,,,
+B,shift_close,Hasil kunci shift dan batas sinkronisasi,last_seq,bigint,NO,,,
+B,shift_close,Hasil kunci shift dan batas sinkronisasi,reviewer_id,uuid,NO,,,membership.id
+B,shift_close,Hasil kunci shift dan batas sinkronisasi,reason,text,YES,,,
+B,shift_close,Hasil kunci shift dan batas sinkronisasi,created_at,timestamptz,NO,clock_timestamp(),,
+B,day_close,Ringkasan hari usaha terkunci,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id, membership.tenant_id"
+B,day_close,Ringkasan hari usaha terkunci,id,uuid,NO,gen_random_uuid(),PK,
+B,day_close,Ringkasan hari usaha terkunci,outlet_id,uuid,NO,,,outlet.id
+B,day_close,Ringkasan hari usaha terkunci,business_date,date,NO,,,
+B,day_close,Ringkasan hari usaha terkunci,totals,jsonb,NO,,,
+B,day_close,Ringkasan hari usaha terkunci,closed_by_id,uuid,NO,,,membership.id
+B,day_close,Ringkasan hari usaha terkunci,created_at,timestamptz,NO,clock_timestamp(),,
+B,discrepancy,Investigasi selisih dan bukti penyelesaian,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, membership.tenant_id"
+B,discrepancy,Investigasi selisih dan bukti penyelesaian,id,uuid,NO,gen_random_uuid(),PK,
+B,discrepancy,Investigasi selisih dan bukti penyelesaian,document_id,uuid,NO,,,document.id
+B,discrepancy,Investigasi selisih dan bukti penyelesaian,owner_id,uuid,YES,,,membership.id
+B,discrepancy,Investigasi selisih dan bukti penyelesaian,amount,bigint,YES,,,
+B,discrepancy,Investigasi selisih dan bukti penyelesaian,reason,text,NO,,,
+B,discrepancy,Investigasi selisih dan bukti penyelesaian,state,text,NO,,,
+B,discrepancy,Investigasi selisih dan bukti penyelesaian,resolution,jsonb,YES,,,
+B,discrepancy,Investigasi selisih dan bukti penyelesaian,created_at,timestamptz,NO,clock_timestamp(),,
+B,discrepancy,Investigasi selisih dan bukti penyelesaian,version,bigint,NO,1,,
+C,operation,Kunci pengulangan per perintah dengan ID dari klien,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id"
+C,operation,Kunci pengulangan per perintah dengan ID dari klien,id,uuid,NO,,PK,
+C,operation,Kunci pengulangan per perintah dengan ID dari klien,actor_ref,text,NO,,,
+C,operation,Kunci pengulangan per perintah dengan ID dari klien,outlet_id,uuid,YES,,,outlet.id
+C,operation,Kunci pengulangan per perintah dengan ID dari klien,action,text,NO,,,
+C,operation,Kunci pengulangan per perintah dengan ID dari klien,input_digest,text,NO,,,
+C,operation,Kunci pengulangan per perintah dengan ID dari klien,status,text,NO,,,
+C,operation,Kunci pengulangan per perintah dengan ID dari klien,result,jsonb,YES,,,
+C,operation,Kunci pengulangan per perintah dengan ID dari klien,completed_at,timestamptz,YES,,,
+C,operation,Kunci pengulangan per perintah dengan ID dari klien,created_at,timestamptz,NO,clock_timestamp(),,
+C,operation,Kunci pengulangan per perintah dengan ID dari klien,version,bigint,NO,1,,
+C,document,Registri sumber mutasi dengan ID dokumen bisnis,tenant_id,uuid,NO,,PK,"tenant.id, operation.tenant_id, outlet.tenant_id"
+C,document,Registri sumber mutasi dengan ID dokumen bisnis,id,uuid,NO,,PK,
+C,document,Registri sumber mutasi dengan ID dokumen bisnis,operation_id,uuid,NO,,,operation.id
+C,document,Registri sumber mutasi dengan ID dokumen bisnis,outlet_id,uuid,YES,,,outlet.id
+C,document,Registri sumber mutasi dengan ID dokumen bisnis,kind,text,NO,,,
+C,document,Registri sumber mutasi dengan ID dokumen bisnis,doc_no,text,NO,,,
+C,document,Registri sumber mutasi dengan ID dokumen bisnis,occurred_at,timestamptz,NO,,,
+C,document,Registri sumber mutasi dengan ID dokumen bisnis,business_date,date,NO,,,
+C,document,Registri sumber mutasi dengan ID dokumen bisnis,timezone,text,NO,,,
+C,document,Registri sumber mutasi dengan ID dokumen bisnis,created_at,timestamptz,NO,clock_timestamp(),,
+C,document,Registri sumber mutasi dengan ID dokumen bisnis,version,bigint,NO,1,,
+C,attachment_link,Bukti privat dan sidik berkas,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, membership.tenant_id"
+C,attachment_link,Bukti privat dan sidik berkas,id,uuid,NO,gen_random_uuid(),PK,
+C,attachment_link,Bukti privat dan sidik berkas,document_id,uuid,NO,,,document.id
+C,attachment_link,Bukti privat dan sidik berkas,object_key,text,NO,,,
+C,attachment_link,Bukti privat dan sidik berkas,digest,text,NO,,,
+C,attachment_link,Bukti privat dan sidik berkas,mime_type,text,NO,,,
+C,attachment_link,Bukti privat dan sidik berkas,uploaded_by_id,uuid,NO,,,membership.id
+C,attachment_link,Bukti privat dan sidik berkas,created_at,timestamptz,NO,clock_timestamp(),,
+C,audit_event,Jejak tindakan tanpa rahasia,tenant_id,uuid,NO,,PK,"tenant.id, operation.tenant_id, document.tenant_id, outlet.tenant_id"
+C,audit_event,Jejak tindakan tanpa rahasia,id,uuid,NO,gen_random_uuid(),PK,
+C,audit_event,Jejak tindakan tanpa rahasia,operation_id,uuid,YES,,,operation.id
+C,audit_event,Jejak tindakan tanpa rahasia,document_id,uuid,YES,,,document.id
+C,audit_event,Jejak tindakan tanpa rahasia,actor_ref,text,NO,,,
+C,audit_event,Jejak tindakan tanpa rahasia,outlet_id,uuid,YES,,,outlet.id
+C,audit_event,Jejak tindakan tanpa rahasia,action,text,NO,,,
+C,audit_event,Jejak tindakan tanpa rahasia,occurred_at,timestamptz,NO,,,
+C,audit_event,Jejak tindakan tanpa rahasia,redacted,jsonb,NO,,,
+C,audit_event,Jejak tindakan tanpa rahasia,correlation_id,uuid,NO,,,
+C,audit_event,Jejak tindakan tanpa rahasia,created_at,timestamptz,NO,clock_timestamp(),,
+C,outbox,Niat pengiriman setelah commit,tenant_id,uuid,NO,,PK,"tenant.id, operation.tenant_id, outlet.tenant_id"
+C,outbox,Niat pengiriman setelah commit,id,uuid,NO,gen_random_uuid(),PK,
+C,outbox,Niat pengiriman setelah commit,operation_id,uuid,NO,,,operation.id
+C,outbox,Niat pengiriman setelah commit,outlet_id,uuid,YES,,,outlet.id
+C,outbox,Niat pengiriman setelah commit,occurred_at,timestamptz,NO,,,
+C,outbox,Niat pengiriman setelah commit,correlation_id,uuid,NO,,,
+C,outbox,Niat pengiriman setelah commit,aggregate_id,uuid,NO,,,
+C,outbox,Niat pengiriman setelah commit,aggregate_type,text,NO,,,
+C,outbox,Niat pengiriman setelah commit,aggregate_version,bigint,NO,,,
+C,outbox,Niat pengiriman setelah commit,event_type,text,NO,,,
+C,outbox,Niat pengiriman setelah commit,schema_version,bigint,NO,,,
+C,outbox,Niat pengiriman setelah commit,payload,jsonb,NO,,,
+C,outbox,Niat pengiriman setelah commit,state,text,NO,,,
+C,outbox,Niat pengiriman setelah commit,next_attempt_at,timestamptz,NO,,,
+C,outbox,Niat pengiriman setelah commit,lease_until,timestamptz,YES,,,
+C,outbox,Niat pengiriman setelah commit,attempts,bigint,NO,,,
+C,outbox,Niat pengiriman setelah commit,created_at,timestamptz,NO,clock_timestamp(),,
+C,outbox,Niat pengiriman setelah commit,version,bigint,NO,1,,
+C,consumer_inbox,Dedup efek konsumen internal,tenant_id,uuid,NO,,PK,"tenant.id, outbox.tenant_id"
+C,consumer_inbox,Dedup efek konsumen internal,id,uuid,NO,gen_random_uuid(),PK,
+C,consumer_inbox,Dedup efek konsumen internal,outbox_id,uuid,NO,,,outbox.id
+C,consumer_inbox,Dedup efek konsumen internal,consumer,text,NO,,,
+C,consumer_inbox,Dedup efek konsumen internal,created_at,timestamptz,NO,clock_timestamp(),,
+C,notification_job,Antrean pesan dengan tujuan tersamar,tenant_id,uuid,NO,,PK,"tenant.id, audit_event.tenant_id"
+C,notification_job,Antrean pesan dengan tujuan tersamar,id,uuid,NO,gen_random_uuid(),PK,
+C,notification_job,Antrean pesan dengan tujuan tersamar,audit_event_id,uuid,NO,,,audit_event.id
+C,notification_job,Antrean pesan dengan tujuan tersamar,channel,text,NO,,,
+C,notification_job,Antrean pesan dengan tujuan tersamar,recipient_ref,text,NO,,,
+C,notification_job,Antrean pesan dengan tujuan tersamar,state,text,NO,,,
+C,notification_job,Antrean pesan dengan tujuan tersamar,next_attempt_at,timestamptz,NO,,,
+C,notification_job,Antrean pesan dengan tujuan tersamar,created_at,timestamptz,NO,clock_timestamp(),,
+C,notification_job,Antrean pesan dengan tujuan tersamar,version,bigint,NO,1,,
+C,delivery_attempt,Hasil pengiriman per percobaan,tenant_id,uuid,NO,,PK,"tenant.id, notification_job.tenant_id"
+C,delivery_attempt,Hasil pengiriman per percobaan,id,uuid,NO,gen_random_uuid(),PK,
+C,delivery_attempt,Hasil pengiriman per percobaan,notification_job_id,uuid,NO,,,notification_job.id
+C,delivery_attempt,Hasil pengiriman per percobaan,attempt_no,bigint,NO,,,
+C,delivery_attempt,Hasil pengiriman per percobaan,status,text,NO,,,
+C,delivery_attempt,Hasil pengiriman per percobaan,provider_ref,text,YES,,,
+C,delivery_attempt,Hasil pengiriman per percobaan,error_code,text,YES,,,
+C,delivery_attempt,Hasil pengiriman per percobaan,created_at,timestamptz,NO,clock_timestamp(),,
+D,catalog_version,Versi katalog yang dapat diterbitkan,tenant_id,uuid,NO,,PK,tenant.id
+D,catalog_version,Versi katalog yang dapat diterbitkan,id,uuid,NO,gen_random_uuid(),PK,
+D,catalog_version,Versi katalog yang dapat diterbitkan,revision,bigint,NO,,,
+D,catalog_version,Versi katalog yang dapat diterbitkan,published_at,timestamptz,YES,,,
+D,catalog_version,Versi katalog yang dapat diterbitkan,state,text,NO,,,
+D,catalog_version,Versi katalog yang dapat diterbitkan,created_at,timestamptz,NO,clock_timestamp(),,
+D,catalog_version,Versi katalog yang dapat diterbitkan,version,bigint,NO,1,,
+D,import_batch,Berkas dan versi pratinjau impor,tenant_id,uuid,NO,,PK,"tenant.id, catalog_version.tenant_id"
+D,import_batch,Berkas dan versi pratinjau impor,id,uuid,NO,gen_random_uuid(),PK,
+D,import_batch,Berkas dan versi pratinjau impor,file_key,text,NO,,,
+D,import_batch,Berkas dan versi pratinjau impor,digest,text,NO,,,
+D,import_batch,Berkas dan versi pratinjau impor,catalog_version_id,uuid,NO,,,catalog_version.id
+D,import_batch,Berkas dan versi pratinjau impor,preview_version,bigint,NO,,,
+D,import_batch,Berkas dan versi pratinjau impor,state,text,NO,,,
+D,import_batch,Berkas dan versi pratinjau impor,created_at,timestamptz,NO,clock_timestamp(),,
+D,import_batch,Berkas dan versi pratinjau impor,version,bigint,NO,1,,
+D,import_row,Baris mentah beserta masalah validasi,tenant_id,uuid,NO,,PK,"tenant.id, import_batch.tenant_id"
+D,import_row,Baris mentah beserta masalah validasi,id,uuid,NO,gen_random_uuid(),PK,
+D,import_row,Baris mentah beserta masalah validasi,import_batch_id,uuid,NO,,,import_batch.id
+D,import_row,Baris mentah beserta masalah validasi,line_no,bigint,NO,,,
+D,import_row,Baris mentah beserta masalah validasi,raw_data,jsonb,NO,,,
+D,import_row,Baris mentah beserta masalah validasi,errors,jsonb,NO,,,
+D,import_row,Baris mentah beserta masalah validasi,created_at,timestamptz,NO,clock_timestamp(),,
+D,import_row,Baris mentah beserta masalah validasi,version,bigint,NO,1,,
+D,product,"Barang, menu, paket atau layanan",tenant_id,uuid,NO,,PK,tenant.id
+D,product,"Barang, menu, paket atau layanan",id,uuid,NO,gen_random_uuid(),PK,
+D,product,"Barang, menu, paket atau layanan",code,text,NO,,,
+D,product,"Barang, menu, paket atau layanan",name,text,NO,,,
+D,product,"Barang, menu, paket atau layanan",kind,text,NO,,,
+D,product,"Barang, menu, paket atau layanan",category,text,YES,,,
+D,product,"Barang, menu, paket atau layanan",archived_at,timestamptz,YES,,,
+D,product,"Barang, menu, paket atau layanan",created_at,timestamptz,NO,clock_timestamp(),,
+D,product,"Barang, menu, paket atau layanan",version,bigint,NO,1,,
+D,variant,SKU dasar dan kebijakan pelacakan,tenant_id,uuid,NO,,PK,"tenant.id, product.tenant_id"
+D,variant,SKU dasar dan kebijakan pelacakan,id,uuid,NO,gen_random_uuid(),PK,
+D,variant,SKU dasar dan kebijakan pelacakan,product_id,uuid,NO,,,product.id
+D,variant,SKU dasar dan kebijakan pelacakan,sku,text,NO,,,
+D,variant,SKU dasar dan kebijakan pelacakan,name,text,NO,,,
+D,variant,SKU dasar dan kebijakan pelacakan,base_unit,text,NO,,,
+D,variant,SKU dasar dan kebijakan pelacakan,tracking,text,NO,,,
+D,variant,SKU dasar dan kebijakan pelacakan,offline_allowed,boolean,NO,,,
+D,variant,SKU dasar dan kebijakan pelacakan,archived_at,timestamptz,YES,,,
+D,variant,SKU dasar dan kebijakan pelacakan,created_at,timestamptz,NO,clock_timestamp(),,
+D,variant,SKU dasar dan kebijakan pelacakan,version,bigint,NO,1,,
+D,catalog_item,Snapshot varian per penerbitan,tenant_id,uuid,NO,,PK,"tenant.id, catalog_version.tenant_id, variant.tenant_id"
+D,catalog_item,Snapshot varian per penerbitan,id,uuid,NO,gen_random_uuid(),PK,
+D,catalog_item,Snapshot varian per penerbitan,catalog_version_id,uuid,NO,,,catalog_version.id
+D,catalog_item,Snapshot varian per penerbitan,variant_id,uuid,NO,,,variant.id
+D,catalog_item,Snapshot varian per penerbitan,snapshot,jsonb,NO,,,
+D,catalog_item,Snapshot varian per penerbitan,created_at,timestamptz,NO,clock_timestamp(),,
+D,unit_conversion,Faktor satuan jual ke unit stok dasar,tenant_id,uuid,NO,,PK,"tenant.id, variant.tenant_id"
+D,unit_conversion,Faktor satuan jual ke unit stok dasar,id,uuid,NO,gen_random_uuid(),PK,
+D,unit_conversion,Faktor satuan jual ke unit stok dasar,variant_id,uuid,NO,,,variant.id
+D,unit_conversion,Faktor satuan jual ke unit stok dasar,unit_code,text,NO,,,
+D,unit_conversion,Faktor satuan jual ke unit stok dasar,factor,"numeric(24,6)",NO,,,
+D,unit_conversion,Faktor satuan jual ke unit stok dasar,created_at,timestamptz,NO,clock_timestamp(),,
+D,unit_conversion,Faktor satuan jual ke unit stok dasar,version,bigint,NO,1,,
+D,barcode,Kode pindai dengan nol di depan,tenant_id,uuid,NO,,PK,"tenant.id, unit_conversion.tenant_id"
+D,barcode,Kode pindai dengan nol di depan,id,uuid,NO,gen_random_uuid(),PK,
+D,barcode,Kode pindai dengan nol di depan,unit_conversion_id,uuid,NO,,,unit_conversion.id
+D,barcode,Kode pindai dengan nol di depan,code,text,NO,,,
+D,barcode,Kode pindai dengan nol di depan,created_at,timestamptz,NO,clock_timestamp(),,
+D,barcode,Kode pindai dengan nol di depan,version,bigint,NO,1,,
+D,price_version,Paket harga dengan masa berlaku,tenant_id,uuid,NO,,PK,tenant.id
+D,price_version,Paket harga dengan masa berlaku,id,uuid,NO,gen_random_uuid(),PK,
+D,price_version,Paket harga dengan masa berlaku,revision,bigint,NO,,,
+D,price_version,Paket harga dengan masa berlaku,state,text,NO,,,
+D,price_version,Paket harga dengan masa berlaku,published_at,timestamptz,YES,,,
+D,price_version,Paket harga dengan masa berlaku,created_at,timestamptz,NO,clock_timestamp(),,
+D,price_version,Paket harga dengan masa berlaku,version,bigint,NO,1,,
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",tenant_id,uuid,NO,,PK,"tenant.id, price_version.tenant_id, outlet.tenant_id, unit_conversion.tenant_id"
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",id,uuid,NO,gen_random_uuid(),PK,
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",price_version_id,uuid,NO,,,price_version.id
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",outlet_id,uuid,YES,,,outlet.id
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",unit_conversion_id,uuid,NO,,,unit_conversion.id
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",tier,text,NO,,,
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",min_qty,"numeric(24,6)",NO,,,
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",max_qty,"numeric(24,6)",YES,,,
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",starts_at,timestamptz,NO,,,
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",ends_at,timestamptz,YES,,,
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",amount,bigint,NO,,,
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",enabled,boolean,NO,,,
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",created_at,timestamptz,NO,clock_timestamp(),,
+D,price_rule,"Harga per tingkat, interval jumlah dan waktu",version,bigint,NO,1,,
+D,promotion,Promo berdasarkan syarat dan kuota,tenant_id,uuid,NO,,PK,tenant.id
+D,promotion,Promo berdasarkan syarat dan kuota,id,uuid,NO,gen_random_uuid(),PK,
+D,promotion,Promo berdasarkan syarat dan kuota,code,text,NO,,,
+D,promotion,Promo berdasarkan syarat dan kuota,starts_at,timestamptz,NO,,,
+D,promotion,Promo berdasarkan syarat dan kuota,ends_at,timestamptz,NO,,,
+D,promotion,Promo berdasarkan syarat dan kuota,rules,jsonb,NO,,,
+D,promotion,Promo berdasarkan syarat dan kuota,quota,bigint,YES,,,
+D,promotion,Promo berdasarkan syarat dan kuota,used,bigint,NO,,,
+D,promotion,Promo berdasarkan syarat dan kuota,created_at,timestamptz,NO,clock_timestamp(),,
+D,promotion,Promo berdasarkan syarat dan kuota,version,bigint,NO,1,,
+D,tax_rule,Aturan tarif dan basis berversi,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id"
+D,tax_rule,Aturan tarif dan basis berversi,id,uuid,NO,gen_random_uuid(),PK,
+D,tax_rule,Aturan tarif dan basis berversi,outlet_id,uuid,NO,,,outlet.id
+D,tax_rule,Aturan tarif dan basis berversi,code,text,NO,,,
+D,tax_rule,Aturan tarif dan basis berversi,revision,bigint,NO,,,
+D,tax_rule,Aturan tarif dan basis berversi,starts_at,timestamptz,NO,,,
+D,tax_rule,Aturan tarif dan basis berversi,ends_at,timestamptz,YES,,,
+D,tax_rule,Aturan tarif dan basis berversi,rate,"numeric(24,6)",NO,,,
+D,tax_rule,Aturan tarif dan basis berversi,basis,text,NO,,,
+D,tax_rule,Aturan tarif dan basis berversi,rounding,text,NO,,,
+D,tax_rule,Aturan tarif dan basis berversi,enabled,boolean,NO,,,
+D,tax_rule,Aturan tarif dan basis berversi,created_at,timestamptz,NO,clock_timestamp(),,
+D,tax_rule,Aturan tarif dan basis berversi,version,bigint,NO,1,,
+D,service_charge_rule,Biaya layanan berdasarkan outlet,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id"
+D,service_charge_rule,Biaya layanan berdasarkan outlet,id,uuid,NO,gen_random_uuid(),PK,
+D,service_charge_rule,Biaya layanan berdasarkan outlet,outlet_id,uuid,NO,,,outlet.id
+D,service_charge_rule,Biaya layanan berdasarkan outlet,revision,bigint,NO,,,
+D,service_charge_rule,Biaya layanan berdasarkan outlet,rate,"numeric(24,6)",NO,,,
+D,service_charge_rule,Biaya layanan berdasarkan outlet,basis,text,NO,,,
+D,service_charge_rule,Biaya layanan berdasarkan outlet,starts_at,timestamptz,NO,,,
+D,service_charge_rule,Biaya layanan berdasarkan outlet,ends_at,timestamptz,YES,,,
+D,service_charge_rule,Biaya layanan berdasarkan outlet,created_at,timestamptz,NO,clock_timestamp(),,
+D,service_charge_rule,Biaya layanan berdasarkan outlet,version,bigint,NO,1,,
+D,receipt_template,Tata letak struk versi tertentu,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id"
+D,receipt_template,Tata letak struk versi tertentu,id,uuid,NO,gen_random_uuid(),PK,
+D,receipt_template,Tata letak struk versi tertentu,outlet_id,uuid,NO,,,outlet.id
+D,receipt_template,Tata letak struk versi tertentu,revision,bigint,NO,,,
+D,receipt_template,Tata letak struk versi tertentu,template,jsonb,NO,,,
+D,receipt_template,Tata letak struk versi tertentu,created_at,timestamptz,NO,clock_timestamp(),,
+D,receipt_template,Tata letak struk versi tertentu,version,bigint,NO,1,,
+E,supplier,Mitra pemasok dan kontak terlindungi,tenant_id,uuid,NO,,PK,tenant.id
+E,supplier,Mitra pemasok dan kontak terlindungi,id,uuid,NO,gen_random_uuid(),PK,
+E,supplier,Mitra pemasok dan kontak terlindungi,code,text,NO,,,
+E,supplier,Mitra pemasok dan kontak terlindungi,name,text,NO,,,
+E,supplier,Mitra pemasok dan kontak terlindungi,contact_ref,text,YES,,,
+E,supplier,Mitra pemasok dan kontak terlindungi,archived_at,timestamptz,YES,,,
+E,supplier,Mitra pemasok dan kontak terlindungi,created_at,timestamptz,NO,clock_timestamp(),,
+E,supplier,Mitra pemasok dan kontak terlindungi,version,bigint,NO,1,,
+E,purchase_order,Pesanan pembelian pada pemasok,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, supplier.tenant_id, outlet.tenant_id, approval.tenant_id"
+E,purchase_order,Pesanan pembelian pada pemasok,id,uuid,NO,gen_random_uuid(),PK,
+E,purchase_order,Pesanan pembelian pada pemasok,document_id,uuid,NO,,,document.id
+E,purchase_order,Pesanan pembelian pada pemasok,supplier_id,uuid,NO,,,supplier.id
+E,purchase_order,Pesanan pembelian pada pemasok,outlet_id,uuid,NO,,,outlet.id
+E,purchase_order,Pesanan pembelian pada pemasok,approval_id,uuid,YES,,,approval.id
+E,purchase_order,Pesanan pembelian pada pemasok,state,text,NO,,,
+E,purchase_order,Pesanan pembelian pada pemasok,created_at,timestamptz,NO,clock_timestamp(),,
+E,purchase_order,Pesanan pembelian pada pemasok,version,bigint,NO,1,,
+E,po_line,Unit pemesanan dan kuantitas dasar,tenant_id,uuid,NO,,PK,"tenant.id, purchase_order.tenant_id, unit_conversion.tenant_id"
+E,po_line,Unit pemesanan dan kuantitas dasar,id,uuid,NO,gen_random_uuid(),PK,
+E,po_line,Unit pemesanan dan kuantitas dasar,purchase_order_id,uuid,NO,,,purchase_order.id
+E,po_line,Unit pemesanan dan kuantitas dasar,line_no,bigint,NO,,,
+E,po_line,Unit pemesanan dan kuantitas dasar,unit_conversion_id,uuid,NO,,,unit_conversion.id
+E,po_line,Unit pemesanan dan kuantitas dasar,qty,"numeric(24,6)",NO,,,
+E,po_line,Unit pemesanan dan kuantitas dasar,factor,"numeric(24,6)",NO,,,
+E,po_line,Unit pemesanan dan kuantitas dasar,unit_cost,"numeric(24,6)",NO,,,
+E,po_line,Unit pemesanan dan kuantitas dasar,closed_qty,"numeric(24,6)",NO,,,
+E,po_line,Unit pemesanan dan kuantitas dasar,created_at,timestamptz,NO,clock_timestamp(),,
+E,po_line,Unit pemesanan dan kuantitas dasar,version,bigint,NO,1,,
+E,goods_receipt,Dokumen penerimaan parsial,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, purchase_order.tenant_id, stock_location.tenant_id"
+E,goods_receipt,Dokumen penerimaan parsial,id,uuid,NO,gen_random_uuid(),PK,
+E,goods_receipt,Dokumen penerimaan parsial,document_id,uuid,NO,,,document.id
+E,goods_receipt,Dokumen penerimaan parsial,purchase_order_id,uuid,NO,,,purchase_order.id
+E,goods_receipt,Dokumen penerimaan parsial,delivery_ref,text,NO,,,
+E,goods_receipt,Dokumen penerimaan parsial,stock_location_id,uuid,NO,,,stock_location.id
+E,goods_receipt,Dokumen penerimaan parsial,received_at,timestamptz,NO,,,
+E,goods_receipt,Dokumen penerimaan parsial,created_at,timestamptz,NO,clock_timestamp(),,
+E,goods_receipt,Dokumen penerimaan parsial,version,bigint,NO,1,,
+E,receipt_line,Penerimaan baik dan rusak per baris,tenant_id,uuid,NO,,PK,"tenant.id, purchase_order.tenant_id, goods_receipt.tenant_id, po_line.tenant_id, lot.tenant_id"
+E,receipt_line,Penerimaan baik dan rusak per baris,id,uuid,NO,gen_random_uuid(),PK,
+E,receipt_line,Penerimaan baik dan rusak per baris,purchase_order_id,uuid,NO,,,purchase_order.id
+E,receipt_line,Penerimaan baik dan rusak per baris,goods_receipt_id,uuid,NO,,,goods_receipt.id
+E,receipt_line,Penerimaan baik dan rusak per baris,po_line_id,uuid,NO,,,po_line.id
+E,receipt_line,Penerimaan baik dan rusak per baris,lot_id,uuid,YES,,,lot.id
+E,receipt_line,Penerimaan baik dan rusak per baris,line_no,bigint,NO,,,
+E,receipt_line,Penerimaan baik dan rusak per baris,good,"numeric(24,6)",NO,,,
+E,receipt_line,Penerimaan baik dan rusak per baris,damaged,"numeric(24,6)",NO,,,
+E,receipt_line,Penerimaan baik dan rusak per baris,landed_cost,bigint,NO,,,
+E,receipt_line,Penerimaan baik dan rusak per baris,created_at,timestamptz,NO,clock_timestamp(),,
+E,supplier_claim,Klaim penggantian atau kredit,tenant_id,uuid,NO,,PK,"tenant.id, receipt_line.tenant_id, receipt_line.tenant_id"
+E,supplier_claim,Klaim penggantian atau kredit,id,uuid,NO,gen_random_uuid(),PK,
+E,supplier_claim,Klaim penggantian atau kredit,receipt_line_id,uuid,NO,,,receipt_line.id
+E,supplier_claim,Klaim penggantian atau kredit,qty,"numeric(24,6)",NO,,,
+E,supplier_claim,Klaim penggantian atau kredit,resolution,text,YES,,,
+E,supplier_claim,Klaim penggantian atau kredit,state,text,NO,,,
+E,supplier_claim,Klaim penggantian atau kredit,replacement_id,uuid,YES,,,receipt_line.id
+E,supplier_claim,Klaim penggantian atau kredit,created_at,timestamptz,NO,clock_timestamp(),,
+E,supplier_claim,Klaim penggantian atau kredit,version,bigint,NO,1,,
+F,stock_location,Posisi fisik dan transit terpisah,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id"
+F,stock_location,Posisi fisik dan transit terpisah,id,uuid,NO,gen_random_uuid(),PK,
+F,stock_location,Posisi fisik dan transit terpisah,outlet_id,uuid,NO,,,outlet.id
+F,stock_location,Posisi fisik dan transit terpisah,code,text,NO,,,
+F,stock_location,Posisi fisik dan transit terpisah,kind,text,NO,,,
+F,stock_location,Posisi fisik dan transit terpisah,archived_at,timestamptz,YES,,,
+F,stock_location,Posisi fisik dan transit terpisah,created_at,timestamptz,NO,clock_timestamp(),,
+F,stock_location,Posisi fisik dan transit terpisah,version,bigint,NO,1,,
+F,lot,Batch barang dan tanggal kedaluwarsa,tenant_id,uuid,NO,,PK,"tenant.id, variant.tenant_id"
+F,lot,Batch barang dan tanggal kedaluwarsa,id,uuid,NO,gen_random_uuid(),PK,
+F,lot,Batch barang dan tanggal kedaluwarsa,variant_id,uuid,NO,,,variant.id
+F,lot,Batch barang dan tanggal kedaluwarsa,code,text,NO,,,
+F,lot,Batch barang dan tanggal kedaluwarsa,expires_on,date,YES,,,
+F,lot,Batch barang dan tanggal kedaluwarsa,state,text,NO,,,
+F,lot,Batch barang dan tanggal kedaluwarsa,created_at,timestamptz,NO,clock_timestamp(),,
+F,lot,Batch barang dan tanggal kedaluwarsa,version,bigint,NO,1,,
+F,serial_unit,Posisi tunggal tiap unit berseri,tenant_id,uuid,NO,,PK,"tenant.id, variant.tenant_id, lot.tenant_id, stock_location.tenant_id"
+F,serial_unit,Posisi tunggal tiap unit berseri,id,uuid,NO,gen_random_uuid(),PK,
+F,serial_unit,Posisi tunggal tiap unit berseri,variant_id,uuid,NO,,,variant.id
+F,serial_unit,Posisi tunggal tiap unit berseri,serial_no,text,NO,,,
+F,serial_unit,Posisi tunggal tiap unit berseri,lot_id,uuid,YES,,,lot.id
+F,serial_unit,Posisi tunggal tiap unit berseri,stock_location_id,uuid,YES,,,stock_location.id
+F,serial_unit,Posisi tunggal tiap unit berseri,state,text,NO,,,
+F,serial_unit,Posisi tunggal tiap unit berseri,created_at,timestamptz,NO,clock_timestamp(),,
+F,serial_unit,Posisi tunggal tiap unit berseri,version,bigint,NO,1,,
+F,stock_balance,Saldo cepat dengan jumlah terikat,tenant_id,uuid,NO,,PK,"tenant.id, stock_location.tenant_id, variant.tenant_id, lot.tenant_id"
+F,stock_balance,Saldo cepat dengan jumlah terikat,id,uuid,NO,gen_random_uuid(),PK,
+F,stock_balance,Saldo cepat dengan jumlah terikat,location_id,uuid,NO,,,stock_location.id
+F,stock_balance,Saldo cepat dengan jumlah terikat,variant_id,uuid,NO,,,variant.id
+F,stock_balance,Saldo cepat dengan jumlah terikat,lot_id,uuid,YES,,,lot.id
+F,stock_balance,Saldo cepat dengan jumlah terikat,on_hand,"numeric(24,6)",NO,,,
+F,stock_balance,Saldo cepat dengan jumlah terikat,reserved,"numeric(24,6)",NO,,,
+F,stock_balance,Saldo cepat dengan jumlah terikat,granted,"numeric(24,6)",NO,,,
+F,stock_balance,Saldo cepat dengan jumlah terikat,carrying_value,bigint,NO,,,
+F,stock_balance,Saldo cepat dengan jumlah terikat,posting_seq,bigint,NO,,,
+F,stock_balance,Saldo cepat dengan jumlah terikat,created_at,timestamptz,NO,clock_timestamp(),,
+F,stock_balance,Saldo cepat dengan jumlah terikat,version,bigint,NO,1,,
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,tenant_id,uuid,NO,,PK,"tenant.id, stock_balance.tenant_id, variant.tenant_id, stock_location.tenant_id, document.tenant_id, stock_move.tenant_id"
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,id,uuid,NO,gen_random_uuid(),PK,
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,stock_balance_id,uuid,NO,,,stock_balance.id
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,variant_id,uuid,NO,,,variant.id
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,location_id,uuid,NO,,,stock_location.id
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,document_id,uuid,NO,,,document.id
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,line_no,bigint,NO,,,
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,kind,text,NO,,,
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,posting_seq,bigint,NO,,,
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,qty_delta,"numeric(24,6)",NO,,,
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,value_delta,bigint,NO,,,
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,unit_cost,"numeric(24,6)",NO,,,
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,occurred_at,timestamptz,NO,,,
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,reason,text,NO,,,
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,reversal_id,uuid,YES,,,stock_move.id
+F,stock_move,Jurnal jumlah dan nilai bertanda per saldo,created_at,timestamptz,NO,clock_timestamp(),,
+F,stock_hold,Penahanan jual karena inspeksi atau recall,tenant_id,uuid,NO,,PK,"tenant.id, stock_balance.tenant_id, document.tenant_id"
+F,stock_hold,Penahanan jual karena inspeksi atau recall,id,uuid,NO,gen_random_uuid(),PK,
+F,stock_hold,Penahanan jual karena inspeksi atau recall,stock_balance_id,uuid,NO,,,stock_balance.id
+F,stock_hold,Penahanan jual karena inspeksi atau recall,document_id,uuid,NO,,,document.id
+F,stock_hold,Penahanan jual karena inspeksi atau recall,reason,text,NO,,,
+F,stock_hold,Penahanan jual karena inspeksi atau recall,qty,"numeric(24,6)",NO,,,
+F,stock_hold,Penahanan jual karena inspeksi atau recall,released_at,timestamptz,YES,,,
+F,stock_hold,Penahanan jual karena inspeksi atau recall,created_at,timestamptz,NO,clock_timestamp(),,
+F,stock_hold,Penahanan jual karena inspeksi atau recall,version,bigint,NO,1,,
+F,stock_reservation,Hak stok online untuk order aktif,tenant_id,uuid,NO,,PK,"tenant.id, stock_balance.tenant_id, sale_line.tenant_id, payment_attempt.tenant_id"
+F,stock_reservation,Hak stok online untuk order aktif,id,uuid,NO,gen_random_uuid(),PK,
+F,stock_reservation,Hak stok online untuk order aktif,stock_balance_id,uuid,NO,,,stock_balance.id
+F,stock_reservation,Hak stok online untuk order aktif,sale_line_id,uuid,NO,,,sale_line.id
+F,stock_reservation,Hak stok online untuk order aktif,payment_attempt_id,uuid,YES,,,payment_attempt.id
+F,stock_reservation,Hak stok online untuk order aktif,qty,"numeric(24,6)",NO,,,
+F,stock_reservation,Hak stok online untuk order aktif,expires_at,timestamptz,YES,,,
+F,stock_reservation,Hak stok online untuk order aktif,state,text,NO,,,
+F,stock_reservation,Hak stok online untuk order aktif,created_at,timestamptz,NO,clock_timestamp(),,
+F,stock_reservation,Hak stok online untuk order aktif,version,bigint,NO,1,,
+F,stock_count,Sesi opname berdasarkan lokasi,tenant_id,uuid,NO,,PK,"tenant.id, stock_location.tenant_id, document.tenant_id, approval.tenant_id"
+F,stock_count,Sesi opname berdasarkan lokasi,id,uuid,NO,gen_random_uuid(),PK,
+F,stock_count,Sesi opname berdasarkan lokasi,stock_location_id,uuid,NO,,,stock_location.id
+F,stock_count,Sesi opname berdasarkan lokasi,document_id,uuid,NO,,,document.id
+F,stock_count,Sesi opname berdasarkan lokasi,approval_id,uuid,YES,,,approval.id
+F,stock_count,Sesi opname berdasarkan lokasi,cutoff_seq,bigint,NO,,,
+F,stock_count,Sesi opname berdasarkan lokasi,state,text,NO,,,
+F,stock_count,Sesi opname berdasarkan lokasi,created_at,timestamptz,NO,clock_timestamp(),,
+F,stock_count,Sesi opname berdasarkan lokasi,version,bigint,NO,1,,
+F,count_line,"Hasil fisik, null berarti belum dihitung",tenant_id,uuid,NO,,PK,"tenant.id, stock_count.tenant_id, stock_balance.tenant_id"
+F,count_line,"Hasil fisik, null berarti belum dihitung",id,uuid,NO,gen_random_uuid(),PK,
+F,count_line,"Hasil fisik, null berarti belum dihitung",stock_count_id,uuid,NO,,,stock_count.id
+F,count_line,"Hasil fisik, null berarti belum dihitung",stock_balance_id,uuid,NO,,,stock_balance.id
+F,count_line,"Hasil fisik, null berarti belum dihitung",expected,"numeric(24,6)",NO,,,
+F,count_line,"Hasil fisik, null berarti belum dihitung",counted,"numeric(24,6)",YES,,,
+F,count_line,"Hasil fisik, null berarti belum dihitung",watermark,bigint,NO,,,
+F,count_line,"Hasil fisik, null berarti belum dihitung",created_at,timestamptz,NO,clock_timestamp(),,
+F,count_line,"Hasil fisik, null berarti belum dihitung",version,bigint,NO,1,,
+G,transfer,Perpindahan antar lokasi melalui transit,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, stock_location.tenant_id, stock_location.tenant_id, stock_location.tenant_id"
+G,transfer,Perpindahan antar lokasi melalui transit,id,uuid,NO,gen_random_uuid(),PK,
+G,transfer,Perpindahan antar lokasi melalui transit,document_id,uuid,NO,,,document.id
+G,transfer,Perpindahan antar lokasi melalui transit,origin_id,uuid,NO,,,stock_location.id
+G,transfer,Perpindahan antar lokasi melalui transit,destination_id,uuid,NO,,,stock_location.id
+G,transfer,Perpindahan antar lokasi melalui transit,transit_id,uuid,NO,,,stock_location.id
+G,transfer,Perpindahan antar lokasi melalui transit,state,text,NO,,,
+G,transfer,Perpindahan antar lokasi melalui transit,created_at,timestamptz,NO,clock_timestamp(),,
+G,transfer,Perpindahan antar lokasi melalui transit,version,bigint,NO,1,,
+G,transfer_line,Unit dan biaya yang dikirim,tenant_id,uuid,NO,,PK,"tenant.id, transfer.tenant_id, variant.tenant_id, lot.tenant_id"
+G,transfer_line,Unit dan biaya yang dikirim,id,uuid,NO,gen_random_uuid(),PK,
+G,transfer_line,Unit dan biaya yang dikirim,transfer_id,uuid,NO,,,transfer.id
+G,transfer_line,Unit dan biaya yang dikirim,line_no,bigint,NO,,,
+G,transfer_line,Unit dan biaya yang dikirim,variant_id,uuid,NO,,,variant.id
+G,transfer_line,Unit dan biaya yang dikirim,lot_id,uuid,YES,,,lot.id
+G,transfer_line,Unit dan biaya yang dikirim,qty,"numeric(24,6)",NO,,,
+G,transfer_line,Unit dan biaya yang dikirim,unit_cost,"numeric(24,6)",NO,,,
+G,transfer_line,Unit dan biaya yang dikirim,created_at,timestamptz,NO,clock_timestamp(),,
+G,transfer_line,Unit dan biaya yang dikirim,version,bigint,NO,1,,
+G,transfer_receipt,Bukti penerimaan parsial per baris,tenant_id,uuid,NO,,PK,"tenant.id, transfer_line.tenant_id, membership.tenant_id"
+G,transfer_receipt,Bukti penerimaan parsial per baris,id,uuid,NO,gen_random_uuid(),PK,
+G,transfer_receipt,Bukti penerimaan parsial per baris,transfer_line_id,uuid,NO,,,transfer_line.id
+G,transfer_receipt,Bukti penerimaan parsial per baris,receipt_ref,text,NO,,,
+G,transfer_receipt,Bukti penerimaan parsial per baris,received,"numeric(24,6)",NO,,,
+G,transfer_receipt,Bukti penerimaan parsial per baris,received_by_id,uuid,NO,,,membership.id
+G,transfer_receipt,Bukti penerimaan parsial per baris,occurred_at,timestamptz,NO,,,
+G,transfer_receipt,Bukti penerimaan parsial per baris,created_at,timestamptz,NO,clock_timestamp(),,
+G,transit_balance,Sisa jumlah dan nilai di perjalanan,tenant_id,uuid,NO,,PK,"tenant.id, transfer_line.tenant_id"
+G,transit_balance,Sisa jumlah dan nilai di perjalanan,id,uuid,NO,gen_random_uuid(),PK,
+G,transit_balance,Sisa jumlah dan nilai di perjalanan,transfer_line_id,uuid,NO,,,transfer_line.id
+G,transit_balance,Sisa jumlah dan nilai di perjalanan,remaining,"numeric(24,6)",NO,,,
+G,transit_balance,Sisa jumlah dan nilai di perjalanan,carrying_value,bigint,NO,,,
+G,transit_balance,Sisa jumlah dan nilai di perjalanan,created_at,timestamptz,NO,clock_timestamp(),,
+G,transit_balance,Sisa jumlah dan nilai di perjalanan,version,bigint,NO,1,,
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,tenant_id,uuid,NO,,PK,"tenant.id, device_epoch.tenant_id, shift.tenant_id, catalog_version.tenant_id, price_version.tenant_id"
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,id,uuid,NO,gen_random_uuid(),PK,
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,device_epoch_id,uuid,NO,,,device_epoch.id
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,shift_id,uuid,NO,,,shift.id
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,catalog_version_id,uuid,NO,,,catalog_version.id
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,price_version_id,uuid,NO,,,price_version.id
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,issued_at,timestamptz,NO,,,
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,expires_at,timestamptz,NO,,,
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,receipt_limit,bigint,NO,,,
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,amount_limit,bigint,NO,,,
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,used_count,bigint,NO,,,
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,used_amount,bigint,NO,,,
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,state,text,NO,,,
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,created_at,timestamptz,NO,clock_timestamp(),,
+G,offline_grant,Izin terbatas untuk satu perangkat dan shift,version,bigint,NO,1,,
+G,grant_line,Jatah per saldo yang belum digunakan,tenant_id,uuid,NO,,PK,"tenant.id, offline_grant.tenant_id, stock_balance.tenant_id"
+G,grant_line,Jatah per saldo yang belum digunakan,id,uuid,NO,gen_random_uuid(),PK,
+G,grant_line,Jatah per saldo yang belum digunakan,offline_grant_id,uuid,NO,,,offline_grant.id
+G,grant_line,Jatah per saldo yang belum digunakan,stock_balance_id,uuid,NO,,,stock_balance.id
+G,grant_line,Jatah per saldo yang belum digunakan,issued,"numeric(24,6)",NO,,,
+G,grant_line,Jatah per saldo yang belum digunakan,consumed,"numeric(24,6)",NO,,,
+G,grant_line,Jatah per saldo yang belum digunakan,released,"numeric(24,6)",NO,,,
+G,grant_line,Jatah per saldo yang belum digunakan,created_at,timestamptz,NO,clock_timestamp(),,
+G,grant_line,Jatah per saldo yang belum digunakan,version,bigint,NO,1,,
+G,device_cursor,Nomor urut terakhir yang diakui tanpa celah,tenant_id,uuid,NO,,PK,"tenant.id, device_epoch.tenant_id"
+G,device_cursor,Nomor urut terakhir yang diakui tanpa celah,id,uuid,NO,gen_random_uuid(),PK,
+G,device_cursor,Nomor urut terakhir yang diakui tanpa celah,device_epoch_id,uuid,NO,,,device_epoch.id
+G,device_cursor,Nomor urut terakhir yang diakui tanpa celah,last_ack,bigint,NO,,,
+G,device_cursor,Nomor urut terakhir yang diakui tanpa celah,created_at,timestamptz,NO,clock_timestamp(),,
+G,device_cursor,Nomor urut terakhir yang diakui tanpa celah,version,bigint,NO,1,,
+G,sync_operation,Perintah lokal yang diterima server,tenant_id,uuid,NO,,PK,"tenant.id, device.tenant_id, device_epoch.tenant_id, operation.tenant_id, offline_grant.tenant_id"
+G,sync_operation,Perintah lokal yang diterima server,id,uuid,NO,gen_random_uuid(),PK,
+G,sync_operation,Perintah lokal yang diterima server,device_id,uuid,NO,,,device.id
+G,sync_operation,Perintah lokal yang diterima server,device_epoch_id,uuid,NO,,,device_epoch.id
+G,sync_operation,Perintah lokal yang diterima server,epoch,bigint,NO,,,
+G,sync_operation,Perintah lokal yang diterima server,seq,bigint,NO,,,
+G,sync_operation,Perintah lokal yang diterima server,operation_id,uuid,NO,,,operation.id
+G,sync_operation,Perintah lokal yang diterima server,offline_grant_id,uuid,NO,,,offline_grant.id
+G,sync_operation,Perintah lokal yang diterima server,occurred_at,timestamptz,NO,,,
+G,sync_operation,Perintah lokal yang diterima server,payload_digest,text,NO,,,
+G,sync_operation,Perintah lokal yang diterima server,state,text,NO,,,
+G,sync_operation,Perintah lokal yang diterima server,decision,jsonb,YES,,,
+G,sync_operation,Perintah lokal yang diterima server,created_at,timestamptz,NO,clock_timestamp(),,
+G,sync_operation,Perintah lokal yang diterima server,version,bigint,NO,1,,
+H,sales_order,Pesanan dan total final per outlet,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, outlet.tenant_id, shift.tenant_id, customer.tenant_id, price_version.tenant_id"
+H,sales_order,Pesanan dan total final per outlet,id,uuid,NO,gen_random_uuid(),PK,
+H,sales_order,Pesanan dan total final per outlet,document_id,uuid,NO,,,document.id
+H,sales_order,Pesanan dan total final per outlet,outlet_id,uuid,NO,,,outlet.id
+H,sales_order,Pesanan dan total final per outlet,shift_id,uuid,NO,,,shift.id
+H,sales_order,Pesanan dan total final per outlet,customer_id,uuid,YES,,,customer.id
+H,sales_order,Pesanan dan total final per outlet,price_version_id,uuid,NO,,,price_version.id
+H,sales_order,Pesanan dan total final per outlet,channel,text,NO,,,
+H,sales_order,Pesanan dan total final per outlet,state,text,NO,,,
+H,sales_order,Pesanan dan total final per outlet,subtotal,bigint,NO,,,
+H,sales_order,Pesanan dan total final per outlet,discount,bigint,NO,,,
+H,sales_order,Pesanan dan total final per outlet,tax,bigint,NO,,,
+H,sales_order,Pesanan dan total final per outlet,service_fee,bigint,NO,,,
+H,sales_order,Pesanan dan total final per outlet,rounding,bigint,NO,,,
+H,sales_order,Pesanan dan total final per outlet,total,bigint,NO,,,
+H,sales_order,Pesanan dan total final per outlet,created_at,timestamptz,NO,clock_timestamp(),,
+H,sales_order,Pesanan dan total final per outlet,version,bigint,NO,1,,
+H,sale_line,Snapshot harga dan biaya per baris,tenant_id,uuid,NO,,PK,"tenant.id, sales_order.tenant_id, variant.tenant_id, unit_conversion.tenant_id"
+H,sale_line,Snapshot harga dan biaya per baris,id,uuid,NO,gen_random_uuid(),PK,
+H,sale_line,Snapshot harga dan biaya per baris,order_id,uuid,NO,,,sales_order.id
+H,sale_line,Snapshot harga dan biaya per baris,line_no,bigint,NO,,,
+H,sale_line,Snapshot harga dan biaya per baris,variant_id,uuid,NO,,,variant.id
+H,sale_line,Snapshot harga dan biaya per baris,unit_conversion_id,uuid,NO,,,unit_conversion.id
+H,sale_line,Snapshot harga dan biaya per baris,qty,"numeric(24,6)",NO,,,
+H,sale_line,Snapshot harga dan biaya per baris,factor,"numeric(24,6)",NO,,,
+H,sale_line,Snapshot harga dan biaya per baris,unit_price,bigint,NO,,,
+H,sale_line,Snapshot harga dan biaya per baris,gross,bigint,NO,,,
+H,sale_line,Snapshot harga dan biaya per baris,discount,bigint,NO,,,
+H,sale_line,Snapshot harga dan biaya per baris,tax,bigint,NO,,,
+H,sale_line,Snapshot harga dan biaya per baris,service_fee,bigint,NO,,,
+H,sale_line,Snapshot harga dan biaya per baris,net,bigint,NO,,,
+H,sale_line,Snapshot harga dan biaya per baris,unit_cost,"numeric(24,6)",YES,,,
+H,sale_line,Snapshot harga dan biaya per baris,rules,jsonb,NO,,,
+H,sale_line,Snapshot harga dan biaya per baris,created_at,timestamptz,NO,clock_timestamp(),,
+H,sale_line,Snapshot harga dan biaya per baris,version,bigint,NO,1,,
+H,order_snapshot,Revisi pesanan untuk cetak dan audit,tenant_id,uuid,NO,,PK,"tenant.id, sales_order.tenant_id"
+H,order_snapshot,Revisi pesanan untuk cetak dan audit,id,uuid,NO,gen_random_uuid(),PK,
+H,order_snapshot,Revisi pesanan untuk cetak dan audit,order_id,uuid,NO,,,sales_order.id
+H,order_snapshot,Revisi pesanan untuk cetak dan audit,revision,bigint,NO,,,
+H,order_snapshot,Revisi pesanan untuk cetak dan audit,snapshot,jsonb,NO,,,
+H,order_snapshot,Revisi pesanan untuk cetak dan audit,created_at,timestamptz,NO,clock_timestamp(),,
+H,sale_line_lot,Alokasi asal lot atau seri per penjualan,tenant_id,uuid,NO,,PK,"tenant.id, sale_line.tenant_id, lot.tenant_id, serial_unit.tenant_id"
+H,sale_line_lot,Alokasi asal lot atau seri per penjualan,id,uuid,NO,gen_random_uuid(),PK,
+H,sale_line_lot,Alokasi asal lot atau seri per penjualan,sale_line_id,uuid,NO,,,sale_line.id
+H,sale_line_lot,Alokasi asal lot atau seri per penjualan,lot_id,uuid,YES,,,lot.id
+H,sale_line_lot,Alokasi asal lot atau seri per penjualan,serial_unit_id,uuid,YES,,,serial_unit.id
+H,sale_line_lot,Alokasi asal lot atau seri per penjualan,qty,"numeric(24,6)",NO,,,
+H,sale_line_lot,Alokasi asal lot atau seri per penjualan,created_at,timestamptz,NO,clock_timestamp(),,
+H,redemption,Penggunaan voucher pada pesanan,tenant_id,uuid,NO,,PK,"tenant.id, promotion.tenant_id, sales_order.tenant_id"
+H,redemption,Penggunaan voucher pada pesanan,id,uuid,NO,gen_random_uuid(),PK,
+H,redemption,Penggunaan voucher pada pesanan,promotion_id,uuid,NO,,,promotion.id
+H,redemption,Penggunaan voucher pada pesanan,order_id,uuid,NO,,,sales_order.id
+H,redemption,Penggunaan voucher pada pesanan,voucher_digest,text,YES,,,
+H,redemption,Penggunaan voucher pada pesanan,state,text,NO,,,
+H,redemption,Penggunaan voucher pada pesanan,created_at,timestamptz,NO,clock_timestamp(),,
+H,redemption,Penggunaan voucher pada pesanan,version,bigint,NO,1,,
+H,discount_allocation,Nilai diskon tiap sumber per baris,tenant_id,uuid,NO,,PK,"tenant.id, sale_line.tenant_id, redemption.tenant_id, approval.tenant_id"
+H,discount_allocation,Nilai diskon tiap sumber per baris,id,uuid,NO,gen_random_uuid(),PK,
+H,discount_allocation,Nilai diskon tiap sumber per baris,sale_line_id,uuid,NO,,,sale_line.id
+H,discount_allocation,Nilai diskon tiap sumber per baris,redemption_id,uuid,YES,,,redemption.id
+H,discount_allocation,Nilai diskon tiap sumber per baris,approval_id,uuid,YES,,,approval.id
+H,discount_allocation,Nilai diskon tiap sumber per baris,amount,bigint,NO,,,
+H,discount_allocation,Nilai diskon tiap sumber per baris,rule_snapshot,jsonb,NO,,,
+H,discount_allocation,Nilai diskon tiap sumber per baris,created_at,timestamptz,NO,clock_timestamp(),,
+H,bill_part,Bagian tagihan dan nilai yang sudah tertutup,tenant_id,uuid,NO,,PK,"tenant.id, sales_order.tenant_id"
+H,bill_part,Bagian tagihan dan nilai yang sudah tertutup,id,uuid,NO,gen_random_uuid(),PK,
+H,bill_part,Bagian tagihan dan nilai yang sudah tertutup,order_id,uuid,NO,,,sales_order.id
+H,bill_part,Bagian tagihan dan nilai yang sudah tertutup,part_no,bigint,NO,,,
+H,bill_part,Bagian tagihan dan nilai yang sudah tertutup,due,bigint,NO,,,
+H,bill_part,Bagian tagihan dan nilai yang sudah tertutup,paid,bigint,NO,,,
+H,bill_part,Bagian tagihan dan nilai yang sudah tertutup,state,text,NO,,,
+H,bill_part,Bagian tagihan dan nilai yang sudah tertutup,created_at,timestamptz,NO,clock_timestamp(),,
+H,bill_part,Bagian tagihan dan nilai yang sudah tertutup,version,bigint,NO,1,,
+H,item_allocation,Rincian pembagian item dan pembulatan,tenant_id,uuid,NO,,PK,"tenant.id, sales_order.tenant_id, bill_part.tenant_id, sale_line.tenant_id"
+H,item_allocation,Rincian pembagian item dan pembulatan,id,uuid,NO,gen_random_uuid(),PK,
+H,item_allocation,Rincian pembagian item dan pembulatan,order_id,uuid,NO,,,sales_order.id
+H,item_allocation,Rincian pembagian item dan pembulatan,bill_part_id,uuid,NO,,,bill_part.id
+H,item_allocation,Rincian pembagian item dan pembulatan,sale_line_id,uuid,NO,,,sale_line.id
+H,item_allocation,Rincian pembagian item dan pembulatan,qty,"numeric(24,6)",NO,,,
+H,item_allocation,Rincian pembagian item dan pembulatan,net,bigint,NO,,,
+H,item_allocation,Rincian pembagian item dan pembulatan,discount,bigint,NO,,,
+H,item_allocation,Rincian pembagian item dan pembulatan,tax,bigint,NO,,,
+H,item_allocation,Rincian pembagian item dan pembulatan,service_fee,bigint,NO,,,
+H,item_allocation,Rincian pembagian item dan pembulatan,created_at,timestamptz,NO,clock_timestamp(),,
+H,item_allocation,Rincian pembagian item dan pembulatan,version,bigint,NO,1,,
+H,receipt,Struk permanen yang dapat dicetak ulang,tenant_id,uuid,NO,,PK,"tenant.id, sales_order.tenant_id, operation.tenant_id, shift.tenant_id, device_epoch.tenant_id, receipt_template.tenant_id"
+H,receipt,Struk permanen yang dapat dicetak ulang,id,uuid,NO,gen_random_uuid(),PK,
+H,receipt,Struk permanen yang dapat dicetak ulang,order_id,uuid,NO,,,sales_order.id
+H,receipt,Struk permanen yang dapat dicetak ulang,operation_id,uuid,NO,,,operation.id
+H,receipt,Struk permanen yang dapat dicetak ulang,shift_id,uuid,NO,,,shift.id
+H,receipt,Struk permanen yang dapat dicetak ulang,device_epoch_id,uuid,NO,,,device_epoch.id
+H,receipt,Struk permanen yang dapat dicetak ulang,seq,bigint,NO,,,
+H,receipt,Struk permanen yang dapat dicetak ulang,receipt_no,text,NO,,,
+H,receipt,Struk permanen yang dapat dicetak ulang,receipt_template_id,uuid,NO,,,receipt_template.id
+H,receipt,Struk permanen yang dapat dicetak ulang,snapshot,jsonb,NO,,,
+H,receipt,Struk permanen yang dapat dicetak ulang,issued_at,timestamptz,NO,,,
+H,receipt,Struk permanen yang dapat dicetak ulang,created_at,timestamptz,NO,clock_timestamp(),,
+I,merchant_account,Identitas merchant per kanal,tenant_id,uuid,NO,,PK,tenant.id
+I,merchant_account,Identitas merchant per kanal,id,uuid,NO,gen_random_uuid(),PK,
+I,merchant_account,Identitas merchant per kanal,provider,text,NO,,,
+I,merchant_account,Identitas merchant per kanal,merchant_ref,text,NO,,,
+I,merchant_account,Identitas merchant per kanal,environment,text,NO,,,
+I,merchant_account,Identitas merchant per kanal,active,boolean,NO,,,
+I,merchant_account,Identitas merchant per kanal,created_at,timestamptz,NO,clock_timestamp(),,
+I,merchant_account,Identitas merchant per kanal,version,bigint,NO,1,,
+I,payment_attempt,Niat QR yang menunggu verifikasi,tenant_id,uuid,NO,,PK,"tenant.id, bill_part.tenant_id, merchant_account.tenant_id, operation.tenant_id"
+I,payment_attempt,Niat QR yang menunggu verifikasi,id,uuid,NO,gen_random_uuid(),PK,
+I,payment_attempt,Niat QR yang menunggu verifikasi,bill_part_id,uuid,NO,,,bill_part.id
+I,payment_attempt,Niat QR yang menunggu verifikasi,merchant_account_id,uuid,NO,,,merchant_account.id
+I,payment_attempt,Niat QR yang menunggu verifikasi,operation_id,uuid,NO,,,operation.id
+I,payment_attempt,Niat QR yang menunggu verifikasi,provider_ref,text,NO,,,
+I,payment_attempt,Niat QR yang menunggu verifikasi,amount,bigint,NO,,,
+I,payment_attempt,Niat QR yang menunggu verifikasi,state,text,NO,,,
+I,payment_attempt,Niat QR yang menunggu verifikasi,expires_at,timestamptz,YES,,,
+I,payment_attempt,Niat QR yang menunggu verifikasi,verified_at,timestamptz,YES,,,
+I,payment_attempt,Niat QR yang menunggu verifikasi,created_at,timestamptz,NO,clock_timestamp(),,
+I,payment_attempt,Niat QR yang menunggu verifikasi,version,bigint,NO,1,,
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,tenant_id,uuid,NO,,PK,"tenant.id, merchant_account.tenant_id, payment_attempt.tenant_id"
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,id,uuid,NO,gen_random_uuid(),PK,
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,merchant_account_id,uuid,NO,,,merchant_account.id
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,payment_attempt_id,uuid,YES,,,payment_attempt.id
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,event_key,text,NO,,,
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,event_type,text,NO,,,
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,transaction_id,text,NO,,,
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,verified_at,timestamptz,NO,,,
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,payload_digest,text,NO,,,
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,redacted,jsonb,NO,,,
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,processed_at,timestamptz,YES,,,
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,created_at,timestamptz,NO,clock_timestamp(),,
+I,provider_inbox,Notifikasi terverifikasi sebelum efek bisnis,version,bigint,NO,1,,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,tenant_id,uuid,NO,,PK,"tenant.id, operation.tenant_id, shift.tenant_id, payment_attempt.tenant_id, merchant_account.tenant_id"
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,id,uuid,NO,gen_random_uuid(),PK,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,operation_id,uuid,NO,,,operation.id
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,shift_id,uuid,YES,,,shift.id
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,payment_attempt_id,uuid,YES,,,payment_attempt.id
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,merchant_account_id,uuid,YES,,,merchant_account.id
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,transaction_id,text,YES,,,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,channel,text,NO,,,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,amount,bigint,NO,,,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,allocated,bigint,NO,,,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,tendered,bigint,YES,,,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,change_due,bigint,YES,,,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,received_at,timestamptz,NO,,,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,state,text,NO,,,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,refunded,bigint,NO,,,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,held_refund,bigint,NO,,,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,created_at,timestamptz,NO,clock_timestamp(),,
+I,payment,Dana aktual termasuk penerimaan tanpa alokasi,version,bigint,NO,1,,
+I,payment_allocation,Bagian penerimaan untuk satu tagihan,tenant_id,uuid,NO,,PK,"tenant.id, payment.tenant_id, bill_part.tenant_id"
+I,payment_allocation,Bagian penerimaan untuk satu tagihan,id,uuid,NO,gen_random_uuid(),PK,
+I,payment_allocation,Bagian penerimaan untuk satu tagihan,payment_id,uuid,NO,,,payment.id
+I,payment_allocation,Bagian penerimaan untuk satu tagihan,bill_part_id,uuid,NO,,,bill_part.id
+I,payment_allocation,Bagian penerimaan untuk satu tagihan,amount,bigint,NO,,,
+I,payment_allocation,Bagian penerimaan untuk satu tagihan,created_at,timestamptz,NO,clock_timestamp(),,
+I,tender_evidence,Nomor bukti terminal eksternal,tenant_id,uuid,NO,,PK,"tenant.id, payment.tenant_id, merchant_account.tenant_id, attachment_link.tenant_id"
+I,tender_evidence,Nomor bukti terminal eksternal,id,uuid,NO,gen_random_uuid(),PK,
+I,tender_evidence,Nomor bukti terminal eksternal,payment_id,uuid,NO,,,payment.id
+I,tender_evidence,Nomor bukti terminal eksternal,merchant_account_id,uuid,NO,,,merchant_account.id
+I,tender_evidence,Nomor bukti terminal eksternal,terminal_ref,text,NO,,,
+I,tender_evidence,Nomor bukti terminal eksternal,trace_ref,text,NO,,,
+I,tender_evidence,Nomor bukti terminal eksternal,attachment_link_id,uuid,YES,,,attachment_link.id
+I,tender_evidence,Nomor bukti terminal eksternal,created_at,timestamptz,NO,clock_timestamp(),,
+I,cash_move,Arus laci bertanda arah dan sumber,tenant_id,uuid,NO,,PK,"tenant.id, shift.tenant_id, document.tenant_id, operation.tenant_id, payment.tenant_id, refund.tenant_id, approval_use.tenant_id, attachment_link.tenant_id, cash_move.tenant_id"
+I,cash_move,Arus laci bertanda arah dan sumber,id,uuid,NO,gen_random_uuid(),PK,
+I,cash_move,Arus laci bertanda arah dan sumber,shift_id,uuid,NO,,,shift.id
+I,cash_move,Arus laci bertanda arah dan sumber,document_id,uuid,NO,,,document.id
+I,cash_move,Arus laci bertanda arah dan sumber,operation_id,uuid,NO,,,operation.id
+I,cash_move,Arus laci bertanda arah dan sumber,line_no,bigint,NO,,,
+I,cash_move,Arus laci bertanda arah dan sumber,direction,text,NO,,,
+I,cash_move,Arus laci bertanda arah dan sumber,category,text,NO,,,
+I,cash_move,Arus laci bertanda arah dan sumber,amount,bigint,NO,,,
+I,cash_move,Arus laci bertanda arah dan sumber,payment_id,uuid,YES,,,payment.id
+I,cash_move,Arus laci bertanda arah dan sumber,refund_id,uuid,YES,,,refund.id
+I,cash_move,Arus laci bertanda arah dan sumber,approval_use_id,uuid,YES,,,approval_use.id
+I,cash_move,Arus laci bertanda arah dan sumber,attachment_link_id,uuid,YES,,,attachment_link.id
+I,cash_move,Arus laci bertanda arah dan sumber,reversal_id,uuid,YES,,,cash_move.id
+I,cash_move,Arus laci bertanda arah dan sumber,occurred_at,timestamptz,NO,,,
+I,cash_move,Arus laci bertanda arah dan sumber,created_at,timestamptz,NO,clock_timestamp(),,
+J,return_case,Permintaan dan hasil inspeksi,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, sales_order.tenant_id, approval.tenant_id"
+J,return_case,Permintaan dan hasil inspeksi,id,uuid,NO,gen_random_uuid(),PK,
+J,return_case,Permintaan dan hasil inspeksi,document_id,uuid,NO,,,document.id
+J,return_case,Permintaan dan hasil inspeksi,order_id,uuid,NO,,,sales_order.id
+J,return_case,Permintaan dan hasil inspeksi,approval_id,uuid,YES,,,approval.id
+J,return_case,Permintaan dan hasil inspeksi,state,text,NO,,,
+J,return_case,Permintaan dan hasil inspeksi,reason,text,NO,,,
+J,return_case,Permintaan dan hasil inspeksi,created_at,timestamptz,NO,clock_timestamp(),,
+J,return_case,Permintaan dan hasil inspeksi,version,bigint,NO,1,,
+J,return_line,Unit dan nilai yang diminta kembali,tenant_id,uuid,NO,,PK,"tenant.id, sales_order.tenant_id, return_case.tenant_id, sale_line.tenant_id, stock_location.tenant_id, membership.tenant_id"
+J,return_line,Unit dan nilai yang diminta kembali,id,uuid,NO,gen_random_uuid(),PK,
+J,return_line,Unit dan nilai yang diminta kembali,order_id,uuid,NO,,,sales_order.id
+J,return_line,Unit dan nilai yang diminta kembali,return_case_id,uuid,NO,,,return_case.id
+J,return_line,Unit dan nilai yang diminta kembali,sale_line_id,uuid,NO,,,sale_line.id
+J,return_line,Unit dan nilai yang diminta kembali,qty,"numeric(24,6)",NO,,,
+J,return_line,Unit dan nilai yang diminta kembali,net,bigint,NO,,,
+J,return_line,Unit dan nilai yang diminta kembali,disposition,text,NO,,,
+J,return_line,Unit dan nilai yang diminta kembali,stock_location_id,uuid,YES,,,stock_location.id
+J,return_line,Unit dan nilai yang diminta kembali,inspected_by_id,uuid,YES,,,membership.id
+J,return_line,Unit dan nilai yang diminta kembali,created_at,timestamptz,NO,clock_timestamp(),,
+J,return_line,Unit dan nilai yang diminta kembali,version,bigint,NO,1,,
+J,refund,Pengembalian dana dan keputusan kanal,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, return_case.tenant_id, approval.tenant_id, operation.tenant_id, shift.tenant_id"
+J,refund,Pengembalian dana dan keputusan kanal,id,uuid,NO,gen_random_uuid(),PK,
+J,refund,Pengembalian dana dan keputusan kanal,document_id,uuid,NO,,,document.id
+J,refund,Pengembalian dana dan keputusan kanal,return_case_id,uuid,YES,,,return_case.id
+J,refund,Pengembalian dana dan keputusan kanal,approval_id,uuid,NO,,,approval.id
+J,refund,Pengembalian dana dan keputusan kanal,operation_id,uuid,NO,,,operation.id
+J,refund,Pengembalian dana dan keputusan kanal,amount,bigint,NO,,,
+J,refund,Pengembalian dana dan keputusan kanal,state,text,NO,,,
+J,refund,Pengembalian dana dan keputusan kanal,shift_id,uuid,YES,,,shift.id
+J,refund,Pengembalian dana dan keputusan kanal,provider_ref,text,YES,,,
+J,refund,Pengembalian dana dan keputusan kanal,resolved_at,timestamptz,YES,,,
+J,refund,Pengembalian dana dan keputusan kanal,created_at,timestamptz,NO,clock_timestamp(),,
+J,refund,Pengembalian dana dan keputusan kanal,version,bigint,NO,1,,
+J,refund_allocation,Alokasi dana tertahan atau dikembalikan,tenant_id,uuid,NO,,PK,"tenant.id, refund.tenant_id, payment.tenant_id"
+J,refund_allocation,Alokasi dana tertahan atau dikembalikan,id,uuid,NO,gen_random_uuid(),PK,
+J,refund_allocation,Alokasi dana tertahan atau dikembalikan,refund_id,uuid,NO,,,refund.id
+J,refund_allocation,Alokasi dana tertahan atau dikembalikan,payment_id,uuid,NO,,,payment.id
+J,refund_allocation,Alokasi dana tertahan atau dikembalikan,amount,bigint,NO,,,
+J,refund_allocation,Alokasi dana tertahan atau dikembalikan,state,text,NO,,,
+J,refund_allocation,Alokasi dana tertahan atau dikembalikan,created_at,timestamptz,NO,clock_timestamp(),,
+J,refund_allocation,Alokasi dana tertahan atau dikembalikan,version,bigint,NO,1,,
+J,payout_batch,Berkas pencairan dan rentang waktu,tenant_id,uuid,NO,,PK,"tenant.id, merchant_account.tenant_id"
+J,payout_batch,Berkas pencairan dan rentang waktu,id,uuid,NO,gen_random_uuid(),PK,
+J,payout_batch,Berkas pencairan dan rentang waktu,merchant_account_id,uuid,NO,,,merchant_account.id
+J,payout_batch,Berkas pencairan dan rentang waktu,batch_ref,text,NO,,,
+J,payout_batch,Berkas pencairan dan rentang waktu,digest,text,NO,,,
+J,payout_batch,Berkas pencairan dan rentang waktu,starts_at,timestamptz,NO,,,
+J,payout_batch,Berkas pencairan dan rentang waktu,ends_at,timestamptz,NO,,,
+J,payout_batch,Berkas pencairan dan rentang waktu,state,text,NO,,,
+J,payout_batch,Berkas pencairan dan rentang waktu,created_at,timestamptz,NO,clock_timestamp(),,
+J,payout_batch,Berkas pencairan dan rentang waktu,version,bigint,NO,1,,
+J,payout_line,Baris pencairan per referensi,tenant_id,uuid,NO,,PK,"tenant.id, payout_batch.tenant_id, payment.tenant_id, refund.tenant_id"
+J,payout_line,Baris pencairan per referensi,id,uuid,NO,gen_random_uuid(),PK,
+J,payout_line,Baris pencairan per referensi,payout_batch_id,uuid,NO,,,payout_batch.id
+J,payout_line,Baris pencairan per referensi,line_ref,text,NO,,,
+J,payout_line,Baris pencairan per referensi,payment_id,uuid,YES,,,payment.id
+J,payout_line,Baris pencairan per referensi,refund_id,uuid,YES,,,refund.id
+J,payout_line,Baris pencairan per referensi,gross,bigint,NO,,,
+J,payout_line,Baris pencairan per referensi,net,bigint,NO,,,
+J,payout_line,Baris pencairan per referensi,created_at,timestamptz,NO,clock_timestamp(),,
+J,fee_component,Potongan aktual dan dasar perhitungan,tenant_id,uuid,NO,,PK,"tenant.id, payout_line.tenant_id"
+J,fee_component,Potongan aktual dan dasar perhitungan,id,uuid,NO,gen_random_uuid(),PK,
+J,fee_component,Potongan aktual dan dasar perhitungan,payout_line_id,uuid,NO,,,payout_line.id
+J,fee_component,Potongan aktual dan dasar perhitungan,code,text,NO,,,
+J,fee_component,Potongan aktual dan dasar perhitungan,amount,bigint,NO,,,
+J,fee_component,Potongan aktual dan dasar perhitungan,rate,"numeric(24,6)",YES,,,
+J,fee_component,Potongan aktual dan dasar perhitungan,created_at,timestamptz,NO,clock_timestamp(),,
+J,bank_line,Baris rekening tujuan,tenant_id,uuid,NO,,PK,tenant.id
+J,bank_line,Baris rekening tujuan,id,uuid,NO,gen_random_uuid(),PK,
+J,bank_line,Baris rekening tujuan,bank_account_ref,text,NO,,,
+J,bank_line,Baris rekening tujuan,external_ref,text,NO,,,
+J,bank_line,Baris rekening tujuan,booked_on,date,NO,,,
+J,bank_line,Baris rekening tujuan,amount,bigint,NO,,,
+J,bank_line,Baris rekening tujuan,created_at,timestamptz,NO,clock_timestamp(),,
+J,bank_match,Pencocokan parsial dan selisih,tenant_id,uuid,NO,,PK,"tenant.id, bank_line.tenant_id, payout_batch.tenant_id, membership.tenant_id"
+J,bank_match,Pencocokan parsial dan selisih,id,uuid,NO,gen_random_uuid(),PK,
+J,bank_match,Pencocokan parsial dan selisih,bank_line_id,uuid,NO,,,bank_line.id
+J,bank_match,Pencocokan parsial dan selisih,payout_batch_id,uuid,NO,,,payout_batch.id
+J,bank_match,Pencocokan parsial dan selisih,amount,bigint,NO,,,
+J,bank_match,Pencocokan parsial dan selisih,matched_by_id,uuid,NO,,,membership.id
+J,bank_match,Pencocokan parsial dan selisih,state,text,NO,,,
+J,bank_match,Pencocokan parsial dan selisih,created_at,timestamptz,NO,clock_timestamp(),,
+J,bank_match,Pencocokan parsial dan selisih,version,bigint,NO,1,,
+K,customer,Profil pelanggan opsional,tenant_id,uuid,NO,,PK,tenant.id
+K,customer,Profil pelanggan opsional,id,uuid,NO,gen_random_uuid(),PK,
+K,customer,Profil pelanggan opsional,member_no,text,NO,,,
+K,customer,Profil pelanggan opsional,display_name,text,NO,,,
+K,customer,Profil pelanggan opsional,contact_ref,text,YES,,,
+K,customer,Profil pelanggan opsional,archived_at,timestamptz,YES,,,
+K,customer,Profil pelanggan opsional,created_at,timestamptz,NO,clock_timestamp(),,
+K,customer,Profil pelanggan opsional,version,bigint,NO,1,,
+K,consent,Catatan izin dan penarikan per tujuan,tenant_id,uuid,NO,,PK,"tenant.id, customer.tenant_id"
+K,consent,Catatan izin dan penarikan per tujuan,id,uuid,NO,gen_random_uuid(),PK,
+K,consent,Catatan izin dan penarikan per tujuan,customer_id,uuid,NO,,,customer.id
+K,consent,Catatan izin dan penarikan per tujuan,purpose,text,NO,,,
+K,consent,Catatan izin dan penarikan per tujuan,revision,bigint,NO,,,
+K,consent,Catatan izin dan penarikan per tujuan,allowed,boolean,NO,,,
+K,consent,Catatan izin dan penarikan per tujuan,occurred_at,timestamptz,NO,,,
+K,consent,Catatan izin dan penarikan per tujuan,created_at,timestamptz,NO,clock_timestamp(),,
+K,points_ledger,"Poin diterima, dipakai atau dibalik",tenant_id,uuid,NO,,PK,"tenant.id, customer.tenant_id, operation.tenant_id, sales_order.tenant_id, points_ledger.tenant_id"
+K,points_ledger,"Poin diterima, dipakai atau dibalik",id,uuid,NO,gen_random_uuid(),PK,
+K,points_ledger,"Poin diterima, dipakai atau dibalik",customer_id,uuid,NO,,,customer.id
+K,points_ledger,"Poin diterima, dipakai atau dibalik",operation_id,uuid,NO,,,operation.id
+K,points_ledger,"Poin diterima, dipakai atau dibalik",order_id,uuid,YES,,,sales_order.id
+K,points_ledger,"Poin diterima, dipakai atau dibalik",line_no,bigint,NO,,,
+K,points_ledger,"Poin diterima, dipakai atau dibalik",delta,bigint,NO,,,
+K,points_ledger,"Poin diterima, dipakai atau dibalik",expires_at,timestamptz,YES,,,
+K,points_ledger,"Poin diterima, dipakai atau dibalik",source_id,uuid,YES,,,points_ledger.id
+K,points_ledger,"Poin diterima, dipakai atau dibalik",created_at,timestamptz,NO,clock_timestamp(),,
+K,points_balance,Proyeksi poin tersedia,tenant_id,uuid,NO,,PK,"tenant.id, customer.tenant_id"
+K,points_balance,Proyeksi poin tersedia,id,uuid,NO,gen_random_uuid(),PK,
+K,points_balance,Proyeksi poin tersedia,customer_id,uuid,NO,,,customer.id
+K,points_balance,Proyeksi poin tersedia,available,bigint,NO,,,
+K,points_balance,Proyeksi poin tersedia,created_at,timestamptz,NO,clock_timestamp(),,
+K,points_balance,Proyeksi poin tersedia,version,bigint,NO,1,,
+K,preorder,Pesanan inden dengan rencana serah,tenant_id,uuid,NO,,PK,"tenant.id, sales_order.tenant_id, deposit_ledger.tenant_id, attachment_link.tenant_id"
+K,preorder,Pesanan inden dengan rencana serah,id,uuid,NO,gen_random_uuid(),PK,
+K,preorder,Pesanan inden dengan rencana serah,order_id,uuid,NO,,,sales_order.id
+K,preorder,Pesanan inden dengan rencana serah,due_at,timestamptz,YES,,,
+K,preorder,Pesanan inden dengan rencana serah,deposit_ledger_id,uuid,YES,,,deposit_ledger.id
+K,preorder,Pesanan inden dengan rencana serah,attachment_link_id,uuid,YES,,,attachment_link.id
+K,preorder,Pesanan inden dengan rencana serah,state,text,NO,,,
+K,preorder,Pesanan inden dengan rencana serah,created_at,timestamptz,NO,clock_timestamp(),,
+K,preorder,Pesanan inden dengan rencana serah,version,bigint,NO,1,,
+K,serial_assignment,Riwayat seri di tangan pelanggan,tenant_id,uuid,NO,,PK,"tenant.id, serial_unit.tenant_id, sale_line.tenant_id"
+K,serial_assignment,Riwayat seri di tangan pelanggan,id,uuid,NO,gen_random_uuid(),PK,
+K,serial_assignment,Riwayat seri di tangan pelanggan,serial_unit_id,uuid,NO,,,serial_unit.id
+K,serial_assignment,Riwayat seri di tangan pelanggan,sale_line_id,uuid,NO,,,sale_line.id
+K,serial_assignment,Riwayat seri di tangan pelanggan,assigned_at,timestamptz,NO,,,
+K,serial_assignment,Riwayat seri di tangan pelanggan,returned_at,timestamptz,YES,,,
+K,serial_assignment,Riwayat seri di tangan pelanggan,created_at,timestamptz,NO,clock_timestamp(),,
+K,serial_assignment,Riwayat seri di tangan pelanggan,version,bigint,NO,1,,
+K,warranty,Masa garansi setelah serah,tenant_id,uuid,NO,,PK,"tenant.id, serial_assignment.tenant_id"
+K,warranty,Masa garansi setelah serah,id,uuid,NO,gen_random_uuid(),PK,
+K,warranty,Masa garansi setelah serah,serial_assignment_id,uuid,NO,,,serial_assignment.id
+K,warranty,Masa garansi setelah serah,starts_at,timestamptz,NO,,,
+K,warranty,Masa garansi setelah serah,ends_at,timestamptz,NO,,,
+K,warranty,Masa garansi setelah serah,terms,jsonb,NO,,,
+K,warranty,Masa garansi setelah serah,created_at,timestamptz,NO,clock_timestamp(),,
+K,warranty,Masa garansi setelah serah,version,bigint,NO,1,,
+K,trade_in_receipt,Penerimaan tukar tambah yang dinilai,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, sales_order.tenant_id, variant.tenant_id, serial_unit.tenant_id, approval.tenant_id"
+K,trade_in_receipt,Penerimaan tukar tambah yang dinilai,id,uuid,NO,gen_random_uuid(),PK,
+K,trade_in_receipt,Penerimaan tukar tambah yang dinilai,document_id,uuid,NO,,,document.id
+K,trade_in_receipt,Penerimaan tukar tambah yang dinilai,order_id,uuid,NO,,,sales_order.id
+K,trade_in_receipt,Penerimaan tukar tambah yang dinilai,variant_id,uuid,NO,,,variant.id
+K,trade_in_receipt,Penerimaan tukar tambah yang dinilai,serial_unit_id,uuid,YES,,,serial_unit.id
+K,trade_in_receipt,Penerimaan tukar tambah yang dinilai,approval_id,uuid,NO,,,approval.id
+K,trade_in_receipt,Penerimaan tukar tambah yang dinilai,amount,bigint,NO,,,
+K,trade_in_receipt,Penerimaan tukar tambah yang dinilai,created_at,timestamptz,NO,clock_timestamp(),,
+L,recipe_version,Resep per hasil standar,tenant_id,uuid,NO,,PK,"tenant.id, variant.tenant_id"
+L,recipe_version,Resep per hasil standar,id,uuid,NO,gen_random_uuid(),PK,
+L,recipe_version,Resep per hasil standar,variant_id,uuid,NO,,,variant.id
+L,recipe_version,Resep per hasil standar,revision,bigint,NO,,,
+L,recipe_version,Resep per hasil standar,yield_qty,"numeric(24,6)",NO,,,
+L,recipe_version,Resep per hasil standar,state,text,NO,,,
+L,recipe_version,Resep per hasil standar,created_at,timestamptz,NO,clock_timestamp(),,
+L,recipe_version,Resep per hasil standar,version,bigint,NO,1,,
+L,ingredient_line,Kebutuhan bahan atau subresep,tenant_id,uuid,NO,,PK,"tenant.id, recipe_version.tenant_id, variant.tenant_id, recipe_version.tenant_id"
+L,ingredient_line,Kebutuhan bahan atau subresep,id,uuid,NO,gen_random_uuid(),PK,
+L,ingredient_line,Kebutuhan bahan atau subresep,recipe_version_id,uuid,NO,,,recipe_version.id
+L,ingredient_line,Kebutuhan bahan atau subresep,line_no,bigint,NO,,,
+L,ingredient_line,Kebutuhan bahan atau subresep,variant_id,uuid,NO,,,variant.id
+L,ingredient_line,Kebutuhan bahan atau subresep,qty,"numeric(24,6)",NO,,,
+L,ingredient_line,Kebutuhan bahan atau subresep,child_id,uuid,YES,,,recipe_version.id
+L,ingredient_line,Kebutuhan bahan atau subresep,created_at,timestamptz,NO,clock_timestamp(),,
+L,modifier_rule,Opsi tambahan dan batas pilihan,tenant_id,uuid,NO,,PK,"tenant.id, recipe_version.tenant_id"
+L,modifier_rule,Opsi tambahan dan batas pilihan,id,uuid,NO,gen_random_uuid(),PK,
+L,modifier_rule,Opsi tambahan dan batas pilihan,recipe_version_id,uuid,NO,,,recipe_version.id
+L,modifier_rule,Opsi tambahan dan batas pilihan,group_code,text,NO,,,
+L,modifier_rule,Opsi tambahan dan batas pilihan,min_count,bigint,NO,,,
+L,modifier_rule,Opsi tambahan dan batas pilihan,max_count,bigint,NO,,,
+L,modifier_rule,Opsi tambahan dan batas pilihan,options,jsonb,NO,,,
+L,modifier_rule,Opsi tambahan dan batas pilihan,created_at,timestamptz,NO,clock_timestamp(),,
+L,modifier_rule,Opsi tambahan dan batas pilihan,version,bigint,NO,1,,
+L,station,Stasiun dapur atau bar,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id"
+L,station,Stasiun dapur atau bar,id,uuid,NO,gen_random_uuid(),PK,
+L,station,Stasiun dapur atau bar,outlet_id,uuid,NO,,,outlet.id
+L,station,Stasiun dapur atau bar,code,text,NO,,,
+L,station,Stasiun dapur atau bar,name,text,NO,,,
+L,station,Stasiun dapur atau bar,created_at,timestamptz,NO,clock_timestamp(),,
+L,station,Stasiun dapur atau bar,version,bigint,NO,1,,
+L,kitchen_ticket,Revisi per stasiun dan pesanan,tenant_id,uuid,NO,,PK,"tenant.id, station.tenant_id, sales_order.tenant_id"
+L,kitchen_ticket,Revisi per stasiun dan pesanan,id,uuid,NO,gen_random_uuid(),PK,
+L,kitchen_ticket,Revisi per stasiun dan pesanan,station_id,uuid,NO,,,station.id
+L,kitchen_ticket,Revisi per stasiun dan pesanan,order_id,uuid,NO,,,sales_order.id
+L,kitchen_ticket,Revisi per stasiun dan pesanan,revision,bigint,NO,,,
+L,kitchen_ticket,Revisi per stasiun dan pesanan,state,text,NO,,,
+L,kitchen_ticket,Revisi per stasiun dan pesanan,created_at,timestamptz,NO,clock_timestamp(),,
+L,kitchen_ticket,Revisi per stasiun dan pesanan,version,bigint,NO,1,,
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,tenant_id,uuid,NO,,PK,"tenant.id, sales_order.tenant_id, kitchen_ticket.tenant_id, sale_line.tenant_id, recipe_version.tenant_id"
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,id,uuid,NO,gen_random_uuid(),PK,
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,order_id,uuid,NO,,,sales_order.id
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,kitchen_ticket_id,uuid,NO,,,kitchen_ticket.id
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,sale_line_id,uuid,NO,,,sale_line.id
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,recipe_version_id,uuid,YES,,,recipe_version.id
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,line_no,bigint,NO,,,
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,options,jsonb,NO,,,
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,qty,"numeric(24,6)",NO,,,
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,state,text,NO,,,
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,created_at,timestamptz,NO,clock_timestamp(),,
+L,kitchen_ticket_line,Baris produksi dan snapshot pilihan,version,bigint,NO,1,,
+L,ingredient_issue,Debit bahan saat mulai produksi,tenant_id,uuid,NO,,PK,"tenant.id, kitchen_ticket_line.tenant_id, variant.tenant_id, stock_move.tenant_id, stock_balance.tenant_id"
+L,ingredient_issue,Debit bahan saat mulai produksi,id,uuid,NO,gen_random_uuid(),PK,
+L,ingredient_issue,Debit bahan saat mulai produksi,kitchen_ticket_line_id,uuid,NO,,,kitchen_ticket_line.id
+L,ingredient_issue,Debit bahan saat mulai produksi,variant_id,uuid,NO,,,variant.id
+L,ingredient_issue,Debit bahan saat mulai produksi,consumption_id,uuid,NO,,,
+L,ingredient_issue,Debit bahan saat mulai produksi,stock_move_id,uuid,NO,,,stock_move.id
+L,ingredient_issue,Debit bahan saat mulai produksi,stock_balance_id,uuid,NO,,,stock_balance.id
+L,ingredient_issue,Debit bahan saat mulai produksi,qty,"numeric(24,6)",NO,,,
+L,ingredient_issue,Debit bahan saat mulai produksi,created_at,timestamptz,NO,clock_timestamp(),,
+L,production_batch,Batch produksi dengan catatan hasil,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, recipe_version.tenant_id"
+L,production_batch,Batch produksi dengan catatan hasil,id,uuid,NO,gen_random_uuid(),PK,
+L,production_batch,Batch produksi dengan catatan hasil,document_id,uuid,NO,,,document.id
+L,production_batch,Batch produksi dengan catatan hasil,recipe_version_id,uuid,NO,,,recipe_version.id
+L,production_batch,Batch produksi dengan catatan hasil,planned,"numeric(24,6)",NO,,,
+L,production_batch,Batch produksi dengan catatan hasil,actual,"numeric(24,6)",YES,,,
+L,production_batch,Batch produksi dengan catatan hasil,state,text,NO,,,
+L,production_batch,Batch produksi dengan catatan hasil,created_at,timestamptz,NO,clock_timestamp(),,
+L,production_batch,Batch produksi dengan catatan hasil,version,bigint,NO,1,,
+L,material_issue,Bahan dikeluarkan ke batch,tenant_id,uuid,NO,,PK,"tenant.id, production_batch.tenant_id, stock_move.tenant_id"
+L,material_issue,Bahan dikeluarkan ke batch,id,uuid,NO,gen_random_uuid(),PK,
+L,material_issue,Bahan dikeluarkan ke batch,production_batch_id,uuid,NO,,,production_batch.id
+L,material_issue,Bahan dikeluarkan ke batch,stock_move_id,uuid,NO,,,stock_move.id
+L,material_issue,Bahan dikeluarkan ke batch,qty,"numeric(24,6)",NO,,,
+L,material_issue,Bahan dikeluarkan ke batch,created_at,timestamptz,NO,clock_timestamp(),,
+L,output_lot,Hasil layak per lot,tenant_id,uuid,NO,,PK,"tenant.id, production_batch.tenant_id, lot.tenant_id, stock_move.tenant_id"
+L,output_lot,Hasil layak per lot,id,uuid,NO,gen_random_uuid(),PK,
+L,output_lot,Hasil layak per lot,production_batch_id,uuid,NO,,,production_batch.id
+L,output_lot,Hasil layak per lot,lot_id,uuid,NO,,,lot.id
+L,output_lot,Hasil layak per lot,stock_move_id,uuid,NO,,,stock_move.id
+L,output_lot,Hasil layak per lot,qty,"numeric(24,6)",NO,,,
+L,output_lot,Hasil layak per lot,created_at,timestamptz,NO,clock_timestamp(),,
+L,waste_line,Sisa produksi atau reklasifikasi bahan,tenant_id,uuid,NO,,PK,"tenant.id, production_batch.tenant_id, ingredient_issue.tenant_id, variant.tenant_id"
+L,waste_line,Sisa produksi atau reklasifikasi bahan,id,uuid,NO,gen_random_uuid(),PK,
+L,waste_line,Sisa produksi atau reklasifikasi bahan,production_batch_id,uuid,YES,,,production_batch.id
+L,waste_line,Sisa produksi atau reklasifikasi bahan,ingredient_issue_id,uuid,YES,,,ingredient_issue.id
+L,waste_line,Sisa produksi atau reklasifikasi bahan,variant_id,uuid,NO,,,variant.id
+L,waste_line,Sisa produksi atau reklasifikasi bahan,qty,"numeric(24,6)",NO,,,
+L,waste_line,Sisa produksi atau reklasifikasi bahan,reason,text,NO,,,
+L,waste_line,Sisa produksi atau reklasifikasi bahan,created_at,timestamptz,NO,clock_timestamp(),,
+M,dining_table,Meja fisik,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id"
+M,dining_table,Meja fisik,id,uuid,NO,gen_random_uuid(),PK,
+M,dining_table,Meja fisik,outlet_id,uuid,NO,,,outlet.id
+M,dining_table,Meja fisik,code,text,NO,,,
+M,dining_table,Meja fisik,capacity,bigint,NO,,,
+M,dining_table,Meja fisik,archived_at,timestamptz,YES,,,
+M,dining_table,Meja fisik,created_at,timestamptz,NO,clock_timestamp(),,
+M,dining_table,Meja fisik,version,bigint,NO,1,,
+M,table_session,Pemakaian meja selama layanan,tenant_id,uuid,NO,,PK,"tenant.id, dining_table.tenant_id, sales_order.tenant_id"
+M,table_session,Pemakaian meja selama layanan,id,uuid,NO,gen_random_uuid(),PK,
+M,table_session,Pemakaian meja selama layanan,dining_table_id,uuid,NO,,,dining_table.id
+M,table_session,Pemakaian meja selama layanan,order_id,uuid,NO,,,sales_order.id
+M,table_session,Pemakaian meja selama layanan,opened_at,timestamptz,NO,,,
+M,table_session,Pemakaian meja selama layanan,closed_at,timestamptz,YES,,,
+M,table_session,Pemakaian meja selama layanan,created_at,timestamptz,NO,clock_timestamp(),,
+M,table_session,Pemakaian meja selama layanan,version,bigint,NO,1,,
+M,fulfillment,Status penyerahan terpisah dari pembayaran,tenant_id,uuid,NO,,PK,"tenant.id, sales_order.tenant_id"
+M,fulfillment,Status penyerahan terpisah dari pembayaran,id,uuid,NO,gen_random_uuid(),PK,
+M,fulfillment,Status penyerahan terpisah dari pembayaran,order_id,uuid,NO,,,sales_order.id
+M,fulfillment,Status penyerahan terpisah dari pembayaran,method,text,NO,,,
+M,fulfillment,Status penyerahan terpisah dari pembayaran,state,text,NO,,,
+M,fulfillment,Status penyerahan terpisah dari pembayaran,due_at,timestamptz,YES,,,
+M,fulfillment,Status penyerahan terpisah dari pembayaran,delivered_at,timestamptz,YES,,,
+M,fulfillment,Status penyerahan terpisah dari pembayaran,created_at,timestamptz,NO,clock_timestamp(),,
+M,fulfillment,Status penyerahan terpisah dari pembayaran,version,bigint,NO,1,,
+M,dispatch_attempt,Percobaan penugasan kurir,tenant_id,uuid,NO,,PK,"tenant.id, fulfillment.tenant_id"
+M,dispatch_attempt,Percobaan penugasan kurir,id,uuid,NO,gen_random_uuid(),PK,
+M,dispatch_attempt,Percobaan penugasan kurir,fulfillment_id,uuid,NO,,,fulfillment.id
+M,dispatch_attempt,Percobaan penugasan kurir,attempt_no,bigint,NO,,,
+M,dispatch_attempt,Percobaan penugasan kurir,courier_ref,text,NO,,,
+M,dispatch_attempt,Percobaan penugasan kurir,state,text,NO,,,
+M,dispatch_attempt,Percobaan penugasan kurir,created_at,timestamptz,NO,clock_timestamp(),,
+M,dispatch_attempt,Percobaan penugasan kurir,version,bigint,NO,1,,
+M,handover_evidence,Bukti serah pesanan,tenant_id,uuid,NO,,PK,"tenant.id, fulfillment.tenant_id, dispatch_attempt.tenant_id, attachment_link.tenant_id"
+M,handover_evidence,Bukti serah pesanan,id,uuid,NO,gen_random_uuid(),PK,
+M,handover_evidence,Bukti serah pesanan,fulfillment_id,uuid,NO,,,fulfillment.id
+M,handover_evidence,Bukti serah pesanan,dispatch_attempt_id,uuid,YES,,,dispatch_attempt.id
+M,handover_evidence,Bukti serah pesanan,attachment_link_id,uuid,YES,,,attachment_link.id
+M,handover_evidence,Bukti serah pesanan,received_ref,text,NO,,,
+M,handover_evidence,Bukti serah pesanan,handed_at,timestamptz,NO,,,
+M,handover_evidence,Bukti serah pesanan,created_at,timestamptz,NO,clock_timestamp(),,
+N,resource,Petugas atau fasilitas yang dapat dipesan,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id, membership.tenant_id"
+N,resource,Petugas atau fasilitas yang dapat dipesan,id,uuid,NO,gen_random_uuid(),PK,
+N,resource,Petugas atau fasilitas yang dapat dipesan,outlet_id,uuid,NO,,,outlet.id
+N,resource,Petugas atau fasilitas yang dapat dipesan,code,text,NO,,,
+N,resource,Petugas atau fasilitas yang dapat dipesan,kind,text,NO,,,
+N,resource,Petugas atau fasilitas yang dapat dipesan,staff_id,uuid,YES,,,membership.id
+N,resource,Petugas atau fasilitas yang dapat dipesan,archived_at,timestamptz,YES,,,
+N,resource,Petugas atau fasilitas yang dapat dipesan,created_at,timestamptz,NO,clock_timestamp(),,
+N,resource,Petugas atau fasilitas yang dapat dipesan,version,bigint,NO,1,,
+N,booking,Janji layanan dan batas penahanan,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id, variant.tenant_id, customer.tenant_id"
+N,booking,Janji layanan dan batas penahanan,id,uuid,NO,gen_random_uuid(),PK,
+N,booking,Janji layanan dan batas penahanan,outlet_id,uuid,NO,,,outlet.id
+N,booking,Janji layanan dan batas penahanan,service_id,uuid,NO,,,variant.id
+N,booking,Janji layanan dan batas penahanan,customer_id,uuid,YES,,,customer.id
+N,booking,Janji layanan dan batas penahanan,starts_at,timestamptz,NO,,,
+N,booking,Janji layanan dan batas penahanan,ends_at,timestamptz,NO,,,
+N,booking,Janji layanan dan batas penahanan,timezone,text,NO,,,
+N,booking,Janji layanan dan batas penahanan,hold_until,timestamptz,YES,,,
+N,booking,Janji layanan dan batas penahanan,state,text,NO,,,
+N,booking,Janji layanan dan batas penahanan,created_at,timestamptz,NO,clock_timestamp(),,
+N,booking,Janji layanan dan batas penahanan,version,bigint,NO,1,,
+N,resource_slot,Satu interval per sumber termasuk jeda,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id, booking.tenant_id, resource.tenant_id"
+N,resource_slot,Satu interval per sumber termasuk jeda,id,uuid,NO,gen_random_uuid(),PK,
+N,resource_slot,Satu interval per sumber termasuk jeda,outlet_id,uuid,NO,,,outlet.id
+N,resource_slot,Satu interval per sumber termasuk jeda,booking_id,uuid,NO,,,booking.id
+N,resource_slot,Satu interval per sumber termasuk jeda,resource_id,uuid,NO,,,resource.id
+N,resource_slot,Satu interval per sumber termasuk jeda,starts_at,timestamptz,NO,,,
+N,resource_slot,Satu interval per sumber termasuk jeda,blocked_until,timestamptz,NO,,,
+N,resource_slot,Satu interval per sumber termasuk jeda,state,text,NO,,,
+N,resource_slot,Satu interval per sumber termasuk jeda,created_at,timestamptz,NO,clock_timestamp(),,
+N,resource_slot,Satu interval per sumber termasuk jeda,version,bigint,NO,1,,
+N,waitlist_entry,Antrean pelanggan atau nomor tamu,tenant_id,uuid,NO,,PK,"tenant.id, outlet.tenant_id, customer.tenant_id, booking.tenant_id"
+N,waitlist_entry,Antrean pelanggan atau nomor tamu,id,uuid,NO,gen_random_uuid(),PK,
+N,waitlist_entry,Antrean pelanggan atau nomor tamu,outlet_id,uuid,NO,,,outlet.id
+N,waitlist_entry,Antrean pelanggan atau nomor tamu,customer_id,uuid,YES,,,customer.id
+N,waitlist_entry,Antrean pelanggan atau nomor tamu,ticket_no,text,NO,,,
+N,waitlist_entry,Antrean pelanggan atau nomor tamu,business_date,date,NO,,,
+N,waitlist_entry,Antrean pelanggan atau nomor tamu,booking_id,uuid,YES,,,booking.id
+N,waitlist_entry,Antrean pelanggan atau nomor tamu,state,text,NO,,,
+N,waitlist_entry,Antrean pelanggan atau nomor tamu,created_at,timestamptz,NO,clock_timestamp(),,
+N,waitlist_entry,Antrean pelanggan atau nomor tamu,version,bigint,NO,1,,
+N,work_order,Pekerjaan jasa dan saldo saat serah,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, sales_order.tenant_id, booking.tenant_id"
+N,work_order,Pekerjaan jasa dan saldo saat serah,id,uuid,NO,gen_random_uuid(),PK,
+N,work_order,Pekerjaan jasa dan saldo saat serah,document_id,uuid,NO,,,document.id
+N,work_order,Pekerjaan jasa dan saldo saat serah,order_id,uuid,NO,,,sales_order.id
+N,work_order,Pekerjaan jasa dan saldo saat serah,booking_id,uuid,YES,,,booking.id
+N,work_order,Pekerjaan jasa dan saldo saat serah,claim_digest,text,YES,,,
+N,work_order,Pekerjaan jasa dan saldo saat serah,due_at,timestamptz,YES,,,
+N,work_order,Pekerjaan jasa dan saldo saat serah,state,text,NO,,,
+N,work_order,Pekerjaan jasa dan saldo saat serah,created_at,timestamptz,NO,clock_timestamp(),,
+N,work_order,Pekerjaan jasa dan saldo saat serah,version,bigint,NO,1,,
+N,work_event,"Perubahan proses, petugas dan revisi harga",tenant_id,uuid,NO,,PK,"tenant.id, work_order.tenant_id, membership.tenant_id, approval.tenant_id"
+N,work_event,"Perubahan proses, petugas dan revisi harga",id,uuid,NO,gen_random_uuid(),PK,
+N,work_event,"Perubahan proses, petugas dan revisi harga",work_order_id,uuid,NO,,,work_order.id
+N,work_event,"Perubahan proses, petugas dan revisi harga",seq,bigint,NO,,,
+N,work_event,"Perubahan proses, petugas dan revisi harga",staff_id,uuid,NO,,,membership.id
+N,work_event,"Perubahan proses, petugas dan revisi harga",event_type,text,NO,,,
+N,work_event,"Perubahan proses, petugas dan revisi harga",data,jsonb,NO,,,
+N,work_event,"Perubahan proses, petugas dan revisi harga",approval_id,uuid,YES,,,approval.id
+N,work_event,"Perubahan proses, petugas dan revisi harga",occurred_at,timestamptz,NO,,,
+N,work_event,"Perubahan proses, petugas dan revisi harga",created_at,timestamptz,NO,clock_timestamp(),,
+N,inspection,Hasil pemeriksaan kualitas,tenant_id,uuid,NO,,PK,"tenant.id, work_order.tenant_id, membership.tenant_id"
+N,inspection,Hasil pemeriksaan kualitas,id,uuid,NO,gen_random_uuid(),PK,
+N,inspection,Hasil pemeriksaan kualitas,work_order_id,uuid,NO,,,work_order.id
+N,inspection,Hasil pemeriksaan kualitas,round_no,bigint,NO,,,
+N,inspection,Hasil pemeriksaan kualitas,checked_by_id,uuid,NO,,,membership.id
+N,inspection,Hasil pemeriksaan kualitas,passed,boolean,NO,,,
+N,inspection,Hasil pemeriksaan kualitas,notes,text,YES,,,
+N,inspection,Hasil pemeriksaan kualitas,created_at,timestamptz,NO,clock_timestamp(),,
+N,claim_redemption,Pengambilan yang telah diverifikasi,tenant_id,uuid,NO,,PK,"tenant.id, work_order.tenant_id, membership.tenant_id, attachment_link.tenant_id"
+N,claim_redemption,Pengambilan yang telah diverifikasi,id,uuid,NO,gen_random_uuid(),PK,
+N,claim_redemption,Pengambilan yang telah diverifikasi,work_order_id,uuid,NO,,,work_order.id
+N,claim_redemption,Pengambilan yang telah diverifikasi,handled_by_id,uuid,NO,,,membership.id
+N,claim_redemption,Pengambilan yang telah diverifikasi,attachment_link_id,uuid,YES,,,attachment_link.id
+N,claim_redemption,Pengambilan yang telah diverifikasi,claimed_at,timestamptz,NO,,,
+N,claim_redemption,Pengambilan yang telah diverifikasi,created_at,timestamptz,NO,clock_timestamp(),,
+O,deposit_ledger,Dana diterima atau koreksi DP,tenant_id,uuid,NO,,PK,"tenant.id, document.tenant_id, payment.tenant_id, refund.tenant_id, customer.tenant_id, work_order.tenant_id, deposit_ledger.tenant_id, operation.tenant_id"
+O,deposit_ledger,Dana diterima atau koreksi DP,id,uuid,NO,gen_random_uuid(),PK,
+O,deposit_ledger,Dana diterima atau koreksi DP,document_id,uuid,NO,,,document.id
+O,deposit_ledger,Dana diterima atau koreksi DP,payment_id,uuid,YES,,,payment.id
+O,deposit_ledger,Dana diterima atau koreksi DP,refund_id,uuid,YES,,,refund.id
+O,deposit_ledger,Dana diterima atau koreksi DP,customer_id,uuid,YES,,,customer.id
+O,deposit_ledger,Dana diterima atau koreksi DP,work_order_id,uuid,YES,,,work_order.id
+O,deposit_ledger,Dana diterima atau koreksi DP,delta,bigint,NO,,,
+O,deposit_ledger,Dana diterima atau koreksi DP,source_id,uuid,YES,,,deposit_ledger.id
+O,deposit_ledger,Dana diterima atau koreksi DP,operation_id,uuid,NO,,,operation.id
+O,deposit_ledger,Dana diterima atau koreksi DP,created_at,timestamptz,NO,clock_timestamp(),,
+O,deposit_balance,Saldo DP yang masih dapat dialokasikan atau dikoreksi,tenant_id,uuid,NO,,PK,"tenant.id, deposit_ledger.tenant_id"
+O,deposit_balance,Saldo DP yang masih dapat dialokasikan atau dikoreksi,id,uuid,NO,gen_random_uuid(),PK,
+O,deposit_balance,Saldo DP yang masih dapat dialokasikan atau dikoreksi,deposit_ledger_id,uuid,NO,,,deposit_ledger.id
+O,deposit_balance,Saldo DP yang masih dapat dialokasikan atau dikoreksi,original,bigint,NO,,,
+O,deposit_balance,Saldo DP yang masih dapat dialokasikan atau dikoreksi,remaining,bigint,NO,,,
+O,deposit_balance,Saldo DP yang masih dapat dialokasikan atau dikoreksi,created_at,timestamptz,NO,clock_timestamp(),,
+O,deposit_balance,Saldo DP yang masih dapat dialokasikan atau dikoreksi,version,bigint,NO,1,,
+O,deposit_allocation,Pemakaian DP terhadap tagihan,tenant_id,uuid,NO,,PK,"tenant.id, deposit_ledger.tenant_id, work_order.tenant_id, bill_part.tenant_id, operation.tenant_id"
+O,deposit_allocation,Pemakaian DP terhadap tagihan,id,uuid,NO,gen_random_uuid(),PK,
+O,deposit_allocation,Pemakaian DP terhadap tagihan,deposit_ledger_id,uuid,NO,,,deposit_ledger.id
+O,deposit_allocation,Pemakaian DP terhadap tagihan,work_order_id,uuid,YES,,,work_order.id
+O,deposit_allocation,Pemakaian DP terhadap tagihan,bill_part_id,uuid,NO,,,bill_part.id
+O,deposit_allocation,Pemakaian DP terhadap tagihan,amount,bigint,NO,,,
+O,deposit_allocation,Pemakaian DP terhadap tagihan,operation_id,uuid,NO,,,operation.id
+O,deposit_allocation,Pemakaian DP terhadap tagihan,created_at,timestamptz,NO,clock_timestamp(),,
+O,package_entitlement,Hak sesi pelanggan,tenant_id,uuid,NO,,PK,"tenant.id, customer.tenant_id, sale_line.tenant_id"
+O,package_entitlement,Hak sesi pelanggan,id,uuid,NO,gen_random_uuid(),PK,
+O,package_entitlement,Hak sesi pelanggan,customer_id,uuid,NO,,,customer.id
+O,package_entitlement,Hak sesi pelanggan,sale_line_id,uuid,NO,,,sale_line.id
+O,package_entitlement,Hak sesi pelanggan,total_units,bigint,NO,,,
+O,package_entitlement,Hak sesi pelanggan,used_units,bigint,NO,,,
+O,package_entitlement,Hak sesi pelanggan,expires_at,timestamptz,YES,,,
+O,package_entitlement,Hak sesi pelanggan,created_at,timestamptz,NO,clock_timestamp(),,
+O,package_entitlement,Hak sesi pelanggan,version,bigint,NO,1,,
+O,package_usage,Pemakaian hak sesi per pekerjaan,tenant_id,uuid,NO,,PK,"tenant.id, package_entitlement.tenant_id, work_order.tenant_id, operation.tenant_id"
+O,package_usage,Pemakaian hak sesi per pekerjaan,id,uuid,NO,gen_random_uuid(),PK,
+O,package_usage,Pemakaian hak sesi per pekerjaan,package_entitlement_id,uuid,NO,,,package_entitlement.id
+O,package_usage,Pemakaian hak sesi per pekerjaan,work_order_id,uuid,NO,,,work_order.id
+O,package_usage,Pemakaian hak sesi per pekerjaan,units,bigint,NO,,,
+O,package_usage,Pemakaian hak sesi per pekerjaan,operation_id,uuid,NO,,,operation.id
+O,package_usage,Pemakaian hak sesi per pekerjaan,created_at,timestamptz,NO,clock_timestamp(),,
+O,commission_rule,Aturan komisi dan masa berlaku,tenant_id,uuid,NO,,PK,tenant.id
+O,commission_rule,Aturan komisi dan masa berlaku,id,uuid,NO,gen_random_uuid(),PK,
+O,commission_rule,Aturan komisi dan masa berlaku,code,text,NO,,,
+O,commission_rule,Aturan komisi dan masa berlaku,revision,bigint,NO,,,
+O,commission_rule,Aturan komisi dan masa berlaku,rate,"numeric(24,6)",NO,,,
+O,commission_rule,Aturan komisi dan masa berlaku,starts_at,timestamptz,NO,,,
+O,commission_rule,Aturan komisi dan masa berlaku,ends_at,timestamptz,YES,,,
+O,commission_rule,Aturan komisi dan masa berlaku,basis,text,NO,,,
+O,commission_rule,Aturan komisi dan masa berlaku,created_at,timestamptz,NO,clock_timestamp(),,
+O,commission_rule,Aturan komisi dan masa berlaku,version,bigint,NO,1,,
+O,contribution,Bobot kerja tiap staf per baris,tenant_id,uuid,NO,,PK,"tenant.id, work_order.tenant_id, sale_line.tenant_id, membership.tenant_id"
+O,contribution,Bobot kerja tiap staf per baris,id,uuid,NO,gen_random_uuid(),PK,
+O,contribution,Bobot kerja tiap staf per baris,work_order_id,uuid,NO,,,work_order.id
+O,contribution,Bobot kerja tiap staf per baris,sale_line_id,uuid,NO,,,sale_line.id
+O,contribution,Bobot kerja tiap staf per baris,staff_id,uuid,NO,,,membership.id
+O,contribution,Bobot kerja tiap staf per baris,weight,"numeric(24,6)",NO,,,
+O,contribution,Bobot kerja tiap staf per baris,created_at,timestamptz,NO,clock_timestamp(),,
+O,contribution,Bobot kerja tiap staf per baris,version,bigint,NO,1,,
+O,commission_run,Periode persetujuan komisi,tenant_id,uuid,NO,,PK,"tenant.id, approval.tenant_id"
+O,commission_run,Periode persetujuan komisi,id,uuid,NO,gen_random_uuid(),PK,
+O,commission_run,Periode persetujuan komisi,period_start,date,NO,,,
+O,commission_run,Periode persetujuan komisi,period_end,date,NO,,,
+O,commission_run,Periode persetujuan komisi,approval_id,uuid,YES,,,approval.id
+O,commission_run,Periode persetujuan komisi,state,text,NO,,,
+O,commission_run,Periode persetujuan komisi,created_at,timestamptz,NO,clock_timestamp(),,
+O,commission_run,Periode persetujuan komisi,version,bigint,NO,1,,
+O,commission_entry,Hak komisi dan koreksi periode berikut,tenant_id,uuid,NO,,PK,"tenant.id, commission_run.tenant_id, work_order.tenant_id, contribution.tenant_id, commission_rule.tenant_id, commission_entry.tenant_id"
+O,commission_entry,Hak komisi dan koreksi periode berikut,id,uuid,NO,gen_random_uuid(),PK,
+O,commission_entry,Hak komisi dan koreksi periode berikut,commission_run_id,uuid,NO,,,commission_run.id
+O,commission_entry,Hak komisi dan koreksi periode berikut,work_order_id,uuid,NO,,,work_order.id
+O,commission_entry,Hak komisi dan koreksi periode berikut,contribution_id,uuid,NO,,,contribution.id
+O,commission_entry,Hak komisi dan koreksi periode berikut,commission_rule_id,uuid,NO,,,commission_rule.id
+O,commission_entry,Hak komisi dan koreksi periode berikut,kind,text,NO,,,
+O,commission_entry,Hak komisi dan koreksi periode berikut,amount,bigint,NO,,,
+O,commission_entry,Hak komisi dan koreksi periode berikut,reversal_id,uuid,YES,,,commission_entry.id
+O,commission_entry,Hak komisi dan koreksi periode berikut,created_at,timestamptz,NO,clock_timestamp(),,
+P,subscription,Paket aktif dan transisi terjadwal,tenant_id,uuid,NO,,PK,tenant.id
+P,subscription,Paket aktif dan transisi terjadwal,id,uuid,NO,gen_random_uuid(),PK,
+P,subscription,Paket aktif dan transisi terjadwal,plan_code,text,NO,,,
+P,subscription,Paket aktif dan transisi terjadwal,state,text,NO,,,
+P,subscription,Paket aktif dan transisi terjadwal,starts_at,timestamptz,NO,,,
+P,subscription,Paket aktif dan transisi terjadwal,ends_at,timestamptz,YES,,,
+P,subscription,Paket aktif dan transisi terjadwal,next_plan,text,YES,,,
+P,subscription,Paket aktif dan transisi terjadwal,change_at,timestamptz,YES,,,
+P,subscription,Paket aktif dan transisi terjadwal,created_at,timestamptz,NO,clock_timestamp(),,
+P,subscription,Paket aktif dan transisi terjadwal,version,bigint,NO,1,,
+P,platform_invoice,Tagihan SaaS terpisah dari uang toko,tenant_id,uuid,NO,,PK,"tenant.id, subscription.tenant_id"
+P,platform_invoice,Tagihan SaaS terpisah dari uang toko,id,uuid,NO,gen_random_uuid(),PK,
+P,platform_invoice,Tagihan SaaS terpisah dari uang toko,subscription_id,uuid,NO,,,subscription.id
+P,platform_invoice,Tagihan SaaS terpisah dari uang toko,invoice_no,text,NO,,,
+P,platform_invoice,Tagihan SaaS terpisah dari uang toko,amount,bigint,NO,,,
+P,platform_invoice,Tagihan SaaS terpisah dari uang toko,due_at,timestamptz,NO,,,
+P,platform_invoice,Tagihan SaaS terpisah dari uang toko,paid_at,timestamptz,YES,,,
+P,platform_invoice,Tagihan SaaS terpisah dari uang toko,provider_ref,text,YES,,,
+P,platform_invoice,Tagihan SaaS terpisah dari uang toko,state,text,NO,,,
+P,platform_invoice,Tagihan SaaS terpisah dari uang toko,created_at,timestamptz,NO,clock_timestamp(),,
+P,platform_invoice,Tagihan SaaS terpisah dari uang toko,version,bigint,NO,1,,
+P,entitlement,Hak fitur dan batas per paket,tenant_id,uuid,NO,,PK,"tenant.id, subscription.tenant_id"
+P,entitlement,Hak fitur dan batas per paket,id,uuid,NO,gen_random_uuid(),PK,
+P,entitlement,Hak fitur dan batas per paket,subscription_id,uuid,NO,,,subscription.id
+P,entitlement,Hak fitur dan batas per paket,feature_code,text,NO,,,
+P,entitlement,Hak fitur dan batas per paket,quota,bigint,YES,,,
+P,entitlement,Hak fitur dan batas per paket,enabled,boolean,NO,,,
+P,entitlement,Hak fitur dan batas per paket,created_at,timestamptz,NO,clock_timestamp(),,
+P,entitlement,Hak fitur dan batas per paket,version,bigint,NO,1,,
+P,quota_usage,Pemakaian sumber daya pada periode,tenant_id,uuid,NO,,PK,"tenant.id, entitlement.tenant_id"
+P,quota_usage,Pemakaian sumber daya pada periode,id,uuid,NO,gen_random_uuid(),PK,
+P,quota_usage,Pemakaian sumber daya pada periode,entitlement_id,uuid,NO,,,entitlement.id
+P,quota_usage,Pemakaian sumber daya pada periode,period_key,text,NO,,,
+P,quota_usage,Pemakaian sumber daya pada periode,used,bigint,NO,,,
+P,quota_usage,Pemakaian sumber daya pada periode,created_at,timestamptz,NO,clock_timestamp(),,
+P,quota_usage,Pemakaian sumber daya pada periode,version,bigint,NO,1,,
+P,support_ticket,Permintaan bantuan merchant,tenant_id,uuid,NO,,PK,"tenant.id, membership.tenant_id"
+P,support_ticket,Permintaan bantuan merchant,id,uuid,NO,gen_random_uuid(),PK,
+P,support_ticket,Permintaan bantuan merchant,ticket_no,text,NO,,,
+P,support_ticket,Permintaan bantuan merchant,opened_by_id,uuid,NO,,,membership.id
+P,support_ticket,Permintaan bantuan merchant,reason,text,NO,,,
+P,support_ticket,Permintaan bantuan merchant,state,text,NO,,,
+P,support_ticket,Permintaan bantuan merchant,created_at,timestamptz,NO,clock_timestamp(),,
+P,support_ticket,Permintaan bantuan merchant,version,bigint,NO,1,,
+P,access_grant,Izin berbatas waktu bagi operator,tenant_id,uuid,NO,,PK,"tenant.id, support_ticket.tenant_id, membership.tenant_id"
+P,access_grant,Izin berbatas waktu bagi operator,id,uuid,NO,gen_random_uuid(),PK,
+P,access_grant,Izin berbatas waktu bagi operator,support_ticket_id,uuid,NO,,,support_ticket.id
+P,access_grant,Izin berbatas waktu bagi operator,operator_ref,text,NO,,,
+P,access_grant,Izin berbatas waktu bagi operator,approved_by_id,uuid,NO,,,membership.id
+P,access_grant,Izin berbatas waktu bagi operator,scope,jsonb,NO,,,
+P,access_grant,Izin berbatas waktu bagi operator,starts_at,timestamptz,NO,,,
+P,access_grant,Izin berbatas waktu bagi operator,expires_at,timestamptz,NO,,,
+P,access_grant,Izin berbatas waktu bagi operator,revoked_at,timestamptz,YES,,,
+P,access_grant,Izin berbatas waktu bagi operator,created_at,timestamptz,NO,clock_timestamp(),,
+P,access_grant,Izin berbatas waktu bagi operator,version,bigint,NO,1,,
+P,access_audit,Akses operator pada data merchant,tenant_id,uuid,NO,,PK,"tenant.id, access_grant.tenant_id"
+P,access_audit,Akses operator pada data merchant,id,uuid,NO,gen_random_uuid(),PK,
+P,access_audit,Akses operator pada data merchant,access_grant_id,uuid,NO,,,access_grant.id
+P,access_audit,Akses operator pada data merchant,action,text,NO,,,
+P,access_audit,Akses operator pada data merchant,target_ref,text,NO,,,
+P,access_audit,Akses operator pada data merchant,occurred_at,timestamptz,NO,,,
+P,access_audit,Akses operator pada data merchant,created_at,timestamptz,NO,clock_timestamp(),,
+P,report_job,Permintaan ekspor dengan cakupan izin,tenant_id,uuid,NO,,PK,"tenant.id, membership.tenant_id, outlet.tenant_id"
+P,report_job,Permintaan ekspor dengan cakupan izin,id,uuid,NO,gen_random_uuid(),PK,
+P,report_job,Permintaan ekspor dengan cakupan izin,requested_by_id,uuid,NO,,,membership.id
+P,report_job,Permintaan ekspor dengan cakupan izin,outlet_id,uuid,YES,,,outlet.id
+P,report_job,Permintaan ekspor dengan cakupan izin,report_key,text,NO,,,
+P,report_job,Permintaan ekspor dengan cakupan izin,filters,jsonb,NO,,,
+P,report_job,Permintaan ekspor dengan cakupan izin,as_of,timestamptz,NO,,,
+P,report_job,Permintaan ekspor dengan cakupan izin,watermark,jsonb,NO,,,
+P,report_job,Permintaan ekspor dengan cakupan izin,state,text,NO,,,
+P,report_job,Permintaan ekspor dengan cakupan izin,file_key,text,YES,,,
+P,report_job,Permintaan ekspor dengan cakupan izin,created_at,timestamptz,NO,clock_timestamp(),,
+P,report_job,Permintaan ekspor dengan cakupan izin,version,bigint,NO,1,,
+P,projection_cursor,Batas baca proyeksi per partisi,tenant_id,uuid,NO,,PK,tenant.id
+P,projection_cursor,Batas baca proyeksi per partisi,id,uuid,NO,gen_random_uuid(),PK,
+P,projection_cursor,Batas baca proyeksi per partisi,projection,text,NO,,,
+P,projection_cursor,Batas baca proyeksi per partisi,partition_key,text,NO,,,
+P,projection_cursor,Batas baca proyeksi per partisi,watermark,bigint,NO,,,
+P,projection_cursor,Batas baca proyeksi per partisi,processed_at,timestamptz,NO,,,
+P,projection_cursor,Batas baca proyeksi per partisi,created_at,timestamptz,NO,clock_timestamp(),,
+P,projection_cursor,Batas baca proyeksi per partisi,version,bigint,NO,1,,
+P,file_grant,Hak unduh sementara per staf,tenant_id,uuid,NO,,PK,"tenant.id, report_job.tenant_id, membership.tenant_id"
+P,file_grant,Hak unduh sementara per staf,id,uuid,NO,gen_random_uuid(),PK,
+P,file_grant,Hak unduh sementara per staf,report_job_id,uuid,NO,,,report_job.id
+P,file_grant,Hak unduh sementara per staf,membership_id,uuid,NO,,,membership.id
+P,file_grant,Hak unduh sementara per staf,expires_at,timestamptz,NO,,,
+P,file_grant,Hak unduh sementara per staf,revoked_at,timestamptz,YES,,,
+P,file_grant,Hak unduh sementara per staf,created_at,timestamptz,NO,clock_timestamp(),,
+P,file_grant,Hak unduh sementara per staf,version,bigint,NO,1,,

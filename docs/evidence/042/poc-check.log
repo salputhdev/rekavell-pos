@@ -1,0 +1,12 @@
+package.json: OK
+pnpm-lock.yaml: OK
+evidence/browser-final.log: OK
+evidence/build-final.log: OK
+evidence/clean-build.log: OK
+evidence/contract.log: OK
+evidence/lookup-ms.json: OK
+evidence/print-58.pdf: OK
+evidence/print-80.pdf: OK
+evidence/rc1-scope.csv: OK
+evidence/ts.log: OK
+evidence/verify-final.log: OK

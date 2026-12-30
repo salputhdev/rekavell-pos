@@ -1,0 +1,11 @@
+git --version => git version 2.54.0 (Apple Git-157)
+node -v => v24.24.0
+pnpm -v => 11.25.0
+python3 --version => Python 3.12.16
+docker compose version => Docker Compose version v5.6.1
+bash --version => GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+openssl version => OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)
+curl --version => curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+postgres --version => postgres (PostgreSQL) 17.12 (Homebrew)
+redis-server --version => Redis server v=8.12.2 sha=00000000:1 malloc=libc bits=64 build=655009078d4f6ff5
+nginx -v => nginx version: nginx/1.31.11

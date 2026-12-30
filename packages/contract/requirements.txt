@@ -1,0 +1,4 @@
+PyYAML==6.0.3
+jsonschema[format]==4.26.0
+openapi-spec-validator==0.9.0
+psycopg==3.3.11

@@ -1,0 +1,3 @@
+OpenAPI valid. JSON = YAML. 100 operasi, 248 skema, 200 contoh, 107 request Postman, 16 kasus negatif ditolak. 38 FR dan 58 UAT terpetakan.
+Validasi statis saja. Tidak ada koneksi ke server POS atau penyedia pembayaran.
+Fixture kas, total baris, versi, kunci replay, kembalian dan contoh ACK konsisten.

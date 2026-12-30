@@ -1,0 +1,71 @@
+packages/db/001_pos.sql: OK
+packages/contract/openapi.json: OK
+packages/contract/openapi.yaml: OK
+packages/contract/API_TRACEABILITY_MATRIX.csv: OK
+packages/contract/postman_collection.json: OK
+apps/web/public/rekavell/icons.css: OK
+apps/web/public/rekavell/mark.png: OK
+apps/web/public/rekavell/rv.css: OK
+$ biome lint --diagnostic-level=error apps/api/*.ts apps/worker/*.ts apps/web/app/*.tsx packages/db/*.ts tests/*.ts && prettier --check "apps/**/*.{tsx,ts}" "packages/db/*.ts" "tests/*.ts"
+Checked 13 files in 12ms. No fixes applied.
+Checking formatting...
+All matched files use Prettier code style!
+$ tsc --noEmit
+$ vitest run
+
+ RUN  v4.1.12 /workspace/scratch/7cf6bfdef82e/pos
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:28:44
+   Duration  221ms (transform 50ms, setup 0ms, import 72ms, tests 4ms, environment 0ms)
+
+$ pnpm generate && turbo run build
+$ openapi-typescript packages/contract/openapi.json -o packages/contract/schema.d.ts
+✨ openapi-typescript 7.13.0
+🚀 packages/contract/openapi.json → packages/contract/schema.d.ts [301.3ms]
+
+   • turbo 2.11.17
+   • Packages in scope: @pos/api, @pos/contract, @pos/db, @pos/web, @pos/worker
+   • Running build in 5 packages
+   • Remote caching disabled
+
+@pos/web:build: cache miss, executing 44c08f2be75dc41d
+@pos/worker:build: cache miss, executing 5d3b6a752fa41985
+@pos/api:build: cache miss, executing 65812b2a8d85df75
+@pos/worker:build: $ tsc --noEmit -p ../../tsconfig.json
+@pos/web:build: $ next build --webpack
+@pos/api:build: $ tsc --noEmit -p ../../tsconfig.json
+@pos/web:build: ▲ Next.js 16.5.3 (webpack)
+@pos/web:build: ✓ Running next.config.mjs took 33ms
+@pos/web:build: Attention: Next.js now collects completely anonymous telemetry regarding usage.
+@pos/web:build: This information is used to shape Next.js' roadmap and prioritize features.
+@pos/web:build: You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+@pos/web:build: https://nextjs.org/telemetry
+@pos/web:build: 
+@pos/web:build: - Experiments (use with caution):
+@pos/web:build:   · cpus: 2
+@pos/web:build: 
+@pos/web:build:   Creating an optimized production build ...
+@pos/web:build: ✓ Compiled successfully in 6.6s
+@pos/web:build:   Running TypeScript ...
+@pos/web:build:   Finished TypeScript in 2.1s ...
+@pos/web:build:   Collecting page data using 2 workers ...
+@pos/web:build:   Generating static pages using 2 workers (0/3) ...
+@pos/web:build: ✓ Generating static pages using 2 workers (3/3) in 174ms
+@pos/web:build:   Finalizing page optimization ...
+@pos/web:build:   Collecting build traces ...
+@pos/web:build: 
+@pos/web:build: Route (app)
+@pos/web:build: ┌ ○ /
+@pos/web:build: └ ○ /_not-found
+@pos/web:build: 
+@pos/web:build: 
+@pos/web:build: ○  (Static)  prerendered as static content
+@pos/web:build: 
+
+ Tasks:    3 successful, 3 total
+Cached:    0 cached, 3 total
+  Time:    16.445s 
+

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Invoke only against a disposable empty DB. Never point at staging.
+set -euo pipefail
+[[ ${FIXTURE_MODE:-} == isolated && ${MIGRATION_URL:-} == postgres://postgres*@127.0.0.1:55432/rekavell_org && ${DATABASE_URL:-} == postgres://pos_runtime*@127.0.0.1:55432/rekavell_org ]] || exit 2
+export ORG_LOCAL=1 SMTP_HOST=127.0.0.1 SMTP_PORT=25251 SMTP_FROM=verify@example.test
+unset SCOPE_TENANTS ENABLE_LIVE SMTP_PASSWORD SMTP_USER
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+pnpm migrate
+CONTRACT_SAMPLE="$tmp/org" node --import tsx tests/org-api.ts
+python3 scripts/active-contract.py "$tmp/org" org
+ENABLE_LIVE=1 CONTRACT_SAMPLE="$tmp/iam" node --import tsx tests/iam.ts
+python3 scripts/active-contract.py "$tmp/iam" iam
+unset MIGRATION_URL PG_PASSWORD PGPASSWORD RUNTIME_PASSWORD
+env -u DATABASE_URL -u BETTER_AUTH_SECRET node node_modules/next/dist/bin/next start apps/web -H 127.0.0.1 -p 3100 &
+web=$!
+trap 'kill "$web" || true;wait "$web" || true;rm -rf "$tmp"' EXIT
+for i in {1..50}; do
+ kill -0 "$web"
+ if curl -fsS http://127.0.0.1:3100/start >/dev/null 2>&1;then break;fi
+ sleep .2
+done
+node --import tsx tests/org-browser.ts
+node --import tsx tests/iam-browser.ts

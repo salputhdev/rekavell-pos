@@ -1,0 +1,1151 @@
+### shasum -a 256 -c MANIFEST.sha256
+.github/workflows/check.yml: OK
+.gitignore: OK
+README.md: OK
+apps/api/factor.ts: OK
+apps/api/iam.ts: OK
+apps/api/live.ts: OK
+apps/api/mail.ts: OK
+apps/api/main.ts: OK
+apps/api/organization.ts: OK
+apps/api/package.json: OK
+apps/api/scope.ts: OK
+apps/api/server.ts: OK
+apps/web/app/access.tsx: OK
+apps/web/app/controls.tsx: OK
+apps/web/app/layout.tsx: OK
+apps/web/app/page.tsx: OK
+apps/web/app/settings/page.tsx: OK
+apps/web/app/settings/team.css: OK
+apps/web/app/start/page.tsx: OK
+apps/web/app/start/start.css: OK
+apps/web/app/styles.css: OK
+apps/web/next.config.mjs: OK
+apps/web/package.json: OK
+apps/web/postcss.config.mjs: OK
+apps/web/public/rekavell/icons.css: OK
+apps/web/public/rekavell/mark.png: OK
+apps/web/public/rekavell/rv.css: OK
+apps/web/tsconfig.json: OK
+apps/worker/iam-export.ts: OK
+apps/worker/main.ts: OK
+apps/worker/package.json: OK
+apps/worker/queue.ts: OK
+compose.org.yaml: OK
+compose.yaml: OK
+docs/10-Bukti-041.csv: OK
+docs/BASELINE.sha256: OK
+docs/Design.md: OK
+docs/Design.sha256: OK
+docs/Device.csv: OK
+docs/Fieldwork.csv: OK
+docs/Fieldwork.md: OK
+docs/G01.json: OK
+docs/Inputs.sha256: OK
+docs/Operations.md: OK
+docs/Pilot.csv: OK
+docs/PoC.sha256: OK
+docs/Progres-1.1.json: OK
+docs/Rekavell_POS_Sumber_Tahap_01-04.md: OK
+docs/Rekavell_POS_V1_Milestone_Development.html: OK
+docs/Rekavell_POS_V1_Milestone_Development.md: OK
+docs/Review-RC1.csv: OK
+docs/Review-RC2.csv: OK
+docs/Sources.md: OK
+docs/Status.md: OK
+docs/archive/roadmap-1.0/01-Urutan.csv: OK
+docs/archive/roadmap-1.0/02-Backlog.csv: OK
+docs/archive/roadmap-1.0/03-Review-API.csv: OK
+docs/archive/roadmap-1.0/04-UAT.csv: OK
+docs/archive/roadmap-1.0/05-Layar.csv: OK
+docs/archive/roadmap-1.0/06-Keputusan.csv: OK
+docs/archive/roadmap-1.0/07-Profil.csv: OK
+docs/archive/roadmap-1.0/Backlog_Lengkap.md: OK
+docs/archive/roadmap-1.0/README.md: OK
+docs/archive/roadmap-1.0/Rekavell_POS_Tahap_03_Backlog.html: OK
+docs/archive/roadmap-1.0/Rekavell_POS_Tahap_03_Roadmap.pdf: OK
+docs/archive/roadmap-1.0/backlog.json: OK
+docs/archive/roadmap-1.0/tickets/API-AUD.md: OK
+docs/archive/roadmap-1.0/tickets/API-BIL.md: OK
+docs/archive/roadmap-1.0/tickets/API-BKG.md: OK
+docs/archive/roadmap-1.0/tickets/API-CAT.md: OK
+docs/archive/roadmap-1.0/tickets/API-CLS.md: OK
+docs/archive/roadmap-1.0/tickets/API-COM.md: OK
+docs/archive/roadmap-1.0/tickets/API-CRM.md: OK
+docs/archive/roadmap-1.0/tickets/API-CSH.md: OK
+docs/archive/roadmap-1.0/tickets/API-DEP.md: OK
+docs/archive/roadmap-1.0/tickets/API-DEV.md: OK
+docs/archive/roadmap-1.0/tickets/API-DSC.md: OK
+docs/archive/roadmap-1.0/tickets/API-FUL.md: OK
+docs/archive/roadmap-1.0/tickets/API-IAM.md: OK
+docs/archive/roadmap-1.0/tickets/API-JOB.md: OK
+docs/archive/roadmap-1.0/tickets/API-KIT.md: OK
+docs/archive/roadmap-1.0/tickets/API-LOT.md: OK
+docs/archive/roadmap-1.0/tickets/API-MNU.md: OK
+docs/archive/roadmap-1.0/tickets/API-MOV.md: OK
+docs/archive/roadmap-1.0/tickets/API-OFF.md: OK
+docs/archive/roadmap-1.0/tickets/API-OPS.md: OK
+docs/archive/roadmap-1.0/tickets/API-ORG.md: OK
+docs/archive/roadmap-1.0/tickets/API-OUT.md: OK
+docs/archive/roadmap-1.0/tickets/API-PAY.md: OK
+docs/archive/roadmap-1.0/tickets/API-PRC.md: OK
+docs/archive/roadmap-1.0/tickets/API-PRD.md: OK
+docs/archive/roadmap-1.0/tickets/API-QRP.md: OK
+docs/archive/roadmap-1.0/tickets/API-RCV.md: OK
+docs/archive/roadmap-1.0/tickets/API-REC.md: OK
+docs/archive/roadmap-1.0/tickets/API-REP.md: OK
+docs/archive/roadmap-1.0/tickets/API-RET.md: OK
+docs/archive/roadmap-1.0/tickets/API-RTL.md: OK
+docs/archive/roadmap-1.0/tickets/API-SAL.md: OK
+docs/archive/roadmap-1.0/tickets/API-SHF.md: OK
+docs/archive/roadmap-1.0/tickets/API-STK.md: OK
+docs/archive/roadmap-1.0/tickets/API-SUP.md: OK
+docs/archive/roadmap-1.0/tickets/API-TAX.md: OK
+docs/archive/roadmap-1.0/tickets/API-TBL.md: OK
+docs/archive/roadmap-1.0/tickets/API-TRF.md: OK
+docs/archive/roadmap-1.0/tickets/INI-01.md: OK
+docs/archive/roadmap-1.0/tickets/INI-02.md: OK
+docs/archive/roadmap-1.0/tickets/INI-03.md: OK
+docs/archive/roadmap-1.0/tickets/INI-04.md: OK
+docs/archive/roadmap-1.0/tickets/INI-05.md: OK
+docs/archive/roadmap-1.0/tickets/INI-06.md: OK
+docs/archive/roadmap-1.0/tickets/INI-07.md: OK
+docs/archive/roadmap-1.0/tickets/INI-08.md: OK
+docs/archive/roadmap-1.0/tickets/INI-09.md: OK
+docs/archive/roadmap-1.0/tickets/INI-10.md: OK
+docs/archive/roadmap-1.0/tickets/INT-01.md: OK
+docs/archive/roadmap-1.0/tickets/INT-02.md: OK
+docs/archive/roadmap-1.0/tickets/INT-03.md: OK
+docs/archive/roadmap-1.0/tickets/INT-04.md: OK
+docs/archive/roadmap-1.0/tickets/INT-05.md: OK
+docs/archive/roadmap-1.0/tickets/INT-06.md: OK
+docs/archive/roadmap-1.0/tickets/INT-07.md: OK
+docs/archive/roadmap-1.0/tickets/INT-08.md: OK
+docs/archive/roadmap-1.0/tickets/INT-09.md: OK
+docs/archive/roadmap-1.0/tickets/INT-10.md: OK
+docs/archive/roadmap-1.0/tickets/INT-11.md: OK
+docs/archive/roadmap-1.0/tickets/INT-12.md: OK
+docs/archive/roadmap-1.0/tickets/QA-01.md: OK
+docs/archive/roadmap-1.0/tickets/QA-02.md: OK
+docs/archive/roadmap-1.0/tickets/QA-03.md: OK
+docs/archive/roadmap-1.0/tickets/QA-04.md: OK
+docs/archive/roadmap-1.0/tickets/QA-05.md: OK
+docs/archive/roadmap-1.0/tickets/REL-01.md: OK
+docs/archive/roadmap-1.0/tickets/REL-02.md: OK
+docs/archive/roadmap-1.0/tickets/REL-03.md: OK
+docs/archive/roadmap-1.0/tickets/REL-04.md: OK
+docs/archive/roadmap-1.0/tickets/UI-AUD.md: OK
+docs/archive/roadmap-1.0/tickets/UI-BIL.md: OK
+docs/archive/roadmap-1.0/tickets/UI-BKG.md: OK
+docs/archive/roadmap-1.0/tickets/UI-CAT.md: OK
+docs/archive/roadmap-1.0/tickets/UI-CLS.md: OK
+docs/archive/roadmap-1.0/tickets/UI-COM.md: OK
+docs/archive/roadmap-1.0/tickets/UI-CRM.md: OK
+docs/archive/roadmap-1.0/tickets/UI-CSH.md: OK
+docs/archive/roadmap-1.0/tickets/UI-DEP.md: OK
+docs/archive/roadmap-1.0/tickets/UI-DEV.md: OK
+docs/archive/roadmap-1.0/tickets/UI-DSC.md: OK
+docs/archive/roadmap-1.0/tickets/UI-FUL.md: OK
+docs/archive/roadmap-1.0/tickets/UI-IAM.md: OK
+docs/archive/roadmap-1.0/tickets/UI-JOB.md: OK
+docs/archive/roadmap-1.0/tickets/UI-KIT.md: OK
+docs/archive/roadmap-1.0/tickets/UI-LOT.md: OK
+docs/archive/roadmap-1.0/tickets/UI-MNU.md: OK
+docs/archive/roadmap-1.0/tickets/UI-MOV.md: OK
+docs/archive/roadmap-1.0/tickets/UI-OFF.md: OK
+docs/archive/roadmap-1.0/tickets/UI-OPS.md: OK
+docs/archive/roadmap-1.0/tickets/UI-ORG.md: OK
+docs/archive/roadmap-1.0/tickets/UI-OUT.md: OK
+docs/archive/roadmap-1.0/tickets/UI-PAY.md: OK
+docs/archive/roadmap-1.0/tickets/UI-PRC.md: OK
+docs/archive/roadmap-1.0/tickets/UI-PRD.md: OK
+docs/archive/roadmap-1.0/tickets/UI-QRP.md: OK
+docs/archive/roadmap-1.0/tickets/UI-RCV.md: OK
+docs/archive/roadmap-1.0/tickets/UI-REC.md: OK
+docs/archive/roadmap-1.0/tickets/UI-REP.md: OK
+docs/archive/roadmap-1.0/tickets/UI-RET.md: OK
+docs/archive/roadmap-1.0/tickets/UI-RTL.md: OK
+docs/archive/roadmap-1.0/tickets/UI-SAL.md: OK
+docs/archive/roadmap-1.0/tickets/UI-SHF.md: OK
+docs/archive/roadmap-1.0/tickets/UI-STK.md: OK
+docs/archive/roadmap-1.0/tickets/UI-SUP.md: OK
+docs/archive/roadmap-1.0/tickets/UI-TAX.md: OK
+docs/archive/roadmap-1.0/tickets/UI-TBL.md: OK
+docs/archive/roadmap-1.0/tickets/UI-TRF.md: OK
+docs/evidence/042/041.log: OK
+docs/evidence/042/clean.log: OK
+docs/evidence/042/contract.log: OK
+docs/evidence/042/dds.log: OK
+docs/evidence/042/gate.log: OK
+docs/evidence/042/initial.log: OK
+docs/evidence/042/install.log: OK
+docs/evidence/042/origins.log: OK
+docs/evidence/042/poc-check.log: OK
+docs/evidence/042/poc.log: OK
+docs/evidence/042/previous.log: OK
+docs/evidence/042/recovery-first.log: OK
+docs/evidence/042/shots/1024-dark.png: OK
+docs/evidence/042/shots/1024-light.png: OK
+docs/evidence/042/shots/1024-scope.png: OK
+docs/evidence/042/shots/1440-dark.png: OK
+docs/evidence/042/shots/1440-light.png: OK
+docs/evidence/042/shots/1440-scope.png: OK
+docs/evidence/042/shots/360-dark.png: OK
+docs/evidence/042/shots/360-light.png: OK
+docs/evidence/042/shots/360-scope.png: OK
+docs/evidence/042/shots/768-dark.png: OK
+docs/evidence/042/shots/768-light.png: OK
+docs/evidence/042/shots/768-scope.png: OK
+docs/evidence/050/clean.log: OK
+docs/evidence/050/shots/1024-complete.png: OK
+docs/evidence/050/shots/1024-dark.png: OK
+docs/evidence/050/shots/1024-modules.png: OK
+docs/evidence/050/shots/1024-practice.png: OK
+docs/evidence/050/shots/1024-profile.png: OK
+docs/evidence/050/shots/1440-complete.png: OK
+docs/evidence/050/shots/1440-dark.png: OK
+docs/evidence/050/shots/1440-modules.png: OK
+docs/evidence/050/shots/1440-practice.png: OK
+docs/evidence/050/shots/1440-profile.png: OK
+docs/evidence/050/shots/360-complete.png: OK
+docs/evidence/050/shots/360-dark.png: OK
+docs/evidence/050/shots/360-modules.png: OK
+docs/evidence/050/shots/360-practice.png: OK
+docs/evidence/050/shots/360-profile.png: OK
+docs/evidence/050/shots/768-complete.png: OK
+docs/evidence/050/shots/768-dark.png: OK
+docs/evidence/050/shots/768-modules.png: OK
+docs/evidence/050/shots/768-practice.png: OK
+docs/evidence/050/shots/768-profile.png: OK
+docs/evidence/051/clean.log: OK
+docs/evidence/rc2/contract.log: OK
+docs/evidence/rc2/files.sha256: OK
+docs/evidence/rc2/qa.log: OK
+docs/sources/00-reference/Rekavell_POS_DDS_V1.md: OK
+docs/sources/00-reference/Rekavell_POS_DDS_V1.pdf: OK
+docs/sources/00-reference/Rekavell_POS_PRD_V1.md: OK
+docs/sources/00-reference/Rekavell_POS_PRD_V1.pdf: OK
+docs/sources/00-reference/Rekavell_POS_PRD_V2.md: OK
+docs/sources/00-reference/Rekavell_POS_PRD_V2.pdf: OK
+docs/sources/00-reference/Rekavell_POS_SDD_Master.md: OK
+docs/sources/00-reference/Rekavell_POS_SDD_Master.pdf: OK
+docs/sources/00-reference/Rekavell_POS_SDD_V1.md: OK
+docs/sources/00-reference/Rekavell_POS_SDD_V1.pdf: OK
+docs/sources/00-reference/Rekavell_POS_Skenario_UAT.md: OK
+docs/sources/00-reference/Rekavell_POS_VAL-001-009_Complete_Research_Validation_v1.0.pdf: OK
+docs/sources/00-reference/Rekavell_Riset_POS_Indonesia.pdf: OK
+docs/sources/00-reference/columns.csv: OK
+docs/sources/00-reference/erd/00_semua.dot: OK
+docs/sources/00-reference/erd/00_semua.svg: OK
+docs/sources/00-reference/erd/A_organisasi.svg: OK
+docs/sources/00-reference/erd/B_perangkat.svg: OK
+docs/sources/00-reference/erd/C_dokumen.svg: OK
+docs/sources/00-reference/erd/D_katalog.svg: OK
+docs/sources/00-reference/erd/E_pengadaan.svg: OK
+docs/sources/00-reference/erd/F_persediaan.svg: OK
+docs/sources/00-reference/erd/G_transfer.svg: OK
+docs/sources/00-reference/erd/H_penjualan.svg: OK
+docs/sources/00-reference/erd/I_penerimaan.svg: OK
+docs/sources/00-reference/erd/J_retur.svg: OK
+docs/sources/00-reference/erd/K_pelanggan.svg: OK
+docs/sources/00-reference/erd/L_dapur.svg: OK
+docs/sources/00-reference/erd/M_meja.svg: OK
+docs/sources/00-reference/erd/N_reservasi.svg: OK
+docs/sources/00-reference/erd/O_uang.svg: OK
+docs/sources/00-reference/erd/P_langganan.svg: OK
+docs/sources/00-reference/features.csv: OK
+docs/sources/00-reference/foreign_keys.csv: OK
+docs/sources/00-reference/indexes.csv: OK
+docs/sources/01-api/API_TRACEABILITY_MATRIX.csv: OK
+docs/sources/01-api/Rekavell_POS_API_V1.md: OK
+docs/sources/01-api/Rekavell_POS_API_V1.pdf: OK
+docs/sources/01-api/Rekavell_POS_API_V1_Penelusuran_RC1.pdf: OK
+docs/sources/01-api/Rekavell_POS_API_V1_RC2.pdf: OK
+docs/sources/01-api/openapi.json: OK
+docs/sources/01-api/openapi.yaml: OK
+docs/sources/01-api/postman_collection.json: OK
+docs/sources/02-poc/Rekavell_POS_Tahap_02_Laporan.pdf: OK
+docs/sources/02-poc/browser-final.log: OK
+docs/sources/02-poc/build-final.log: OK
+docs/sources/02-poc/clean-build.log: OK
+docs/sources/02-poc/contract.log: OK
+docs/sources/02-poc/lookup-ms.json: OK
+docs/sources/02-poc/print-58.pdf: OK
+docs/sources/02-poc/print-80.pdf: OK
+docs/sources/02-poc/rc1-scope.csv: OK
+docs/sources/02-poc/ts.log: OK
+docs/sources/02-poc/verify-final.log: OK
+docs/sources/03-roadmap-1.1/01-Urutan.csv: OK
+docs/sources/03-roadmap-1.1/02-Backlog.csv: OK
+docs/sources/03-roadmap-1.1/03-Review-API.csv: OK
+docs/sources/03-roadmap-1.1/04-UAT.csv: OK
+docs/sources/03-roadmap-1.1/05-Layar.csv: OK
+docs/sources/03-roadmap-1.1/06-Keputusan.csv: OK
+docs/sources/03-roadmap-1.1/07-Profil.csv: OK
+docs/sources/03-roadmap-1.1/08-Peta-Profil.csv: OK
+docs/sources/03-roadmap-1.1/09-QA-Profil.csv: OK
+docs/sources/03-roadmap-1.1/10-Bukti-041.csv: OK
+docs/sources/03-roadmap-1.1/Backlog_Lengkap.md: OK
+docs/sources/03-roadmap-1.1/README.md: OK
+docs/sources/03-roadmap-1.1/Rekavell_POS_Tahap_03_Backlog_1.1.html: OK
+docs/sources/03-roadmap-1.1/Rekavell_POS_Tahap_03_Roadmap_1.1.pdf: OK
+docs/sources/03-roadmap-1.1/Roadmap-1.1-Library.pdf: OK
+docs/sources/03-roadmap-1.1/backlog.json: OK
+docs/sources/03-roadmap-1.1/tickets/API-AUD.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-BIL.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-BKG.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-CAT.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-CLS.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-COM.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-CRM.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-CSH.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-DEP.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-DEV.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-DSC.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-FUL.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-IAM.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-JOB.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-KIT.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-LOT.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-MNU.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-MOV.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-OFF.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-OPS.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-ORG.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-OUT.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-PAY.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-PRC.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-PRD.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-QRP.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-RCV.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-REC.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-REP.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-RET.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-RTL.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-SAL.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-SHF.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-STK.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-SUP.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-TAX.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-TBL.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-TRF.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-01.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-02.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-03.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-04.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-05.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-06.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-07.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-08.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-09.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-10.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-01.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-02.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-03.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-04.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-05.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-06.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-07.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-08.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-09.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-10.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-11.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-12.md: OK
+docs/sources/03-roadmap-1.1/tickets/QA-01.md: OK
+docs/sources/03-roadmap-1.1/tickets/QA-02.md: OK
+docs/sources/03-roadmap-1.1/tickets/QA-03.md: OK
+docs/sources/03-roadmap-1.1/tickets/QA-04.md: OK
+docs/sources/03-roadmap-1.1/tickets/QA-05.md: OK
+docs/sources/03-roadmap-1.1/tickets/REL-01.md: OK
+docs/sources/03-roadmap-1.1/tickets/REL-02.md: OK
+docs/sources/03-roadmap-1.1/tickets/REL-03.md: OK
+docs/sources/03-roadmap-1.1/tickets/REL-04.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-AUD.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-BIL.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-BKG.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-CAT.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-CLS.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-COM.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-CRM.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-CSH.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-DEP.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-DEV.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-DSC.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-FUL.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-IAM.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-JOB.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-KIT.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-LOT.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-MNU.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-MOV.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-OFF.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-OPS.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-ORG.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-OUT.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-PAY.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-PRC.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-PRD.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-QRP.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-RCV.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-REC.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-REP.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-RET.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-RTL.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-SAL.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-SHF.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-STK.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-SUP.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-TAX.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-TBL.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-TRF.md: OK
+docs/sources/03-roadmap-1.1/verify.py: OK
+docs/sources/04-history/Design-041.md: OK
+docs/sources/04-history/G01-042.json: OK
+docs/sources/04-history/Progres-042.json: OK
+docs/sources/04-history/README-042.md: OK
+docs/sources/04-history/Rekavell_POS_Audit_0.4.2.md: OK
+docs/sources/04-history/Rekavell_POS_Masuk_Gelap.png: OK
+docs/sources/04-history/Rekavell_POS_Masuk_Terang.png: OK
+docs/sources/04-history/Rekavell_POS_Tahap_04_Status.md: OK
+docs/sources/04-history/Status-041.md: OK
+docs/sources/04-history/build.log: OK
+docs/sources/04-history/contract.log: OK
+docs/sources/04-history/integration.log: OK
+docs/sources/04-history/shots/1024-dark.png: OK
+docs/sources/04-history/shots/1024-light.png: OK
+docs/sources/04-history/shots/1440-dark.png: OK
+docs/sources/04-history/shots/1440-light.png: OK
+docs/sources/04-history/shots/360-dark.png: OK
+docs/sources/04-history/shots/360-light.png: OK
+docs/sources/04-history/shots/768-dark.png: OK
+docs/sources/04-history/shots/768-light.png: OK
+docs/sources/05-history/G01.json: OK
+docs/sources/05-history/Progres-1.1.json: OK
+docs/sources/05-history/README-050.md: OK
+docs/sources/05-history/Rekavell_POS_Tahap_05_ORG.md: OK
+docs/sources/studio-1.9/CARA-PAKAI.md: OK
+docs/tickets/INI-01.md: OK
+docs/tickets/INI-02.md: OK
+docs/tickets/INI-03.md: OK
+docs/tickets/INI-04.md: OK
+docs/tickets/INI-05.md: OK
+docs/tickets/INI-06.md: OK
+docs/tickets/INI-07.md: OK
+docs/tickets/INI-08.md: OK
+docs/tickets/INI-09.md: OK
+docs/tickets/INI-10.md: OK
+ops/monitor.sql: OK
+ops/nginx.conf: OK
+ops/requirements.txt: OK
+ops/staging.env.example: OK
+package.json: OK
+packages/contract/API_TRACEABILITY_MATRIX.csv: OK
+packages/contract/generate.mjs: OK
+packages/contract/openapi.json: OK
+packages/contract/openapi.yaml: OK
+packages/contract/package.json: OK
+packages/contract/postman_collection.json: OK
+packages/contract/requirements.txt: OK
+packages/contract/schema.d.ts: OK
+packages/contract/verify_contract.py: OK
+packages/db/001_pos.sql: OK
+packages/db/002_session.sql: OK
+packages/db/003_org_local.sql: OK
+packages/db/004_iam_local.sql: OK
+packages/db/index.ts: OK
+packages/db/local.ts: OK
+packages/db/migrate.ts: OK
+packages/db/package.json: OK
+packages/domain/iam.ts: OK
+packages/domain/index.ts: OK
+packages/domain/organization.ts: OK
+packages/domain/package.json: OK
+pnpm-lock.yaml: OK
+pnpm-workspace.yaml: OK
+scripts/active-contract.py: OK
+scripts/gate.py: OK
+scripts/local.sh: OK
+scripts/native-qa.sh: OK
+scripts/object-drill.sh: OK
+scripts/org-local.sh: OK
+scripts/private-object.py: OK
+scripts/recovery-drill.sh: OK
+scripts/restore-local.sh: OK
+scripts/runtime.sh: OK
+scripts/test-org.sh: OK
+scripts/tls-drill.sh: OK
+scripts/type-probe.sh: OK
+scripts/validate.py: OK
+scripts/verify-email.ts: OK
+tests/browser.ts: OK
+tests/contract.test.ts: OK
+tests/domain.test.ts: OK
+tests/fixtures.ts: OK
+tests/full.sh: OK
+tests/iam-browser.ts: OK
+tests/iam.ts: OK
+tests/inbox.ts: OK
+tests/inspect.sql: OK
+tests/integration.ts: OK
+tests/org-api.ts: OK
+tests/org-browser.ts: OK
+tests/permissions.ts: OK
+tests/resilience.ts: OK
+tests/restore.ts: OK
+tests/verify.py: OK
+tsconfig.json: OK
+turbo.json: OK
+### shasum -a 256 -c docs/BASELINE.sha256
+packages/db/001_pos.sql: OK
+packages/contract/openapi.json: OK
+packages/contract/openapi.yaml: OK
+packages/contract/API_TRACEABILITY_MATRIX.csv: OK
+packages/contract/postman_collection.json: OK
+### shasum -a 256 -c docs/Design.sha256
+apps/web/public/rekavell/icons.css: OK
+apps/web/public/rekavell/mark.png: OK
+apps/web/public/rekavell/rv.css: OK
+### pnpm install --frozen-lockfile
+Scope: all 7 workspace projects
+✓ Lockfile passes supply-chain policies (verified 11m ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +325
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: ~/Library/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 325, reused 325, downloaded 0, added 182
+Progress: resolved 325, reused 325, downloaded 0, added 324
+Progress: resolved 325, reused 325, downloaded 0, added 325, done
+
+dependencies:
++ @better-auth/utils 0.5.3
++ @biomejs/biome 2.6.12
++ @nestjs/common 11.2.15
++ @nestjs/core 11.2.15
++ @nestjs/platform-express 11.2.15
++ @radix-ui/react-slot 1.5.6
++ @tailwindcss/postcss 4.3.5
++ @tanstack/react-query 5.108.10
++ ajv 8.21.0
++ ajv-formats 3.0.1
++ better-auth 1.7.32
++ bullmq 6.9.3
++ class-variance-authority 0.7.1
++ dexie 4.4.7
++ drizzle-orm 0.45.4
++ ioredis 6.2.0
++ next 16.5.3
++ nodemailer 11.4.1
++ openapi-fetch 0.15.2
++ pg 8.23.1
++ react 19.3.1
++ react-dom 19.3.1
++ react-hook-form 7.94.0
++ redis 6.4.0
++ reflect-metadata 0.2.2
++ rxjs 7.8.2
++ serwist 9.6.0
++ socket.io 4.8.4
++ socket.io-client 4.8.4
++ swagger-ui-express 5.0.1
++ tailwindcss 4.3.5
++ zod 4.6.7
++ zustand 5.1.1
+
+devDependencies:
++ @types/express 5.0.6
++ @types/node 24.19.5
++ @types/nodemailer 8.0.2
++ @types/pg 8.23.1
++ @types/react 19.3.4
++ @types/react-dom 19.3.0
++ @types/swagger-ui-express 4.1.8
++ esbuild 0.27.7
++ openapi-typescript 7.13.0
++ playwright 1.66.1
++ prettier 3.10.3
++ tsx 4.23.16
++ turbo 2.11.17
++ typescript 5.9.3
++ vitest 4.1.12
+
+Done in 3.4s using pnpm v11.25.0
+### pnpm exec playwright install chromium
+### python packages/contract/verify_contract.py
+OpenAPI valid. JSON = YAML. 84 operasi, 217 skema, 192 contoh, 91 request Postman, 16 kasus negatif ditolak. 38 FR dan 58 UAT terpetakan.
+Validasi statis saja. Tidak ada koneksi ke server POS atau penyedia pembayaran.
+Fixture kas, total baris, versi, kunci replay, kembalian dan contoh ACK konsisten.
+PASS RC2 • 100 keputusan, 84 aktif, 16 ditunda, 86 relasi. 24 skenario penolakan terdokumentasi.
+PASS RC2 • 83 contoh negatif tambahan ditolak oleh skema. Tidak menguji transaksi langsung.
+PASS RC2 • 153 request/response utama diuji dengan pasangan positif dan negatif pada seluruh 84 operasi.
+### python scripts/validate.py
+PASS RC1 39 SDD + 61 proposals, owner and alternative, routes and responses, one payOrder. No lab markers.
+### pnpm generate
+$ node packages/contract/generate.mjs
+### shasum -a 256 -c MANIFEST.sha256
+.github/workflows/check.yml: OK
+.gitignore: OK
+README.md: OK
+apps/api/factor.ts: OK
+apps/api/iam.ts: OK
+apps/api/live.ts: OK
+apps/api/mail.ts: OK
+apps/api/main.ts: OK
+apps/api/organization.ts: OK
+apps/api/package.json: OK
+apps/api/scope.ts: OK
+apps/api/server.ts: OK
+apps/web/app/access.tsx: OK
+apps/web/app/controls.tsx: OK
+apps/web/app/layout.tsx: OK
+apps/web/app/page.tsx: OK
+apps/web/app/settings/page.tsx: OK
+apps/web/app/settings/team.css: OK
+apps/web/app/start/page.tsx: OK
+apps/web/app/start/start.css: OK
+apps/web/app/styles.css: OK
+apps/web/next.config.mjs: OK
+apps/web/package.json: OK
+apps/web/postcss.config.mjs: OK
+apps/web/public/rekavell/icons.css: OK
+apps/web/public/rekavell/mark.png: OK
+apps/web/public/rekavell/rv.css: OK
+apps/web/tsconfig.json: OK
+apps/worker/iam-export.ts: OK
+apps/worker/main.ts: OK
+apps/worker/package.json: OK
+apps/worker/queue.ts: OK
+compose.org.yaml: OK
+compose.yaml: OK
+docs/10-Bukti-041.csv: OK
+docs/BASELINE.sha256: OK
+docs/Design.md: OK
+docs/Design.sha256: OK
+docs/Device.csv: OK
+docs/Fieldwork.csv: OK
+docs/Fieldwork.md: OK
+docs/G01.json: OK
+docs/Inputs.sha256: OK
+docs/Operations.md: OK
+docs/Pilot.csv: OK
+docs/PoC.sha256: OK
+docs/Progres-1.1.json: OK
+docs/Rekavell_POS_Sumber_Tahap_01-04.md: OK
+docs/Rekavell_POS_V1_Milestone_Development.html: OK
+docs/Rekavell_POS_V1_Milestone_Development.md: OK
+docs/Review-RC1.csv: OK
+docs/Review-RC2.csv: OK
+docs/Sources.md: OK
+docs/Status.md: OK
+docs/archive/roadmap-1.0/01-Urutan.csv: OK
+docs/archive/roadmap-1.0/02-Backlog.csv: OK
+docs/archive/roadmap-1.0/03-Review-API.csv: OK
+docs/archive/roadmap-1.0/04-UAT.csv: OK
+docs/archive/roadmap-1.0/05-Layar.csv: OK
+docs/archive/roadmap-1.0/06-Keputusan.csv: OK
+docs/archive/roadmap-1.0/07-Profil.csv: OK
+docs/archive/roadmap-1.0/Backlog_Lengkap.md: OK
+docs/archive/roadmap-1.0/README.md: OK
+docs/archive/roadmap-1.0/Rekavell_POS_Tahap_03_Backlog.html: OK
+docs/archive/roadmap-1.0/Rekavell_POS_Tahap_03_Roadmap.pdf: OK
+docs/archive/roadmap-1.0/backlog.json: OK
+docs/archive/roadmap-1.0/tickets/API-AUD.md: OK
+docs/archive/roadmap-1.0/tickets/API-BIL.md: OK
+docs/archive/roadmap-1.0/tickets/API-BKG.md: OK
+docs/archive/roadmap-1.0/tickets/API-CAT.md: OK
+docs/archive/roadmap-1.0/tickets/API-CLS.md: OK
+docs/archive/roadmap-1.0/tickets/API-COM.md: OK
+docs/archive/roadmap-1.0/tickets/API-CRM.md: OK
+docs/archive/roadmap-1.0/tickets/API-CSH.md: OK
+docs/archive/roadmap-1.0/tickets/API-DEP.md: OK
+docs/archive/roadmap-1.0/tickets/API-DEV.md: OK
+docs/archive/roadmap-1.0/tickets/API-DSC.md: OK
+docs/archive/roadmap-1.0/tickets/API-FUL.md: OK
+docs/archive/roadmap-1.0/tickets/API-IAM.md: OK
+docs/archive/roadmap-1.0/tickets/API-JOB.md: OK
+docs/archive/roadmap-1.0/tickets/API-KIT.md: OK
+docs/archive/roadmap-1.0/tickets/API-LOT.md: OK
+docs/archive/roadmap-1.0/tickets/API-MNU.md: OK
+docs/archive/roadmap-1.0/tickets/API-MOV.md: OK
+docs/archive/roadmap-1.0/tickets/API-OFF.md: OK
+docs/archive/roadmap-1.0/tickets/API-OPS.md: OK
+docs/archive/roadmap-1.0/tickets/API-ORG.md: OK
+docs/archive/roadmap-1.0/tickets/API-OUT.md: OK
+docs/archive/roadmap-1.0/tickets/API-PAY.md: OK
+docs/archive/roadmap-1.0/tickets/API-PRC.md: OK
+docs/archive/roadmap-1.0/tickets/API-PRD.md: OK
+docs/archive/roadmap-1.0/tickets/API-QRP.md: OK
+docs/archive/roadmap-1.0/tickets/API-RCV.md: OK
+docs/archive/roadmap-1.0/tickets/API-REC.md: OK
+docs/archive/roadmap-1.0/tickets/API-REP.md: OK
+docs/archive/roadmap-1.0/tickets/API-RET.md: OK
+docs/archive/roadmap-1.0/tickets/API-RTL.md: OK
+docs/archive/roadmap-1.0/tickets/API-SAL.md: OK
+docs/archive/roadmap-1.0/tickets/API-SHF.md: OK
+docs/archive/roadmap-1.0/tickets/API-STK.md: OK
+docs/archive/roadmap-1.0/tickets/API-SUP.md: OK
+docs/archive/roadmap-1.0/tickets/API-TAX.md: OK
+docs/archive/roadmap-1.0/tickets/API-TBL.md: OK
+docs/archive/roadmap-1.0/tickets/API-TRF.md: OK
+docs/archive/roadmap-1.0/tickets/INI-01.md: OK
+docs/archive/roadmap-1.0/tickets/INI-02.md: OK
+docs/archive/roadmap-1.0/tickets/INI-03.md: OK
+docs/archive/roadmap-1.0/tickets/INI-04.md: OK
+docs/archive/roadmap-1.0/tickets/INI-05.md: OK
+docs/archive/roadmap-1.0/tickets/INI-06.md: OK
+docs/archive/roadmap-1.0/tickets/INI-07.md: OK
+docs/archive/roadmap-1.0/tickets/INI-08.md: OK
+docs/archive/roadmap-1.0/tickets/INI-09.md: OK
+docs/archive/roadmap-1.0/tickets/INI-10.md: OK
+docs/archive/roadmap-1.0/tickets/INT-01.md: OK
+docs/archive/roadmap-1.0/tickets/INT-02.md: OK
+docs/archive/roadmap-1.0/tickets/INT-03.md: OK
+docs/archive/roadmap-1.0/tickets/INT-04.md: OK
+docs/archive/roadmap-1.0/tickets/INT-05.md: OK
+docs/archive/roadmap-1.0/tickets/INT-06.md: OK
+docs/archive/roadmap-1.0/tickets/INT-07.md: OK
+docs/archive/roadmap-1.0/tickets/INT-08.md: OK
+docs/archive/roadmap-1.0/tickets/INT-09.md: OK
+docs/archive/roadmap-1.0/tickets/INT-10.md: OK
+docs/archive/roadmap-1.0/tickets/INT-11.md: OK
+docs/archive/roadmap-1.0/tickets/INT-12.md: OK
+docs/archive/roadmap-1.0/tickets/QA-01.md: OK
+docs/archive/roadmap-1.0/tickets/QA-02.md: OK
+docs/archive/roadmap-1.0/tickets/QA-03.md: OK
+docs/archive/roadmap-1.0/tickets/QA-04.md: OK
+docs/archive/roadmap-1.0/tickets/QA-05.md: OK
+docs/archive/roadmap-1.0/tickets/REL-01.md: OK
+docs/archive/roadmap-1.0/tickets/REL-02.md: OK
+docs/archive/roadmap-1.0/tickets/REL-03.md: OK
+docs/archive/roadmap-1.0/tickets/REL-04.md: OK
+docs/archive/roadmap-1.0/tickets/UI-AUD.md: OK
+docs/archive/roadmap-1.0/tickets/UI-BIL.md: OK
+docs/archive/roadmap-1.0/tickets/UI-BKG.md: OK
+docs/archive/roadmap-1.0/tickets/UI-CAT.md: OK
+docs/archive/roadmap-1.0/tickets/UI-CLS.md: OK
+docs/archive/roadmap-1.0/tickets/UI-COM.md: OK
+docs/archive/roadmap-1.0/tickets/UI-CRM.md: OK
+docs/archive/roadmap-1.0/tickets/UI-CSH.md: OK
+docs/archive/roadmap-1.0/tickets/UI-DEP.md: OK
+docs/archive/roadmap-1.0/tickets/UI-DEV.md: OK
+docs/archive/roadmap-1.0/tickets/UI-DSC.md: OK
+docs/archive/roadmap-1.0/tickets/UI-FUL.md: OK
+docs/archive/roadmap-1.0/tickets/UI-IAM.md: OK
+docs/archive/roadmap-1.0/tickets/UI-JOB.md: OK
+docs/archive/roadmap-1.0/tickets/UI-KIT.md: OK
+docs/archive/roadmap-1.0/tickets/UI-LOT.md: OK
+docs/archive/roadmap-1.0/tickets/UI-MNU.md: OK
+docs/archive/roadmap-1.0/tickets/UI-MOV.md: OK
+docs/archive/roadmap-1.0/tickets/UI-OFF.md: OK
+docs/archive/roadmap-1.0/tickets/UI-OPS.md: OK
+docs/archive/roadmap-1.0/tickets/UI-ORG.md: OK
+docs/archive/roadmap-1.0/tickets/UI-OUT.md: OK
+docs/archive/roadmap-1.0/tickets/UI-PAY.md: OK
+docs/archive/roadmap-1.0/tickets/UI-PRC.md: OK
+docs/archive/roadmap-1.0/tickets/UI-PRD.md: OK
+docs/archive/roadmap-1.0/tickets/UI-QRP.md: OK
+docs/archive/roadmap-1.0/tickets/UI-RCV.md: OK
+docs/archive/roadmap-1.0/tickets/UI-REC.md: OK
+docs/archive/roadmap-1.0/tickets/UI-REP.md: OK
+docs/archive/roadmap-1.0/tickets/UI-RET.md: OK
+docs/archive/roadmap-1.0/tickets/UI-RTL.md: OK
+docs/archive/roadmap-1.0/tickets/UI-SAL.md: OK
+docs/archive/roadmap-1.0/tickets/UI-SHF.md: OK
+docs/archive/roadmap-1.0/tickets/UI-STK.md: OK
+docs/archive/roadmap-1.0/tickets/UI-SUP.md: OK
+docs/archive/roadmap-1.0/tickets/UI-TAX.md: OK
+docs/archive/roadmap-1.0/tickets/UI-TBL.md: OK
+docs/archive/roadmap-1.0/tickets/UI-TRF.md: OK
+docs/evidence/042/041.log: OK
+docs/evidence/042/clean.log: OK
+docs/evidence/042/contract.log: OK
+docs/evidence/042/dds.log: OK
+docs/evidence/042/gate.log: OK
+docs/evidence/042/initial.log: OK
+docs/evidence/042/install.log: OK
+docs/evidence/042/origins.log: OK
+docs/evidence/042/poc-check.log: OK
+docs/evidence/042/poc.log: OK
+docs/evidence/042/previous.log: OK
+docs/evidence/042/recovery-first.log: OK
+docs/evidence/042/shots/1024-dark.png: OK
+docs/evidence/042/shots/1024-light.png: OK
+docs/evidence/042/shots/1024-scope.png: OK
+docs/evidence/042/shots/1440-dark.png: OK
+docs/evidence/042/shots/1440-light.png: OK
+docs/evidence/042/shots/1440-scope.png: OK
+docs/evidence/042/shots/360-dark.png: OK
+docs/evidence/042/shots/360-light.png: OK
+docs/evidence/042/shots/360-scope.png: OK
+docs/evidence/042/shots/768-dark.png: OK
+docs/evidence/042/shots/768-light.png: OK
+docs/evidence/042/shots/768-scope.png: OK
+docs/evidence/050/clean.log: OK
+docs/evidence/050/shots/1024-complete.png: OK
+docs/evidence/050/shots/1024-dark.png: OK
+docs/evidence/050/shots/1024-modules.png: OK
+docs/evidence/050/shots/1024-practice.png: OK
+docs/evidence/050/shots/1024-profile.png: OK
+docs/evidence/050/shots/1440-complete.png: OK
+docs/evidence/050/shots/1440-dark.png: OK
+docs/evidence/050/shots/1440-modules.png: OK
+docs/evidence/050/shots/1440-practice.png: OK
+docs/evidence/050/shots/1440-profile.png: OK
+docs/evidence/050/shots/360-complete.png: OK
+docs/evidence/050/shots/360-dark.png: OK
+docs/evidence/050/shots/360-modules.png: OK
+docs/evidence/050/shots/360-practice.png: OK
+docs/evidence/050/shots/360-profile.png: OK
+docs/evidence/050/shots/768-complete.png: OK
+docs/evidence/050/shots/768-dark.png: OK
+docs/evidence/050/shots/768-modules.png: OK
+docs/evidence/050/shots/768-practice.png: OK
+docs/evidence/050/shots/768-profile.png: OK
+docs/evidence/051/clean.log: OK
+docs/evidence/rc2/contract.log: OK
+docs/evidence/rc2/files.sha256: OK
+docs/evidence/rc2/qa.log: OK
+docs/sources/00-reference/Rekavell_POS_DDS_V1.md: OK
+docs/sources/00-reference/Rekavell_POS_DDS_V1.pdf: OK
+docs/sources/00-reference/Rekavell_POS_PRD_V1.md: OK
+docs/sources/00-reference/Rekavell_POS_PRD_V1.pdf: OK
+docs/sources/00-reference/Rekavell_POS_PRD_V2.md: OK
+docs/sources/00-reference/Rekavell_POS_PRD_V2.pdf: OK
+docs/sources/00-reference/Rekavell_POS_SDD_Master.md: OK
+docs/sources/00-reference/Rekavell_POS_SDD_Master.pdf: OK
+docs/sources/00-reference/Rekavell_POS_SDD_V1.md: OK
+docs/sources/00-reference/Rekavell_POS_SDD_V1.pdf: OK
+docs/sources/00-reference/Rekavell_POS_Skenario_UAT.md: OK
+docs/sources/00-reference/Rekavell_POS_VAL-001-009_Complete_Research_Validation_v1.0.pdf: OK
+docs/sources/00-reference/Rekavell_Riset_POS_Indonesia.pdf: OK
+docs/sources/00-reference/columns.csv: OK
+docs/sources/00-reference/erd/00_semua.dot: OK
+docs/sources/00-reference/erd/00_semua.svg: OK
+docs/sources/00-reference/erd/A_organisasi.svg: OK
+docs/sources/00-reference/erd/B_perangkat.svg: OK
+docs/sources/00-reference/erd/C_dokumen.svg: OK
+docs/sources/00-reference/erd/D_katalog.svg: OK
+docs/sources/00-reference/erd/E_pengadaan.svg: OK
+docs/sources/00-reference/erd/F_persediaan.svg: OK
+docs/sources/00-reference/erd/G_transfer.svg: OK
+docs/sources/00-reference/erd/H_penjualan.svg: OK
+docs/sources/00-reference/erd/I_penerimaan.svg: OK
+docs/sources/00-reference/erd/J_retur.svg: OK
+docs/sources/00-reference/erd/K_pelanggan.svg: OK
+docs/sources/00-reference/erd/L_dapur.svg: OK
+docs/sources/00-reference/erd/M_meja.svg: OK
+docs/sources/00-reference/erd/N_reservasi.svg: OK
+docs/sources/00-reference/erd/O_uang.svg: OK
+docs/sources/00-reference/erd/P_langganan.svg: OK
+docs/sources/00-reference/features.csv: OK
+docs/sources/00-reference/foreign_keys.csv: OK
+docs/sources/00-reference/indexes.csv: OK
+docs/sources/01-api/API_TRACEABILITY_MATRIX.csv: OK
+docs/sources/01-api/Rekavell_POS_API_V1.md: OK
+docs/sources/01-api/Rekavell_POS_API_V1.pdf: OK
+docs/sources/01-api/Rekavell_POS_API_V1_Penelusuran_RC1.pdf: OK
+docs/sources/01-api/Rekavell_POS_API_V1_RC2.pdf: OK
+docs/sources/01-api/openapi.json: OK
+docs/sources/01-api/openapi.yaml: OK
+docs/sources/01-api/postman_collection.json: OK
+docs/sources/02-poc/Rekavell_POS_Tahap_02_Laporan.pdf: OK
+docs/sources/02-poc/browser-final.log: OK
+docs/sources/02-poc/build-final.log: OK
+docs/sources/02-poc/clean-build.log: OK
+docs/sources/02-poc/contract.log: OK
+docs/sources/02-poc/lookup-ms.json: OK
+docs/sources/02-poc/print-58.pdf: OK
+docs/sources/02-poc/print-80.pdf: OK
+docs/sources/02-poc/rc1-scope.csv: OK
+docs/sources/02-poc/ts.log: OK
+docs/sources/02-poc/verify-final.log: OK
+docs/sources/03-roadmap-1.1/01-Urutan.csv: OK
+docs/sources/03-roadmap-1.1/02-Backlog.csv: OK
+docs/sources/03-roadmap-1.1/03-Review-API.csv: OK
+docs/sources/03-roadmap-1.1/04-UAT.csv: OK
+docs/sources/03-roadmap-1.1/05-Layar.csv: OK
+docs/sources/03-roadmap-1.1/06-Keputusan.csv: OK
+docs/sources/03-roadmap-1.1/07-Profil.csv: OK
+docs/sources/03-roadmap-1.1/08-Peta-Profil.csv: OK
+docs/sources/03-roadmap-1.1/09-QA-Profil.csv: OK
+docs/sources/03-roadmap-1.1/10-Bukti-041.csv: OK
+docs/sources/03-roadmap-1.1/Backlog_Lengkap.md: OK
+docs/sources/03-roadmap-1.1/README.md: OK
+docs/sources/03-roadmap-1.1/Rekavell_POS_Tahap_03_Backlog_1.1.html: OK
+docs/sources/03-roadmap-1.1/Rekavell_POS_Tahap_03_Roadmap_1.1.pdf: OK
+docs/sources/03-roadmap-1.1/Roadmap-1.1-Library.pdf: OK
+docs/sources/03-roadmap-1.1/backlog.json: OK
+docs/sources/03-roadmap-1.1/tickets/API-AUD.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-BIL.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-BKG.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-CAT.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-CLS.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-COM.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-CRM.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-CSH.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-DEP.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-DEV.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-DSC.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-FUL.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-IAM.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-JOB.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-KIT.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-LOT.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-MNU.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-MOV.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-OFF.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-OPS.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-ORG.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-OUT.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-PAY.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-PRC.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-PRD.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-QRP.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-RCV.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-REC.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-REP.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-RET.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-RTL.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-SAL.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-SHF.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-STK.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-SUP.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-TAX.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-TBL.md: OK
+docs/sources/03-roadmap-1.1/tickets/API-TRF.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-01.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-02.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-03.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-04.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-05.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-06.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-07.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-08.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-09.md: OK
+docs/sources/03-roadmap-1.1/tickets/INI-10.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-01.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-02.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-03.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-04.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-05.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-06.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-07.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-08.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-09.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-10.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-11.md: OK
+docs/sources/03-roadmap-1.1/tickets/INT-12.md: OK
+docs/sources/03-roadmap-1.1/tickets/QA-01.md: OK
+docs/sources/03-roadmap-1.1/tickets/QA-02.md: OK
+docs/sources/03-roadmap-1.1/tickets/QA-03.md: OK
+docs/sources/03-roadmap-1.1/tickets/QA-04.md: OK
+docs/sources/03-roadmap-1.1/tickets/QA-05.md: OK
+docs/sources/03-roadmap-1.1/tickets/REL-01.md: OK
+docs/sources/03-roadmap-1.1/tickets/REL-02.md: OK
+docs/sources/03-roadmap-1.1/tickets/REL-03.md: OK
+docs/sources/03-roadmap-1.1/tickets/REL-04.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-AUD.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-BIL.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-BKG.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-CAT.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-CLS.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-COM.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-CRM.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-CSH.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-DEP.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-DEV.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-DSC.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-FUL.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-IAM.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-JOB.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-KIT.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-LOT.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-MNU.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-MOV.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-OFF.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-OPS.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-ORG.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-OUT.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-PAY.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-PRC.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-PRD.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-QRP.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-RCV.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-REC.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-REP.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-RET.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-RTL.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-SAL.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-SHF.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-STK.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-SUP.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-TAX.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-TBL.md: OK
+docs/sources/03-roadmap-1.1/tickets/UI-TRF.md: OK
+docs/sources/03-roadmap-1.1/verify.py: OK
+docs/sources/04-history/Design-041.md: OK
+docs/sources/04-history/G01-042.json: OK
+docs/sources/04-history/Progres-042.json: OK
+docs/sources/04-history/README-042.md: OK
+docs/sources/04-history/Rekavell_POS_Audit_0.4.2.md: OK
+docs/sources/04-history/Rekavell_POS_Masuk_Gelap.png: OK
+docs/sources/04-history/Rekavell_POS_Masuk_Terang.png: OK
+docs/sources/04-history/Rekavell_POS_Tahap_04_Status.md: OK
+docs/sources/04-history/Status-041.md: OK
+docs/sources/04-history/build.log: OK
+docs/sources/04-history/contract.log: OK
+docs/sources/04-history/integration.log: OK
+docs/sources/04-history/shots/1024-dark.png: OK
+docs/sources/04-history/shots/1024-light.png: OK
+docs/sources/04-history/shots/1440-dark.png: OK
+docs/sources/04-history/shots/1440-light.png: OK
+docs/sources/04-history/shots/360-dark.png: OK
+docs/sources/04-history/shots/360-light.png: OK
+docs/sources/04-history/shots/768-dark.png: OK
+docs/sources/04-history/shots/768-light.png: OK
+docs/sources/05-history/G01.json: OK
+docs/sources/05-history/Progres-1.1.json: OK
+docs/sources/05-history/README-050.md: OK
+docs/sources/05-history/Rekavell_POS_Tahap_05_ORG.md: OK
+docs/sources/studio-1.9/CARA-PAKAI.md: OK
+docs/tickets/INI-01.md: OK
+docs/tickets/INI-02.md: OK
+docs/tickets/INI-03.md: OK
+docs/tickets/INI-04.md: OK
+docs/tickets/INI-05.md: OK
+docs/tickets/INI-06.md: OK
+docs/tickets/INI-07.md: OK
+docs/tickets/INI-08.md: OK
+docs/tickets/INI-09.md: OK
+docs/tickets/INI-10.md: OK
+ops/monitor.sql: OK
+ops/nginx.conf: OK
+ops/requirements.txt: OK
+ops/staging.env.example: OK
+package.json: OK
+packages/contract/API_TRACEABILITY_MATRIX.csv: OK
+packages/contract/generate.mjs: OK
+packages/contract/openapi.json: OK
+packages/contract/openapi.yaml: OK
+packages/contract/package.json: OK
+packages/contract/postman_collection.json: OK
+packages/contract/requirements.txt: OK
+packages/contract/schema.d.ts: OK
+packages/contract/verify_contract.py: OK
+packages/db/001_pos.sql: OK
+packages/db/002_session.sql: OK
+packages/db/003_org_local.sql: OK
+packages/db/004_iam_local.sql: OK
+packages/db/index.ts: OK
+packages/db/local.ts: OK
+packages/db/migrate.ts: OK
+packages/db/package.json: OK
+packages/domain/iam.ts: OK
+packages/domain/index.ts: OK
+packages/domain/organization.ts: OK
+packages/domain/package.json: OK
+pnpm-lock.yaml: OK
+pnpm-workspace.yaml: OK
+scripts/active-contract.py: OK
+scripts/gate.py: OK
+scripts/local.sh: OK
+scripts/native-qa.sh: OK
+scripts/object-drill.sh: OK
+scripts/org-local.sh: OK
+scripts/private-object.py: OK
+scripts/recovery-drill.sh: OK
+scripts/restore-local.sh: OK
+scripts/runtime.sh: OK
+scripts/test-org.sh: OK
+scripts/tls-drill.sh: OK
+scripts/type-probe.sh: OK
+scripts/validate.py: OK
+scripts/verify-email.ts: OK
+tests/browser.ts: OK
+tests/contract.test.ts: OK
+tests/domain.test.ts: OK
+tests/fixtures.ts: OK
+tests/full.sh: OK
+tests/iam-browser.ts: OK
+tests/iam.ts: OK
+tests/inbox.ts: OK
+tests/inspect.sql: OK
+tests/integration.ts: OK
+tests/org-api.ts: OK
+tests/org-browser.ts: OK
+tests/permissions.ts: OK
+tests/resilience.ts: OK
+tests/restore.ts: OK
+tests/verify.py: OK
+tsconfig.json: OK
+turbo.json: OK
+### pnpm lint
+$ biome lint --diagnostic-level=error apps/api/*.ts apps/worker/*.ts apps/web/app/*.tsx apps/web/app/start/*.tsx apps/web/app/settings/*.tsx packages/db/*.ts packages/domain/*.ts tests/*.ts && prettier --check "apps/**/*.{tsx,ts}" "packages/{db,domain}/*.ts" "tests/*.ts"
+Checked 36 files in 22ms. No fixes applied.
+Checking formatting...
+All matched files use Prettier code style!
+### bash scripts/type-probe.sh
+tests/probe-x8jueO.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+$ tsc --noEmit
+PASS negative TypeScript probe rejected, clean checkout recovered
+### pnpm test
+$ vitest run
+
+ RUN  v4.1.12 <tmp>/clean.VLW8/Rekavell_POS_RC2
+
+
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+   Start at  15:02:57
+   Duration  198ms (transform 63ms, setup 0ms, import 124ms, tests 6ms, environment 0ms)
+
+### pnpm build
+$ pnpm generate && turbo run build
+$ node packages/contract/generate.mjs
+
+   • turbo 2.11.17
+   • Packages in scope: @pos/api, @pos/contract, @pos/db, @pos/domain, @pos/web, @pos/worker
+   • Running build in 6 packages
+   • Remote caching disabled
+
+@pos/worker:build: cache miss, executing 0fa64b676d16ed2f
+@pos/api:build: cache miss, executing 75551151fb330470
+@pos/web:build: cache miss, executing 2e56d42fdaa08d2b
+@pos/worker:build: $ tsc --noEmit -p ../../tsconfig.json
+@pos/web:build: $ next build --webpack
+@pos/api:build: $ tsc --noEmit -p ../../tsconfig.json
+@pos/web:build: ▲ Next.js 16.5.3 (webpack)
+@pos/web:build: ✓ Running next.config.mjs took 17ms
+@pos/web:build: - Experiments (use with caution):
+@pos/web:build:   · cpus: 2
+@pos/web:build: 
+@pos/web:build:   Creating an optimized production build ...
+@pos/web:build: ✓ Compiled successfully in 3.9s
+@pos/web:build:   Running TypeScript ...
+@pos/web:build:   Finished TypeScript in 1436ms ...
+@pos/web:build:   Collecting page data using 2 workers ...
+@pos/web:build:   Generating static pages using 2 workers (0/5) ...
+@pos/web:build:   Generating static pages using 2 workers (1/5) 
+@pos/web:build:   Generating static pages using 2 workers (2/5) 
+@pos/web:build:   Generating static pages using 2 workers (3/5) 
+@pos/web:build: ✓ Generating static pages using 2 workers (5/5) in 107ms
+@pos/web:build:   Finalizing page optimization ...
+@pos/web:build:   Collecting build traces ...
+@pos/web:build: 
+@pos/web:build: Route (app)
+@pos/web:build: ┌ ○ /
+@pos/web:build: ├ ○ /_not-found
+@pos/web:build: ├ ○ /settings
+@pos/web:build: └ ○ /start
+@pos/web:build: 
+@pos/web:build: 
+@pos/web:build: ○  (Static)  prerendered as static content
+@pos/web:build: 
+
+ Tasks:    3 successful, 3 total
+Cached:    0 cached, 3 total
+  Time:    10.993s 
+
+### native-qa

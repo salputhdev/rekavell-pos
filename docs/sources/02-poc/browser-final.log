@@ -1,0 +1,15 @@
+$ sh tests/browser.sh
+rk_poc_test_1798440562404 [ { postgres: '17.9', forced_rls: '142' } ]
+Seeded A1 A2 / A3 / B1
+▲ Next.js 16.5.3
+- Local:         http://127.0.0.1:3100
+- Network:       http://127.0.0.1:3100
+✓ Ready in 249ms
+✓ Running next.config.mjs took 24ms
+Chromium 158.0.8127.0
+PASS · second tab read only
+PASS · offline shell and receipt after tab close/reopen
+PASS · CSS 58/80 mm, printer fault after commit, copy number retained
+Synthetic Enter, offline Dexie 100/100 of 10000, p95 34.69999999998254 ms
+PASS · injected quota error at ledger write rolls back queue, slip and quota
+PASS · 20 sales, two lost HTTP responses after commit, third replay, stock 26 cash 312000
