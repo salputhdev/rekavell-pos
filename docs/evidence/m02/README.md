@@ -71,3 +71,41 @@ CI pertama di PR #75 gagal karena urutan daftar hak bergantung pada collation se
 - `pos_scope` dan tabel Better Auth di skema `public` tidak memakai RLS. Ini metadata autentikasi lintas usaha dan diperiksa di INI-06.
 - Akun migrator terpisah untuk staging belum dibuat karena staging belum ada.
 - UAT-01, UAT-15 dan UAT-58 penuh menunggu modul terkait.
+
+## INI-06 · 30 Desember 2026
+
+Better Auth, NestJS, REST `/api/v1`, CSRF, Origin, korelasi, Zod, Swagger UI dan tipe klien sudah ada dari impor RC2. Pekerjaan ini menguji batasnya lewat HTTP dan menutup dua celah.
+
+### Celah yang ditutup
+| Celah | Bukti sebelum | Perbaikan |
+|---|---|---|
+| Pembatas percobaan login hanya aktif bila `NODE_ENV=production`, sedangkan repo tidak pernah menyetelnya | Enam sandi salah berturut-turut dijawab 401 semua | Aktif secara bawaan, kecuali `FIXTURE_MODE=isolated`. Percobaan keempat dalam 10 detik dijawab 429 |
+| Galat 503 ditelan tanpa jejak, sehingga `request_id` tidak dapat ditelusuri | Nol baris log | Satu baris `REQUEST_FAILED` berisi request_id, metode, nama dan kode galat. Pesan galat, email, ID pengguna dan token tidak ditulis |
+
+### Matriks penolakan (`tests/transport.ts`)
+Setiap galat `/api/v1`, Origin dan CSRF dicocokkan dengan skema `Error` RC2, dan `request_id` di isi sama dengan header.
+
+| Kasus | Hasil |
+|---|---|
+| Cookie kosong, palsu, tanpa tanda tangan, tanda tangan salah, token sebagai Bearer | 401 UNAUTHENTICATED |
+| Delapan Origin tidak sah, termasuk kosong, `null` dan domain mirip | 403 ORIGIN_INVALID |
+| Enam token CSRF salah, termasuk milik sesi lain | 403 CSRF_INVALID |
+| Tipe konten salah, JSON rusak, isi lebih dari 4096 karakter | 400 INVALID_BODY |
+| Field asing `tenant_id`, `subject_id`, `role`, `permissions`, `authz_version`, `session_id`, `__proto__`, serta kunci bukan UUID | 422 INVALID_SCOPE |
+| Outlet milik keanggotaan lain, keanggotaan orang lain, peran dicabut | 403 SCOPE_DENIED |
+| Kunci lama dengan pilihan berbeda | 409 OPERATION_CONFLICT |
+| Email dibatalkan verifikasinya saat sesi berjalan | 403 EMAIL_UNVERIFIED |
+| Sesi kedaluwarsa atau sesudah keluar | 401 UNAUTHENTICATED |
+| Rute lab, docs, admin dan rute Better Auth yang tidak dipakai | 404 NOT_FOUND |
+| Dependensi gagal | 503 UNAVAILABLE, retryable |
+
+Sesi terverifikasi tersedia tanpa keanggotaan. Tenant atau identitas pada query dan header diabaikan. Cookie memakai HttpOnly dan SameSite=Lax, ditambah Secure pada HTTPS. Swagger hanya muncul dengan `SHOW_SPEC=1` dan tidak dapat mengirim permintaan.
+
+`scripts/native-qa.sh` lulus pada salinan dengan port 55433 dan 56380, karena port asli dipakai database ORG lokal. Jalur port asli dijalankan CI.
+
+### Terbuka
+- **Nama kode galat.** Bentuk galat cocok dengan RC2, tetapi contoh di kontrak memakai `INVALID_REQUEST`, `OP_CONFLICT` dan `TEMPORARY_UNAVAILABLE`, sedangkan API memakai `INVALID_BODY`, `OPERATION_CONFLICT` dan `UNAVAILABLE`. Skema mengizinkan keduanya. Perlu dipilih satu sebelum modul bertambah.
+- Penghitung login ada di memori tiap proses dan per alamat. Bila API dijalankan lebih dari satu proses, pindahkan ke Redis.
+- `pos_scope` dan tabel Better Auth tetap tanpa RLS. Aksesnya dibatasi server dan hak dibaca ulang dari `pos` pada tiap permintaan.
+- `openapi-fetch` bertipe baru dipakai halaman utama. Layar pendaftaran dan pengaturan masih memakai `fetch` biasa. Tinjau di UI-ORG dan UI-IAM.
+- Pengiriman email eksternal belum diuji. UAT-01, UAT-02 dan UAT-56 penuh dibuktikan di FR-IAM.

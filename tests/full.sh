@@ -19,6 +19,7 @@ trap cleanup EXIT
 pnpm integration
 CONTRACT_SAMPLE="$sample" node --import tsx tests/resilience.ts
 python3 scripts/active-contract.py "$sample"
+node --import tsx tests/transport.ts
 MIGRATION_URL="$MIGRATION_URL" node --import tsx tests/restore.ts >"$1"
 node --import tsx apps/api/main.ts &
 api=$!
