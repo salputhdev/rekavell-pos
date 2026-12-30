@@ -39,6 +39,14 @@ jobs:
           pnpm exec playwright install --with-deps chromium
           bash scripts/local.sh init
           bash scripts/local.sh test
+          (
+            set -a
+            source .env.localdev
+            set +a
+            docker compose exec -T postgres createdb -U postgres qa_dds
+            docker compose exec -T postgres psql -U postgres -Xq -v ON_ERROR_STOP=1 -d qa_dds < packages/db/001_pos.sql
+            PGHOST=127.0.0.1 PGPORT=55432 PGUSER=postgres PGPASSWORD="$PG_PASSWORD" PGDATABASE=qa_dds REKAVELL_TEST_DB=empty python tests/verify.py
+          )
           bash scripts/restore-local.sh
           (
             set -a

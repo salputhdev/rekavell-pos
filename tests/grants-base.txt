@@ -1,0 +1,19 @@
+PUBLIC schema public USAGE
+pos_runtime pos.audit_event INSERT,SELECT
+pos_runtime pos.consumer_inbox INSERT,SELECT
+pos_runtime pos.document INSERT,SELECT
+pos_runtime pos.membership(version) UPDATE
+pos_runtime pos.operation INSERT,SELECT,UPDATE
+pos_runtime pos.outbox INSERT,SELECT,UPDATE
+pos_runtime pos.outlet(version) UPDATE
+pos_runtime pos.projection_cursor INSERT,SELECT,UPDATE
+pos_runtime pos.role_assignment(version) UPDATE
+pos_runtime pos.tenant(version) UPDATE
+pos_runtime public.account DELETE,INSERT,SELECT,UPDATE
+pos_runtime public.pos_scope INSERT,SELECT
+pos_runtime public.pos_scope_seq_seq USAGE
+pos_runtime public.session DELETE,INSERT,SELECT,UPDATE
+pos_runtime public.user DELETE,INSERT,SELECT,UPDATE
+pos_runtime public.verification DELETE,INSERT,SELECT,UPDATE
+pos_runtime schema pos USAGE
+pos_runtime other pos tables (136) SELECT

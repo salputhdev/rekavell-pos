@@ -33,3 +33,41 @@ Sebelumnya CI hanya menjalankan dua pemeriksaan pertama, sehingga penghapusan pe
 
 ### Batas
 Validasi ini statis. Bukti HTTP masih terbatas pada enam operasi ORG dan IAM. UAT-11, UAT-15 dan UAT-23 menunggu pembuktian lintas modul.
+
+## INI-05 · 30 Desember 2026
+
+`001_pos.sql` tidak berubah (cocok dengan `BASELINE.sha256`). Tidak ada migrasi baru dan kode aplikasi tidak berubah.
+
+### Pemisahan role
+
+| Role | Hak | Bukti |
+|---|---|---|
+| Migrator | Pemilik skema. Bisa berupa akun biasa tanpa superuser dan BYPASSRLS, dan tetap tunduk pada RLS | `tests/migrator.ts` |
+| `pos_runtime` | Bukan pemilik, superuser atau BYPASSRLS. Haknya dikunci di `tests/grants-base.txt` dan `tests/grants-org.txt` | `tests/roles.ts` |
+| `postgres` | Admin klaster dan fixture. Masih dipakai skrip lokal sebagai migrator | `scripts/*.sh` |
+
+Penambahan hak runtime yang sah harus mengubah berkas daftar hak dalam PR yang sama.
+
+### Hasil
+- 38 pemeriksaan DDS lulus: 142 tabel, 1314 kolom, 541 indeks, 444 FK, 530 CHECK, 6 EXCLUDE.
+- Migrasi ulang ditolak `EMPTY_DATABASE_REQUIRED`. Runtime ditolak menjalankan migrasi.
+- 142 tabel (145 pada database ORG): RLS dipaksa, tepat satu kebijakan tenant, dan setiap FK antartabel membawa tenant.
+- `pos_runtime` melihat nol baris tanpa konteks. Dengan konteks, jumlah baris tiap tabel sama dengan data tenant itu saja.
+- Penulisan ke tenant asing ditolak kebijakan RLS di setiap tabel. Tenant sendiri tidak ditolak RLS.
+- Koneksi yang sama dipakai ulang lewat `scoped()` sesudah commit dan rollback tanpa sisa konteks.
+- Runtime tidak dapat naik role, mengubah skema, mengubah jurnal audit atau menulis penghitung dana.
+- `scripts/native-qa.sh` lulus: `ini-05-native.log`.
+
+### Uji atas pengujian
+`tests/roles.ts` menolak tujuh kerusakan sengaja: FORCE RLS mati, kebijakan `USING(true)`, hak DELETE bocor, hak UPDATE `payment.allocated`, BYPASSRLS, FK tanpa tenant dan view yang menembus RLS. Sesudah dipulihkan, tes lulus lagi.
+
+### Celah yang ditutup
+38 pemeriksaan DDS sebelumnya tidak dijalankan CI. Sekarang CI menjalankannya bersama uji role dan migrator.
+
+CI pertama di PR #75 gagal karena urutan daftar hak bergantung pada collation server (run 52728963859). Haknya sama. Kueri uji kini memakai collation `C` dan lulus pada `C` serta `en_US.UTF-8`.
+
+### Terbuka
+- **Hak alokasi dana, perlu diputuskan sebelum FR-CSH (M05).** DDS melarang pemanggil menulis langsung ke penghitung, tetapi `allocate_funds()` berjalan dengan hak pemanggil. Dengan hak INSERT saja, alokasi gagal `permission denied for table payment`. Memberi UPDATE pada penghitung membuat trigger tidak lagi satu-satunya penulis. Usulan: fungsi `SECURITY DEFINER` milik role khusus tanpa login dan tanpa BYPASSRLS, lewat migrasi baru.
+- `pos_scope` dan tabel Better Auth di skema `public` tidak memakai RLS. Ini metadata autentikasi lintas usaha dan diperiksa di INI-06.
+- Akun migrator terpisah untuk staging belum dibuat karena staging belum ada.
+- UAT-01, UAT-15 dan UAT-58 penuh menunggu modul terkait.
