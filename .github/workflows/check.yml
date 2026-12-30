@@ -25,6 +25,7 @@ jobs:
           sudo apt-get install -y redis-server nginx
           sha256sum -c docs/BASELINE.sha256
           sha256sum -c docs/Design.sha256
+          sha256sum -c docs/evidence/rc2/files.sha256
           pip install -r packages/contract/requirements.txt
           python packages/contract/verify_contract.py
           pnpm install --frozen-lockfile
