@@ -1,7 +1,8 @@
 import { Queue, Worker } from "bullmq";
-import { scoped, consume } from "../../packages/db/index";
+import { scoped, consume, defer } from "../../packages/db/index";
 import { z } from "zod";
-export function runner() {
+// The handler is replaceable so tests can force a consumer to fail.
+export function runner(handle = consume) {
   const url = new URL(z.url().parse(process.env.REDIS_URL));
   const connection = {
     host: url.hostname,
@@ -14,7 +15,22 @@ export function runner() {
   const queue = new Queue(name, { connection });
   const worker = new Worker(
     name,
-    (job) => consume(job.data.tenant, job.data.id),
+    async (job) => {
+      const { tenant, id } = job.data;
+      try {
+        return await handle(tenant, id);
+      } catch (e) {
+        // Database outages fail here too, so they never use up attempts.
+        if (job.attemptsMade + 1 >= (job.opts.attempts ?? 1)) {
+          const state = await defer(tenant, id);
+          if (state)
+            console.error(
+              (state === "dead" ? "OUTBOX_DEAD " : "OUTBOX_DEFERRED ") + id,
+            );
+        }
+        throw e;
+      }
+    },
     { connection },
   );
   worker.on("error", () => console.error("WORKER_DISCONNECTED"));
