@@ -34,6 +34,8 @@ export const auth = betterAuth({
   secret,
   trustedOrigins: [origin],
   emailAndPassword: { enabled: true, requireEmailVerification: true },
+  // Better Auth only throttles when NODE_ENV=production. Do not depend on it.
+  rateLimit: { enabled: process.env.FIXTURE_MODE !== "isolated" },
   emailVerification: {
     sendVerificationEmail: verifyMail,
     sendOnSignUp: org,
@@ -99,7 +101,8 @@ export async function start(port = 3101) {
       if (!valid(s.session.token, req.get("X-CSRF-Token")))
         return error(res, 403, "CSRF_INVALID");
       await toNodeHandler(auth)(req, res);
-    } catch {
+    } catch (err) {
+      failed(req, res, err);
       if (!res.headersSent) error(res, 503, "UNAVAILABLE");
     }
   });
@@ -226,6 +229,7 @@ export async function start(port = 3101) {
         next();
       } catch (err) {
         if (err instanceof AccessError) return error(res, err.status, err.code);
+        failed(req, res, err);
         return error(res, 503, "UNAVAILABLE");
       }
     },
@@ -241,6 +245,19 @@ export async function start(port = 3101) {
     await live(app.getHttpServer(), auth, origin);
   await app.listen(port, "127.0.0.1");
   return app;
+}
+// Names and codes only. Messages may quote input, addresses or credentials.
+function failed(req: Request, res: Response, err: unknown) {
+  const e = err as { name?: unknown; code?: unknown } | null;
+  console.error(
+    JSON.stringify({
+      event: "REQUEST_FAILED",
+      request_id: res.get("X-Request-Id"),
+      method: req.method,
+      name: String(e?.name ?? "Unknown"),
+      code: String(e?.code ?? ""),
+    }),
+  );
 }
 function error(res: Response, status: number, code: string) {
   const body: components["schemas"]["Error"] = {

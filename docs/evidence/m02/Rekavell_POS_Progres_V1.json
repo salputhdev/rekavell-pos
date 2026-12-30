@@ -91,6 +91,13 @@
         true
       ],
       "notes": "30-12-2026. 38 DDS lulus dan kini di CI. 142 tabel diuji dengan pos_runtime asli, hak runtime dikunci, migrator tanpa superuser terbukti. Terbuka: hak alokasi dana sebelum FR-CSH. docs/evidence/m02/README.md"
+    },
+    "INI-06": {
+      "checks": [
+        true,
+        true
+      ],
+      "notes": "30-12-2026. Matriks penolakan HTTP lulus dan cocok dengan Error RC2. Pembatas login kini aktif bawaan, 503 dapat ditelusuri lewat request_id. Terbuka: nama kode galat, email eksternal. docs/evidence/m02/README.md"
     }
   }
 }
