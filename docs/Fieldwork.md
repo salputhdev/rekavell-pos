@@ -14,7 +14,7 @@ Pemeriksaan rujukan pada halaman 8–9 menemukan 18 kelompok kebutuhan yang meny
 
 **Status INI-02 tetap tertahan.** Profil PR-04 dan batas offline pada halaman 11 tetap berupa contoh. Catat hasil wawancara, perangkat dua outlet, batas yang disetujui dan penanggung jawab penghentian pilot pada lembar yang tersedia. Kajian ini tidak mengubah kontrak RC2 atau persetujuan pilot.
 
-**Usulan nilai** dan lembar wawancara tersedia di [INI-02-Usulan.md](INI-02-Usulan.md). Sel berawalan `Usulan:` di Fieldwork.csv dan Device.csv bukan hasil wawancara atau persetujuan.
+**Usulan nilai** dan lembar wawancara tersedia di [INI-02-Usulan.md](INI-02-Usulan.md). Sel berawalan `Usulan:` di Fieldwork.csv bukan hasil wawancara atau persetujuan. Sel berawalan `Standar:` di Device.csv mengikuti [Perangkat.md](Perangkat.md) dan belum diuji pada alat fisik.
 
 ## Agenda verifikasi
 

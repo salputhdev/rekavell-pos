@@ -1,6 +1,6 @@
 # INI-02 · Usulan nilai dan lembar wawancara
 
-30 Desember 2026. **Status INI-02 tetap tertahan.** Belum ada wawancara, merchant, alat fisik, atau persetujuan. Semua nilai di bawah adalah usulan untuk dikonfirmasi. Ketiga profil dan mode offline tetap tertutup.
+30 Desember 2026. **Status INI-02 tetap tertahan.** Belum ada wawancara, merchant, alat fisik, atau persetujuan nilai. Semua nilai di bawah adalah usulan untuk dikonfirmasi, kecuali daftar alat. Pemilik meminta alat mengikuti penelitian untuk seluruh merchant, dan hasilnya ada di [Perangkat.md](Perangkat.md). Ketiga profil dan mode offline tetap tertutup.
 
 ## Usulan nilai
 
@@ -19,7 +19,7 @@
 | PIC penghentian | Pemilik usaha atau kepala toko | Pilihan penyusun. Nama orang belum ada. |
 | PIC rekonsiliasi | Keuangan | Pilihan penyusun, dari persona PRD bab 09. Nama orang belum ada. |
 | Izin beroperasi lagi | PIC penghentian dan PIC rekonsiliasi, dua orang berbeda | Pilihan penyusun, dari prinsip dua pihak SDD V43 |
-| Alat kasir | Windows dengan Chrome atau Edge, printer termal 80 mm, pemindai USB HID, satu laci per kasir | PRD bab 29. Ukuran 80 mm dan USB adalah pilihan penyusun. |
+| Alat kasir | Standar untuk 40 profil di [Perangkat.md](Perangkat.md) | PRD bab 08 dan 29, SDD V34, VAL-005, Riset POS |
 | Susunan | Dua outlet; dua kasir bersamaan di outlet pertama | PRD, SDD tahap pilot |
 
 Pembatasan per nota dan persentase jatah belum punya kolom khusus di `offline_grant`. Tabel itu menyimpan `receipt_limit` dan `amount_limit`; jatah unit ada di `grant_line.issued`. Jika batas per nota disetujui, tempat penyimpanannya diputuskan sebelum FR-OFF.
@@ -59,6 +59,8 @@ Salin satu kali per merchant. Minta izin sebelum merekam atau memotret. Pisahkan
 
 ### Alat, per kasir
 
+Catat alat yang sudah dimiliki merchant, lalu bandingkan dengan [standar perangkat](Perangkat.md).
+
 | Outlet | Kasir | Komputer atau tablet | Versi OS | Browser | Printer dan lebar struk | Pemindai | Laci | Internet |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 1 | | | | | | | |
@@ -76,6 +78,6 @@ Salin satu kali per merchant. Minta izin sebelum merekam atau memotret. Pisahkan
 ## Syarat menutup INI-02
 
 - Tiga wawancara nyata: ritel, F&B, dan jasa.
-- Satu merchant ritel dengan dua outlet dan daftar alat sebenarnya.
+- Satu merchant ritel dengan dua outlet. Alatnya mengikuti standar perangkat; model yang dipakai dicatat di Device.csv.
 - Batas offline dan nama PIC disetujui. Awalan `Usulan:` di CSV diganti nilai yang disetujui.
 - UAT-16, UAT-44, dan UAT-49 dijalankan pada alat sebenarnya saat fiturnya tersedia.

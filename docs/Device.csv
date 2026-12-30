@@ -3,6 +3,6 @@ A,A,A1,Sintetis,A1,,,,,Tidak ada,,Tidak ada,Hanya data uji,,,Data uji; belum dii
 A,A,A2,Sintetis,A2,,,,,Tidak ada,,Tidak ada,Hanya data uji,,,Data uji; belum diikat ke perangkat fisik
 A,T,T1,Sintetis,A3,,,,,Tidak ada,,Tidak ada,Hanya data uji,,,Data uji; belum diikat ke perangkat fisik
 B,B,B1,Sintetis,B1,,,,,Tidak ada,,Tidak ada,Hanya data uji,,,Data uji; belum diikat ke perangkat fisik
-"Merchant ritel, belum dipilih",Outlet 1,Kasir 1,"Usulan: sasaran, belum ada alat",,Usulan: Windows,Usulan: Chrome atau Edge,,,Usulan: termal,Usulan: 80 mm,Usulan: USB,Usulan: satu laci sendiri lewat printer,,Belum diukur; usulan batas 300 ms,docs/INI-02-Usulan.md
-"Merchant ritel, belum dipilih",Outlet 1,Kasir 2,"Usulan: sasaran, belum ada alat",,Usulan: Windows,Usulan: Chrome atau Edge,,,Usulan: termal,Usulan: 80 mm,Usulan: USB,Usulan: satu laci sendiri lewat printer,,Belum diukur; usulan batas 300 ms,docs/INI-02-Usulan.md
-"Merchant ritel, belum dipilih",Outlet 2,Kasir 1,"Usulan: sasaran, belum ada alat",,Usulan: Windows,Usulan: Chrome atau Edge,,,Usulan: termal,Usulan: 80 mm,Usulan: USB,Usulan: satu laci sendiri lewat printer,,Belum diukur; usulan batas 300 ms,docs/INI-02-Usulan.md
+Set uji standar,Outlet 1,Kasir 1,"Standar: sasaran, belum ada alat",,Standar: Windows,Standar: Chrome atau Edge,,,Standar: termal dengan pemotong,Standar: 80 mm,Standar: USB,Standar: satu laci sendiri,,Belum diukur; batas 300 ms,docs/Perangkat.md
+Set uji standar,Outlet 1,Kasir 2,"Standar: sasaran, belum ada alat",,Standar: Windows,Standar: Chrome atau Edge,,,Standar: termal dengan pemotong,Standar: 80 mm,Standar: USB,Standar: satu laci sendiri,,Belum diukur; batas 300 ms,docs/Perangkat.md
+Set uji standar,Outlet 2,Kasir 1,"Standar: sasaran, belum ada alat",,Standar: Android,"Standar: Chrome, PWA",,,Standar: termal,Standar: 58 mm,Standar: Bluetooth,Standar: satu laci sendiri,,Belum diukur; batas 300 ms,docs/Perangkat.md
