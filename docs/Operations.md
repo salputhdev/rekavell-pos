@@ -23,12 +23,12 @@ Jalur atas dijalankan lokal. Staging belum tersedia. Tidak ada aliran data ke pr
 |---|---|---|
 | 200 | Akun terverifikasi tanpa keanggotaan | Identitas, pilihan kosong, izin kosong dan CSRF pada header |
 | 200 | Pilihan aktif dan hak masih berlaku | ID keanggotaan dan outlet, versi hak, daftar izin |
-| 400 atau 422 | JSON rusak, tipe konten salah, field asing atau UUID tidak valid | INVALID_BODY atau INVALID_SCOPE |
+| 400 atau 422 | JSON rusak, tipe konten salah, field asing atau UUID tidak valid | INVALID_REQUEST atau INVALID_SCOPE |
 | 401 | Sesi absen, dicabut atau kedaluwarsa | UNAUTHENTICATED |
 | 403 | Origin atau CSRF salah, email belum sah, akses di luar cakupan | ORIGIN_INVALID, CSRF_INVALID, EMAIL_UNVERIFIED atau SCOPE_DENIED |
 | 404 | Rute tidak terdaftar sesudah autentikasi | NOT_FOUND |
-| 409 | Kunci lama untuk pilihan atau versi berbeda | OPERATION_CONFLICT |
-| 503 | Dependensi gagal | UNAVAILABLE dan retryable. API menulis REQUEST_FAILED dengan request_id yang sama, tanpa pesan galat atau data pengguna |
+| 409 | Kunci lama untuk pilihan atau versi berbeda | OP_CONFLICT |
+| 503 | Dependensi gagal | TEMPORARY_UNAVAILABLE dan retryable. API menulis REQUEST_FAILED dengan request_id yang sama, tanpa pesan galat atau data pengguna |
 
 Tabel berlaku untuk /api/v1. Rute /api/auth memakai respons Better Auth. Server menetapkan X-Request-Id, Cache-Control private/no-store dan memeriksa Origin. Login memakai email dan kata sandi. Sesi berlaku 7 hari dan diperpanjang paling sering sekali sehari saat dipakai. Di luar FIXTURE_MODE=isolated, login dibatasi tiga percobaan per 10 detik per alamat dan dijawab 429. Penghitungnya ada di memori tiap proses, dan alamat diambil dari X-Forwarded-For, sehingga API hanya boleh diakses lewat proxy yang menimpa header itu. Keluar dan pemilihan akses membutuhkan token CSRF. Pemilihan akses memakai dua field membership_id dan outlet_id serta Idempotency-Key berbentuk UUID. Server menentukan tenant dari daftar tepercaya SCOPE_TENANTS, maksimum 32 UUID pada build ini. Tanpa daftar tersebut tidak ada akses usaha. Setelah perubahan hak, server membaca ulang izin dan versi dari basis. Browser memeriksa sesi aktif setiap empat detik dan saat kembali fokus. Perangkat tidur atau terputus dapat menunda pembaruan tampilan.
 

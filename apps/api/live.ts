@@ -39,7 +39,7 @@ export async function live(
       socket.data = { tenant, refresh };
       next();
     } catch {
-      next(Error("UNAVAILABLE"));
+      next(Error("TEMPORARY_UNAVAILABLE"));
     }
   });
   listener.on("notification", async (msg) => {

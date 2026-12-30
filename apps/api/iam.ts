@@ -120,7 +120,7 @@ async function change(c: PoolClient, t: string, target: string, data: unknown) {
   const input = parse(roles, data);
   const m = await member(c, target);
   if (m.version !== input.expected_version)
-    throw new AccessError(409, "VERSION_CONFLICT");
+    throw new AccessError(409, "VERSION_STALE");
   const wasOwner = await owner(c, target),
     isOwner = input.roles.includes("owner");
   const outlets = (
@@ -303,7 +303,7 @@ export async function iam(
         prior.action !== path ||
         prior.status !== "committed"
       )
-        throw new AccessError(409, "OPERATION_CONFLICT");
+        throw new AccessError(409, "OP_CONFLICT");
       return prior.result;
     }
     const role = path.match(rolePath),

@@ -19,6 +19,25 @@ formats(ajv);
 ajv.addSchema(spec, "rc2");
 const rc2 = (name: string) =>
   ajv.compile({ $ref: "rc2#/components/schemas/" + name });
+// Shared failures use the names published in the contract examples.
+for (const [status, code] of [
+  ["400", "INVALID_REQUEST"],
+  ["401", "UNAUTHENTICATED"],
+  ["403", "SCOPE_DENIED"],
+  ["404", "NOT_FOUND"],
+  ["409", "OP_CONFLICT"],
+  ["409", "VERSION_STALE"],
+  ["503", "TEMPORARY_UNAVAILABLE"],
+] as const) {
+  const { examples } =
+    spec.components.responses[status].content["application/json"];
+  assert(
+    Object.values(examples).some(
+      (e) => (e as { value: { code: string } }).value.code === code,
+    ),
+    code,
+  );
+}
 const [isError, isSession] = [rc2("Error"), rc2("GetSessionResult")];
 
 const app = await start(0);
@@ -175,7 +194,7 @@ try {
   ])
     await reject(
       400,
-      "INVALID_BODY",
+      "INVALID_REQUEST",
       scope,
       post({ "content-type": type ?? "text/plain;charset=UTF-8" }),
     );
@@ -185,7 +204,7 @@ try {
     "undefined",
     JSON.stringify({ ...x, pad: "x".repeat(4096) }),
   ])
-    await reject(400, "INVALID_BODY", scope, post({}, body));
+    await reject(400, "INVALID_REQUEST", scope, post({}, body));
   for (const field of [
     "tenant_id",
     "subject_id",
@@ -233,7 +252,7 @@ try {
   assert.equal(chosen.r.status, 200, chosen.text);
   await reject(
     409,
-    "OPERATION_CONFLICT",
+    "OP_CONFLICT",
     scope,
     post({ "idempotency-key": key }, JSON.stringify(y)),
   );
@@ -312,7 +331,7 @@ try {
     const { r, id, text } = await call(session, { headers: { cookie } });
     assert.equal(r.status, 503);
     assert.deepEqual(JSON.parse(text), {
-      code: "UNAVAILABLE",
+      code: "TEMPORARY_UNAVAILABLE",
       message: "Permintaan tidak dapat diproses.",
       retryable: true,
       request_id: id,
