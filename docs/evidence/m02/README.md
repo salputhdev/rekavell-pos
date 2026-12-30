@@ -64,6 +64,8 @@ Penambahan hak runtime yang sah harus mengubah berkas daftar hak dalam PR yang s
 ### Celah yang ditutup
 38 pemeriksaan DDS sebelumnya tidak dijalankan CI. Sekarang CI menjalankannya bersama uji role dan migrator.
 
+CI pertama di PR #75 gagal karena urutan daftar hak bergantung pada collation server (run 52728963859). Haknya sama. Kueri uji kini memakai collation `C` dan lulus pada `C` serta `en_US.UTF-8`.
+
 ### Terbuka
 - **Hak alokasi dana, perlu diputuskan sebelum FR-CSH (M05).** DDS melarang pemanggil menulis langsung ke penghitung, tetapi `allocate_funds()` berjalan dengan hak pemanggil. Dengan hak INSERT saja, alokasi gagal `permission denied for table payment`. Memberi UPDATE pada penghitung membuat trigger tidak lagi satu-satunya penulis. Usulan: fungsi `SECURITY DEFINER` milik role khusus tanpa login dan tanpa BYPASSRLS, lewat migrasi baru.
 - `pos_scope` dan tabel Better Auth di skema `public` tidak memakai RLS. Ini metadata autentikasi lintas usaha dan diperiksa di INI-06.

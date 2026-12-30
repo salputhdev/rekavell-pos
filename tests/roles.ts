@@ -180,7 +180,7 @@ try {
       union all select n.nspname||'.'||c.relname||'('||a.attname||')',x.grantee,x.privilege_type from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace,aclexplode(a.attacl) x where n.nspname in ('pos','public')
       union all select 'schema '||nspname,x.grantee,x.privilege_type from pg_namespace,aclexplode(nspacl) x where nspname in ('pos','public')
       union all select 'function pos.'||proname,x.grantee,x.privilege_type from pg_proc,aclexplode(coalesce(proacl,acldefault('f',proowner))) x where pronamespace='pos'::regnamespace)
-    select case grantee when 0 then 'PUBLIC' else 'pos_runtime' end who,obj,string_agg(p,',' order by p) p
+    select case grantee when 0 then 'PUBLIC' else 'pos_runtime' end collate "C" who,obj collate "C" obj,string_agg(p,',' order by p) p
     from acl where grantee=0 or grantee='pos_runtime'::regrole group by 1,2 order by 1,2`,
   );
   const plain = (r: { who: string; obj: string; p: string }) =>
