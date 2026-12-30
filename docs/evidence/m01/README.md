@@ -27,3 +27,12 @@
 - M00, GH-01 dan GH-02 ditutup dengan rujukan bukti. PR #1 menutup INI-03 (#11) saat di-merge.
 - Template umum: `.github/pull_request_template.md`. Template khusus tersedia di tiap issue yang memakai branch.
 - Pemindaian rahasia dan push protection GitHub diaktifkan.
+
+## GH-04 · 30 Desember 2026
+
+- Workflow Foundation: push hanya untuk `main`, pull_request untuk semua PR. Sebelumnya setiap push di PR menjalankan CI dua kali.
+- Proteksi `main` (dibaca ulang lewat API): PR wajib, status check `check` dari GitHub Actions wajib, branch harus mutakhir, diskusi harus selesai, riwayat linear, berlaku untuk admin. Force push dan penghapusan ditolak.
+- Persetujuan reviewer 0 karena dikerjakan sendiri. Self-review dicatat di PR.
+- Repo hanya mengizinkan squash merge dan menghapus branch setelah merge.
+- Uji: push commit kosong langsung ke `main` dengan akun admin ditolak GitHub, `main` tidak berubah.
+- `MANIFEST.sha256` tetap merekam paket asli. `check.yml` berbeda dari manifest mulai perubahan ini.

@@ -61,6 +61,14 @@
         true
       ],
       "notes": "30-12-2026. 11 milestone, 71 issue #2–#72, label dan template PR. https://github.com/salputhdev/rekavell-pos/issues. docs/evidence/m01/README.md"
+    },
+    "GH-04": {
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "notes": "30-12-2026. Proteksi main aktif termasuk admin: PR wajib, check wajib, branch mutakhir, diskusi selesai, tanpa force push dan hapus. Push langsung terbukti ditolak. Squash merge saja. docs/evidence/m01/README.md"
     }
   }
 }
