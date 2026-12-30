@@ -103,7 +103,7 @@ export async function start(port = 3101) {
       await toNodeHandler(auth)(req, res);
     } catch (err) {
       failed(req, res, err);
-      if (!res.headersSent) error(res, 503, "UNAVAILABLE");
+      if (!res.headersSent) error(res, 503, "TEMPORARY_UNAVAILABLE");
     }
   });
   router.use(
@@ -139,19 +139,19 @@ export async function start(port = 3101) {
                 iamPath(req.path, "POST"))))
         ) {
           if (!req.is("application/json"))
-            return error(res, 400, "INVALID_BODY");
+            return error(res, 400, "INVALID_REQUEST");
           let raw = "";
           req.setEncoding("utf8");
           for await (const chunk of req) {
             raw += chunk;
             if (raw.length > (org && iamPath(req.path, "POST") ? 12288 : 4096))
-              return error(res, 400, "INVALID_BODY");
+              return error(res, 400, "INVALID_REQUEST");
           }
           let data: unknown;
           try {
             data = JSON.parse(raw);
           } catch {
-            return error(res, 400, "INVALID_BODY");
+            return error(res, 400, "INVALID_REQUEST");
           }
           const requestID = String(res.get("X-Request-Id"));
           if (org && iamPath(req.path, "POST")) {
@@ -195,7 +195,7 @@ export async function start(port = 3101) {
               res,
               result,
               result === 409
-                ? "OPERATION_CONFLICT"
+                ? "OP_CONFLICT"
                 : result === 401
                   ? "UNAUTHENTICATED"
                   : "SCOPE_DENIED",
@@ -230,7 +230,7 @@ export async function start(port = 3101) {
       } catch (err) {
         if (err instanceof AccessError) return error(res, err.status, err.code);
         failed(req, res, err);
-        return error(res, 503, "UNAVAILABLE");
+        return error(res, 503, "TEMPORARY_UNAVAILABLE");
       }
     },
   );

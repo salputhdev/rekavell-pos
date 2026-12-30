@@ -90,22 +90,31 @@ Setiap galat `/api/v1`, Origin dan CSRF dicocokkan dengan skema `Error` RC2, dan
 | Cookie kosong, palsu, tanpa tanda tangan, tanda tangan salah, token sebagai Bearer | 401 UNAUTHENTICATED |
 | Delapan Origin tidak sah, termasuk kosong, `null` dan domain mirip | 403 ORIGIN_INVALID |
 | Enam token CSRF salah, termasuk milik sesi lain | 403 CSRF_INVALID |
-| Tipe konten salah, JSON rusak, isi lebih dari 4096 karakter | 400 INVALID_BODY |
+| Tipe konten salah, JSON rusak, isi lebih dari 4096 karakter | 400 INVALID_REQUEST |
 | Field asing `tenant_id`, `subject_id`, `role`, `permissions`, `authz_version`, `session_id`, `__proto__`, serta kunci bukan UUID | 422 INVALID_SCOPE |
 | Outlet milik keanggotaan lain, keanggotaan orang lain, peran dicabut | 403 SCOPE_DENIED |
-| Kunci lama dengan pilihan berbeda | 409 OPERATION_CONFLICT |
+| Kunci lama dengan pilihan berbeda | 409 OP_CONFLICT |
 | Email dibatalkan verifikasinya saat sesi berjalan | 403 EMAIL_UNVERIFIED |
 | Sesi kedaluwarsa atau sesudah keluar | 401 UNAUTHENTICATED |
 | Rute lab, docs, admin dan rute Better Auth yang tidak dipakai | 404 NOT_FOUND |
-| Dependensi gagal | 503 UNAVAILABLE, retryable |
+| Dependensi gagal | 503 TEMPORARY_UNAVAILABLE, retryable |
 
 Sesi terverifikasi tersedia tanpa keanggotaan. Tenant atau identitas pada query dan header diabaikan. Cookie memakai HttpOnly dan SameSite=Lax, ditambah Secure pada HTTPS. Swagger hanya muncul dengan `SHOW_SPEC=1` dan tidak dapat mengirim permintaan.
 
 `scripts/native-qa.sh` lulus pada salinan dengan port 55433 dan 56380, karena port asli dipakai database ORG lokal. Jalur port asli dijalankan CI.
 
 ### Terbuka
-- **Nama kode galat.** Bentuk galat cocok dengan RC2, tetapi contoh di kontrak memakai `INVALID_REQUEST`, `OP_CONFLICT` dan `TEMPORARY_UNAVAILABLE`, sedangkan API memakai `INVALID_BODY`, `OPERATION_CONFLICT` dan `UNAVAILABLE`. Skema mengizinkan keduanya. Perlu dipilih satu sebelum modul bertambah.
 - Penghitung login ada di memori tiap proses dan per alamat. Bila API dijalankan lebih dari satu proses, pindahkan ke Redis.
 - `pos_scope` dan tabel Better Auth tetap tanpa RLS. Aksesnya dibatasi server dan hak dibaca ulang dari `pos` pada tiap permintaan.
 - `openapi-fetch` bertipe baru dipakai halaman utama. Layar pendaftaran dan pengaturan masih memakai `fetch` biasa. Tinjau di UI-ORG dan UI-IAM.
 - Pengiriman email eksternal belum diuji. UAT-01, UAT-02 dan UAT-56 penuh dibuktikan di FR-IAM.
+
+### Nama kode galat
+Pemilik memutuskan API mengikuti nama di contoh kontrak RC2. Kode khusus yang tidak punya padanan, seperti `ORIGIN_INVALID`, `CSRF_INVALID` dan `INVALID_SCOPE`, tidak berubah.
+
+| Lama | Sekarang |
+|---|---|
+| INVALID_BODY | INVALID_REQUEST |
+| OPERATION_CONFLICT | OP_CONFLICT |
+| VERSION_CONFLICT | VERSION_STALE |
+| UNAVAILABLE | TEMPORARY_UNAVAILABLE |

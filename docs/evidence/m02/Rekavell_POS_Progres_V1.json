@@ -97,7 +97,7 @@
         true,
         true
       ],
-      "notes": "30-12-2026. Matriks penolakan HTTP lulus dan cocok dengan Error RC2. Pembatas login kini aktif bawaan, 503 dapat ditelusuri lewat request_id. Terbuka: nama kode galat, email eksternal. docs/evidence/m02/README.md"
+      "notes": "30-12-2026. Matriks penolakan HTTP lulus dan cocok dengan Error RC2. Pembatas login kini aktif bawaan, 503 dapat ditelusuri lewat request_id. Nama kode galat mengikuti RC2. Terbuka: email eksternal. docs/evidence/m02/README.md"
     }
   }
 }

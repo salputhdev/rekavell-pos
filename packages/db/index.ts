@@ -66,7 +66,7 @@ export function record(
         r.action !== action ||
         r.status !== "committed"
       )
-        throw Error("OPERATION_CONFLICT");
+        throw Error("OP_CONFLICT");
       return r.result;
     }
     const {

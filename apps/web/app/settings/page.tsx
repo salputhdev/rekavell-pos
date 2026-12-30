@@ -35,7 +35,7 @@ const messages: Record<string, string> = {
   INVITATION_INVALID:
     "Periksa email akun dan kode. Jika sudah kedaluwarsa, minta undangan baru.",
   ALREADY_MEMBER: "Akun sudah menjadi anggota usaha ini.",
-  VERSION_CONFLICT: "Peran sudah berubah. Periksa kembali daftar anggota.",
+  VERSION_STALE: "Peran sudah berubah. Periksa kembali daftar anggota.",
   SCOPE_DENIED: "Akses berubah. Pilih ulang usaha dan outlet.",
   INVALID_INPUT: "Periksa kembali isian formulir.",
 };

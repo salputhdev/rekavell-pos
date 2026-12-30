@@ -255,7 +255,7 @@ try {
   assert(
     stale?.status === "rejected" &&
       stale.reason.actual === 409 &&
-      stale.reason.message.includes("VERSION_CONFLICT"),
+      stale.reason.message.includes("VERSION_STALE"),
   );
   const change = ok.value;
   assert.equal(change.authz_version, "2");

@@ -124,7 +124,7 @@ export function create(
         throw new AccessError(
           409,
           previous.claim.request_key === key
-            ? "OPERATION_CONFLICT"
+            ? "OP_CONFLICT"
             : "FIRST_BUSINESS_EXISTS",
         );
       const result = await c.query(
