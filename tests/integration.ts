@@ -120,7 +120,7 @@ try {
     );
   }
   await db.query(
-    'update public.session set "expiresAt"=now() where "userId"=(select id from public."user" where email=$1)',
+    `update public.session set "expiresAt"=now()-interval '1 second' where "userId"=(select id from public."user" where email=$1)`,
     [body.email],
   );
   assert.equal((await fetch(session, { headers: { cookie } })).status, 401);

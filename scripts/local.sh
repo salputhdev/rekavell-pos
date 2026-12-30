@@ -25,7 +25,7 @@ init|test)
     node --import tsx tests/outbox.ts
     node --import tsx tests/reset.ts
     if [[ "${DRILL:-0}" == 1 ]]; then
-      bash scripts/recovery-drill.sh
+      bash scripts/recovery-drill.sh tests/grants-base.txt
       bash scripts/tls-drill.sh
     fi
   fi ;;

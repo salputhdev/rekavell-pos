@@ -41,7 +41,7 @@ pnpm exec playwright install chromium
 bash scripts/native-qa.sh
 ```
 
-Di macOS gunakan `shasum -a 256 -c`. Bila Chromium sudah tersedia, atur CHROME ke path executable. Pemeriksaan tipe sengaja membuat satu TS2322 di file sementara, menghapusnya lalu mewajibkan pemeriksaan bersih. Proses native membuat klaster khusus, menjalankan 38 pemeriksaan DDS di basis terpisah, lalu migrasi, tes HTTP, worker, browser, pemulihan klaster kedua, TLS, pengujian pendaftaran di basis khusus serta IAM dan pemulihan 23 tabel. Kredensial lokal dibangkitkan setiap putaran. Data uji dihapus saat skrip selesai. Untuk bukti visual, ekspor ORG_SHOTS untuk pendaftaran dan SHOTS untuk fondasi ke direktori absolut yang sudah dibuat. Untuk tes objek, gunakan virtualenv kedua dengan ops/requirements.txt lalu jalankan `bash scripts/object-drill.sh`.
+Di macOS gunakan `shasum -a 256 -c`. Bila Chromium sudah tersedia, atur CHROME ke path executable. Pemeriksaan tipe sengaja membuat satu TS2322 di file sementara, menghapusnya lalu mewajibkan pemeriksaan bersih. Proses native membuat klaster khusus, menjalankan 38 pemeriksaan DDS di basis terpisah, lalu migrasi, tes HTTP, worker, browser, pemulihan klaster kedua, TLS, pengujian pendaftaran di basis khusus serta IAM dan pemulihan basis itu ke klaster kedua. Kredensial lokal dibangkitkan setiap putaran. Data uji dihapus saat skrip selesai. Untuk bukti visual, ekspor ORG_SHOTS untuk pendaftaran dan SHOTS untuk fondasi ke direktori absolut yang sudah dibuat. Untuk tes objek, gunakan virtualenv kedua dengan ops/requirements.txt lalu jalankan `bash scripts/object-drill.sh`.
 
 ## Jalur Docker untuk fondasi 0.4.x saja
 
@@ -51,7 +51,7 @@ bash scripts/local.sh test
 bash scripts/restore-local.sh
 ```
 
-Docker Compose v2 dengan --wait dibutuhkan di jalur ini. Tetap sediakan redis-server lokal untuk proses yang dimatikan paksa oleh tes. init membuat .env.localdev dan memerlukan basis kosong. Jalankan test satu kali per lingkungan. restore-local membandingkan dua basis pada server lokal yang sama. Untuk klaster terpisah gunakan jalur native di atas. Template CI terletak di .github/workflows/check.yml. Belum ada eksekusi GitHub.
+Docker Compose v2 dengan --wait dibutuhkan di jalur ini. Tetap sediakan redis-server lokal untuk proses yang dimatikan paksa oleh tes. init membuat .env.localdev dan memerlukan basis kosong. Jalankan test satu kali per lingkungan. restore-local memulihkan basis ke container PostgreSQL terpisah pada port 55439, lalu menghapusnya. Hentikan semua proses penulis lebih dulu. Tambahkan argumen rekavell_org untuk basis pendaftaran. Template CI terletak di .github/workflows/check.yml. Belum ada eksekusi GitHub.
 
 Gunakan dua terminal dengan `bash scripts/local.sh api` dan `bash scripts/local.sh web` untuk layar masuk di http://127.0.0.1:3100. Swagger hanya aktif saat SHOW_SPEC=1 pada port 3101 di /docs. Dokumen memuat kontrak rancangan lengkap. Hanya GET /api/v1/session dan POST /api/v1/session/scope yang terhubung ke RC2 pada mode fondasi. Akun QA dibangkitkan acak oleh tes. Untuk verifikasi akun yang sudah ada, siapkan konfigurasi SMTP privat dan berikan alamat lewat stdin ke `node --import tsx scripts/verify-email.ts` dari proses operator tepercaya.
 

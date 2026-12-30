@@ -372,7 +372,7 @@ try {
   assert.deepEqual(revoked.permissions, []);
   assert.equal(revoked.outlet_id, undefined);
   await db.query(
-    'update public.session set "expiresAt"=now() where "userId"=$1',
+    `update public.session set "expiresAt"=now()-interval '1 second' where "userId"=$1`,
     [me.id],
   );
   await reject(401, "UNAUTHENTICATED", session, { headers: { cookie } });

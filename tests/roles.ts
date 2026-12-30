@@ -8,7 +8,8 @@ import { db, guard, scoped } from "../packages/db/index";
 assert.equal(process.env.FIXTURE_MODE, "isolated");
 for (const key of ["MIGRATION_URL", "DATABASE_URL"]) {
   const u = new URL(process.env[key]!);
-  assert.deepEqual([u.hostname, u.port, u.search], ["127.0.0.1", "55432", ""]);
+  assert.deepEqual([u.hostname, u.search], ["127.0.0.1", ""]);
+  assert(["55432", "55439"].includes(u.port)); // 55439: recovery drill
 }
 const admin = new Client({ connectionString: process.env.MIGRATION_URL });
 await admin.connect();

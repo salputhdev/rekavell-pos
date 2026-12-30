@@ -207,3 +207,39 @@ Respons hilang, worker dan Redis dimatikan paksa, antrean kosong dan sinyal Sock
 - Jam uji hanya berlaku untuk data. Kode aplikasi dan `now()` di database masih memakai waktu nyata. Modul yang bergantung pada waktu, seperti shift dan tutup hari, perlu menerima waktu sebagai masukan.
 - Peran petugas stok dan keuangan pada dokumen UAT belum dibuat, karena hak keduanya belum ditetapkan di `packages/domain/iam.ts`.
 - UAT-03, UAT-06 dan UAT-13 penuh menunggu modul impor, penerimaan dan kasir.
+
+## INI-10A · 30 Desember 2026
+
+Hanya pemulihan lokal dengan data sintetis. Staging, R2 dan pemantauan tetap di INI-10B.
+
+### Celah yang ditutup
+| Celah | Perbaikan |
+|---|---|
+| API dan worker dapat dijalankan pada salinan hasil pemulihan, sehingga dapat mengirim ulang email verifikasi atau event | Salinan ditandai hanya-baca sebelum data masuk, dan `guard()` menolak mulai dengan `DATABASE_READ_ONLY` |
+| Database pendaftaran dan IAM hanya dipulihkan di klaster yang sama, dan 23 tabel yang dibandingkan | Kedua database dipulihkan ke klaster baru dan seluruh isinya dibandingkan |
+| Pemilik, hak, kebijakan RLS dan trigger tidak ikut dibandingkan | Dump lengkap sebelum dan sesudah harus sama persis |
+
+### Hasil (`scripts/recovery-drill.sh`)
+| Pemeriksaan | Fondasi | Pendaftaran dan IAM |
+|---|---|---|
+| Skema, pemilik, hak dan isi tabel | Identik, 147 tabel, 93 baris | Identik, 154 tabel, 279 baris |
+| Isolasi usaha dan hak runtime pada salinan (`tests/roles.ts`) | Lulus, 142 tabel | Lulus, 145 tabel |
+| Penulisan ke salinan | Ditolak | Ditolak |
+| API dan worker dengan konfigurasi lengkap | Menolak mulai | Menolak mulai |
+| Koneksi ke SMTP dan Redis | 0 | 0 |
+| Sandi lama sesudah rotasi | Ditolak | Ditolak |
+| Arsip terpotong | Ditolak | Ditolak |
+| Isi salinan sesudah semua pemeriksaan | Tidak berubah | Tidak berubah |
+
+- Saldo contoh pada salinan cocok: 6 operasi, kas Rp200.000, stok 60 bernilai Rp138.000.
+- `scripts/object-drill.sh` lulus dengan penyimpanan S3 tiruan: pembacaan berizin cocok dan akses anonim ditolak.
+- `scripts/native-qa.sh` lulus pada salinan dengan port 55433 dan 56380: `ini-10a-native.log`. Jalur Docker dengan port asli dijalankan CI untuk kedua database.
+- Dua tes sesi kini memundurkan waktu kedaluwarsa satu detik. Nilai `now()` tepat di batas dapat membuat hasilnya bergantung pada selisih jam.
+
+### Uji atas pengujian
+Latihan menolak enam kerusakan sengaja: penolakan salinan di `guard()` dihapus, salinan tidak ditandai hanya-baca, satu baris berubah, hak DELETE audit bocor, FORCE RLS mati dan sandi tidak dirotasi. Tanpa kerusakan, latihan lulus lagi.
+
+### Terbuka
+- Pembayaran eksternal belum ada di kode, sehingga pemblokirannya belum dapat diuji. Ulangi latihan ini saat FR-QRP menambahkan penyedia.
+- Penulisan dihentikan selama latihan. RPO belum terukur, dan waktu pemulihan data kecil ini bukan bukti RTO.
+- UAT-43, UAT-56 dan UAT-58 penuh menunggu modul terkait dan INI-10B.
