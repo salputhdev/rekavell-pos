@@ -6,3 +6,24 @@
 - Remote origin fetch dan push cocok. Izin akun: admin. GitHub Actions aktif.
 - Branch persiapan `chore/ini-03-baseline` dibuat dari main, baru di clone lokal.
 - **Hambatan:** organisasi memakai paket Free. API proteksi branch dan rulesets menjawab HTTP 403 "Upgrade to GitHub Pro or make this repository public". Proteksi main BELUM aktif. GH-04 dan INI-03 (merge terblokir saat CI merah) belum dapat dipenuhi sampai paket mendukung.
+
+## GH-02 · 30 Desember 2026
+
+- PR fondasi: https://github.com/salputhdev/rekavell-pos/pull/1 · `chore/ini-03-baseline` → `main` · commit 29f4e60 · terbuka, belum di-merge.
+- Isi: 496 berkas paket cocok manifest, ditambah bukti M00/M01. Pemindaian rahasia dan data pribadi tidak menemukan temuan. Tracker HTML memakai versi asli arsip.
+- ORG dan IAM dicatat pada PR sebagai kode warisan lokal.
+- CI Foundation pertama lulus: https://github.com/salputhdev/rekavell-pos/actions/runs/52711634820 (pull_request) dan 52711634262 (push). Nama check: `check`.
+
+## Perubahan visibilitas · 30 Desember 2026
+
+- Pemilik repo memutuskan membuat repo **publik** untuk sementara. Ini menyimpang dari aturan 9 roadmap ("Jangan buka akses publik untuk mengatasi keterbatasan paket").
+- Pemeriksaan sebelum perubahan: tidak ada rahasia, data pelanggan atau penanda dokumen rahasia. Dokumen PRD, SDD, DDS, riset dan roadmap ikut terbuka. Tidak ada berkas lisensi.
+- Dampak: API proteksi branch dan rulesets sekarang tersedia. Aturannya belum dipasang (GH-04). Bila repo kembali privat pada paket Free, proteksi tidak lagi berlaku.
+
+## GH-03 · 30 Desember 2026
+
+- 11 milestone M00–M10 dan 71 issue (#2–#72) dibuat dari data tracker. Setiap issue memuat milestone, prasyarat tertaut, kriteria, langkah, uji acuan dan penanggung jawab (salputh).
+- Label: P0, P1, integrasi, tertahan dan 38 label ID fitur.
+- M00, GH-01 dan GH-02 ditutup dengan rujukan bukti. PR #1 menutup INI-03 (#11) saat di-merge.
+- Template umum: `.github/pull_request_template.md`. Template khusus tersedia di tiap issue yang memakai branch.
+- Pemindaian rahasia dan push protection GitHub diaktifkan.

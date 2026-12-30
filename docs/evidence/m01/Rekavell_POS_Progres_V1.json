@@ -45,6 +45,22 @@
         true
       ],
       "notes": "30-12-2026. https://github.com/salputhdev/rekavell-pos privat, main, remote cocok, branch chore/ini-03-baseline. Hambatan: paket Free, proteksi branch HTTP 403, belum aktif. docs/evidence/m01/README.md"
+    },
+    "GH-02": {
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "notes": "30-12-2026. PR https://github.com/salputhdev/rekavell-pos/pull/1 terbuka, belum merge. Pemindaian rahasia bersih. CI https://github.com/salputhdev/rekavell-pos/actions/runs/52711634820 lulus. docs/evidence/m01/README.md"
+    },
+    "GH-03": {
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "notes": "30-12-2026. 11 milestone, 71 issue #2–#72, label dan template PR. https://github.com/salputhdev/rekavell-pos/issues. docs/evidence/m01/README.md"
     }
   }
 }
