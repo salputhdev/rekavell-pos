@@ -22,6 +22,7 @@ init|test)
     export FIXTURE_MODE=isolated
     node --import tsx tests/roles.ts tests/grants-base.txt
     node --import tsx tests/migrator.ts
+    node --import tsx tests/outbox.ts
     if [[ "${DRILL:-0}" == 1 ]]; then
       bash scripts/recovery-drill.sh
       bash scripts/tls-drill.sh

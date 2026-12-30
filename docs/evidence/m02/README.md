@@ -118,3 +118,33 @@ Pemilik memutuskan API mengikuti nama di contoh kontrak RC2. Kode khusus yang ti
 | OPERATION_CONFLICT | OP_CONFLICT |
 | VERSION_CONFLICT | VERSION_STALE |
 | UNAVAILABLE | TEMPORARY_UNAVAILABLE |
+
+## INI-07 · 30 Desember 2026
+
+Klaim operasi, dokumen, audit dan outbox dalam satu transaksi sudah ada dari impor RC2. `tests/outbox.ts` menguji bebannya di database sendiri.
+
+### Celah yang ditutup
+Worker tidak pernah memakai `attempts`, `next_attempt_at` atau status `dead` saat konsumen gagal. Event gagal dicoba tanpa henti, dan karena worker mengambil 100 event tertua, 100 event gagal menahan semua event sesudahnya. Tes membuktikannya sebelum perbaikan: event sehat tidak terkirim dalam 20 detik.
+
+Sekarang satu siklus gagal (empat percobaan) menunda event mulai 5 detik dan berlipat dua. Sesudah 10 siklus, sekitar 43 menit, event menjadi `dead`. `ops/monitor.sql` menampilkan `deferred` dan `dead`, dan `ops/requeue.sql` mengembalikan event `dead` ke antrean. Gangguan database tidak menghabiskan jatah siklus. Tidak ada migrasi.
+
+### Hasil
+| Skenario | Hasil |
+|---|---|
+| 20 permintaan paralel dengan kunci sama | Satu dokumen, audit dan event, dengan 20 jawaban identik |
+| Dua kunci berbeda | Dua dokumen |
+| Kunci sama dengan dua isi berebut | Satu isi menang, isi lain ditolak OP_CONFLICT |
+| Kunci sama dengan aktor atau aksi lain | OP_CONFLICT |
+| Kunci sama di usaha lain | Tidak terkait |
+| Kegagalan saat dokumen, audit, outbox atau penyelesaian | Tidak ada sisa, dan kunci yang sama berhasil sesudahnya |
+| 10 pengiriman paralel untuk satu event | Satu efek |
+| 100 event gagal lalu pulih | Event sehat tetap terkirim, dan tiap event berefek satu kali |
+| Event `dead` dikembalikan ke antrean | Terkirim satu kali |
+| Rekonsiliasi | Tiap operasi memiliki tepat satu dokumen, audit dan event berkorelasi sama |
+
+Respons hilang, worker dan Redis dimatikan paksa, antrean kosong dan sinyal Socket.IO tetap diuji `tests/resilience.ts`. `scripts/native-qa.sh` lulus pada salinan dengan port 55433 dan 56380: `ini-07-native.log`.
+
+### Terbuka
+- Hanya `document.created` yang memiliki konsumen. Event lain, seperti `tenant.created`, tersimpan sebagai `ready` sampai konsumennya dibangun di FR-AUD.
+- Pencarian transaksi dengan ID asal terbukti di database. Rute `getOperation` menjadi bagian FR-CSH.
+- UAT-08, UAT-15 dan UAT-23 penuh menunggu modul penerimaan, kasir dan QRIS.

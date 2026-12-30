@@ -110,3 +110,20 @@ export function consume(t: string, event: string) {
     return !!receipt.rowCount;
   });
 }
+// A delivery cycle failed. Back off from 5 seconds, doubling each cycle, and
+// park the event as dead after ten cycles (about 43 minutes) for an operator.
+export function defer(t: string, event: string) {
+  return scoped(
+    t,
+    async (c) =>
+      (
+        await c.query(
+          `update pos.outbox set attempts=attempts+1,
+           next_attempt_at=now()+least(5*power(2,attempts::int),3600)*interval '1 second',
+           state=case when attempts>=9 then 'dead' else 'ready' end
+           where id=$1 and state='ready' returning state`,
+          [event],
+        )
+      ).rows[0]?.state as "ready" | "dead" | undefined,
+  );
+}
