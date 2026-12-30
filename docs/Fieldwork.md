@@ -14,6 +14,8 @@ Pemeriksaan rujukan pada halaman 8–9 menemukan 18 kelompok kebutuhan yang meny
 
 **Status INI-02 tetap tertahan.** Profil PR-04 dan batas offline pada halaman 11 tetap berupa contoh. Catat hasil wawancara, perangkat dua outlet, batas yang disetujui dan penanggung jawab penghentian pilot pada lembar yang tersedia. Kajian ini tidak mengubah kontrak RC2 atau persetujuan pilot.
 
+**Usulan nilai** dan lembar wawancara tersedia di [INI-02-Usulan.md](INI-02-Usulan.md). Sel berawalan `Usulan:` di Fieldwork.csv dan Device.csv bukan hasil wawancara atau persetujuan.
+
 ## Agenda verifikasi
 
 | Profil | Kasus yang perlu diperagakan | Bukti yang dicatat |
@@ -22,7 +24,7 @@ Pemeriksaan rujukan pada halaman 8–9 menemukan 18 kelompok kebutuhan yang meny
 | F&B, belum dipilih | Ulangi perubahan pesanan setelah tiket ke dapur, lalu kondisi printer mati. | Stasiun, penanggung jawab, salinan tiket dan pencegahan produksi ganda |
 | Jasa, belum dipilih | Ulangi pemindahan jadwal, penggunaan DP dan serah terima pada pergantian staf. | Identitas bukti, penanganan benturan dan siapa yang menyetujui pengecualian |
 
-Lengkapi Fieldwork.csv untuk setiap wawancara nyata. Catat nama merchant dan narasumber yang menyetujui pencatatan, tanggal, dua outlet, terminal, laci, jaringan, skenario terakhir dan keputusan. Device.csv memisahkan alat simulasi dari alat sasaran. Satu usaha A memakai A1 dan A2 pada outlet A serta T1 pada outlet T. B1 milik usaha B. Alias A3 hanya berlaku pada log PoC lama.
+Lengkapi Fieldwork.csv untuk setiap wawancara nyata. Catat kode merchant dan peran narasumber yang menyetujui pencatatan (identitas asli disimpan di luar repositori publik ini), tanggal, dua outlet, terminal, laci, jaringan, skenario terakhir dan keputusan. Device.csv memisahkan alat simulasi dari alat sasaran. Satu usaha A memakai A1 dan A2 pada outlet A serta T1 pada outlet T. B1 milik usaha B. Alias A3 hanya berlaku pada log PoC lama.
 
 ## Pertanyaan keputusan
 
