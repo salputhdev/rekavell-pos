@@ -1,4 +1,4 @@
-import { fixtures, a, b, uid, isolated } from "./fixtures";
+import { fixtures, base, a, b, isolated } from "./fixtures";
 import assert from "node:assert/strict";
 import { db, scoped, record, consume } from "../packages/db/index";
 import { auth, start } from "../apps/api/server";
@@ -22,26 +22,7 @@ try {
   );
   for (const t of [a, b])
     await scoped(t, async (c) => {
-      await c.query(
-        "insert into pos.tenant(id,name,locale,timezone,profiles,state) values($1,$2,'id','Asia/Jakarta','[]','trial')",
-        [t, t === a ? "Usaha A" : "Usaha B"],
-      );
-      for (const code of t === a ? ["A", "T"] : ["B"]) {
-        const outlet = uid(code === "A" ? 11 : code === "T" ? 12 : 13);
-        await c.query(
-          "insert into pos.outlet(tenant_id,id,code,name,timezone,cutoff) values($1,$2,$3,$3,'Asia/Jakarta','00:00')",
-          [t, outlet, code],
-        );
-        for (const r of code === "A" ? ["A1", "A2"] : [code + "1"])
-          await c.query(
-            "insert into pos.register(tenant_id,outlet_id,code) values($1,$2,$3)",
-            [t, outlet, r],
-          );
-      }
-      await c.query(
-        `with p as (insert into pos.product(tenant_id,code,name,kind) values($1,'001','QA','retail') returning id),v as (insert into pos.variant(tenant_id,product_id,sku,name,base_unit,tracking,offline_allowed) select $1,id,'001','QA','pcs','none',false from p returning id), u as (insert into pos.unit_conversion(tenant_id,variant_id,unit_code,factor) select $1,id,'pcs',1 from v returning id) insert into pos.barcode(tenant_id,unit_conversion_id,code) select $1,id,'0000123' from u`,
-        [t],
-      );
+      await base(c, t);
       assert.deepEqual(
         (
           await c.query(

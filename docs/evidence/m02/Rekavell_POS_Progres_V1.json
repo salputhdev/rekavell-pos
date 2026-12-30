@@ -112,6 +112,13 @@
         true
       ],
       "notes": "30-12-2026. Aset identik Studio 1.9. Empat lebar, dua tema, axe nol pelanggaran, sasaran 44 px. Koneksi putus kini mengunci layar tanpa menghapus isian. Terbuka: data-brand, pembaca layar, perangkat fisik. docs/evidence/m02/README.md"
+    },
+    "INI-09": {
+      "checks": [
+        true,
+        true
+      ],
+      "notes": "30-12-2026. Database per kasus dari template. 4 reset dan 2 build ulang identik baris demi baris di 30 tabel. 24 unit awal, PO 60, 36 dari penerimaan. Terbuka: jam aplikasi, peran stok dan keuangan. docs/evidence/m02/README.md"
     }
   }
 }

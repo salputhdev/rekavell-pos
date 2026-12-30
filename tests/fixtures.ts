@@ -28,25 +28,95 @@ export async function grant(subject: string) {
   }
   return choices;
 }
-const now = "2026-12-28T02:00:00Z";
-async function seed(c: PoolClient, receive: boolean) {
-  let id = 200;
-  async function add(table: string, values: Record<string, unknown>) {
-    // Fixture constants only. No table or column comes from a request.
-    const data = { tenant_id: a, id: uid(id++), created_at: now, ...values };
-    const keys = Object.keys(data);
-    await c.query(
-      "insert into pos." +
-        table +
-        "(" +
-        keys.join(",") +
-        ") values(" +
-        keys.map((_, i) => "$" + (i + 1)).join(",") +
-        ")",
-      Object.values(data),
-    );
-    return data.id;
+// Test clock: 28 December 2026, 09.00 WIB. Every seeded row carries it.
+export const now = "2026-12-28T02:00:00Z";
+type Db = Pick<PoolClient, "query">;
+async function insert(
+  c: Db,
+  table: string,
+  values: { id: string } & Record<string, unknown>,
+) {
+  // Fixture constants only. No table or column comes from a request.
+  const data = { created_at: now, ...values };
+  const keys = Object.keys(data);
+  await c.query(
+    `insert into pos.${table}(${keys.join(",")}) values(${keys.map((_, i) => "$" + (i + 1)).join(",")})`,
+    Object.values(data),
+  );
+  return values.id;
+}
+// Outlets and registers from the PRD. The lab prototype called T1 "A3".
+export const labRegisters = { A3: "T1" };
+const shops = [
+  { tenant: a, name: "Usaha A", outlets: { A: ["A1", "A2"], T: ["T1"] } },
+  { tenant: b, name: "Usaha B", outlets: { B: ["B1"] } },
+];
+const outletIds: Record<string, number> = { A: 11, T: 12, B: 13 };
+const registerIds: Record<string, number> = { A1: 21, A2: 22, T1: 23, B1: 24 };
+// Two businesses that deliberately share product, SKU and barcode.
+export async function base(c: Db, tenant: string) {
+  const shop = shops.find((x) => x.tenant === tenant)!;
+  const own = { tenant_id: tenant };
+  await insert(c, "tenant", {
+    id: tenant,
+    name: shop.name,
+    locale: "id",
+    timezone: "Asia/Jakarta",
+    profiles: "[]",
+    state: "trial",
+  });
+  for (const [code, registers] of Object.entries(shop.outlets)) {
+    const outlet_id = await insert(c, "outlet", {
+      ...own,
+      id: uid(outletIds[code]),
+      code,
+      name: code,
+      timezone: "Asia/Jakarta",
+      cutoff: "00:00",
+    });
+    for (const register of registers)
+      await insert(c, "register", {
+        ...own,
+        id: uid(registerIds[register]),
+        outlet_id,
+        code: register,
+      });
   }
+  const product_id = await insert(c, "product", {
+    ...own,
+    id: uid(31),
+    code: "P01",
+    name: "Pulpen biru",
+    kind: "retail",
+  });
+  const variant_id = await insert(c, "variant", {
+    ...own,
+    id: uid(32),
+    product_id,
+    sku: "001",
+    name: "Pulpen biru",
+    base_unit: "pcs",
+    tracking: "none",
+    offline_allowed: false,
+  });
+  const unit_conversion_id = await insert(c, "unit_conversion", {
+    ...own,
+    id: uid(33),
+    variant_id,
+    unit_code: "pcs",
+    factor: 1,
+  });
+  await insert(c, "barcode", {
+    ...own,
+    id: uid(34),
+    unit_conversion_id,
+    code: "0000123",
+  });
+}
+export async function seed(c: Db, receive: boolean) {
+  let id = 200;
+  const add = (table: string, values: Record<string, unknown>) =>
+    insert(c, table, { tenant_id: a, id: uid(id++), ...values });
   const {
     rows: [{ outlet_id, register_id, variant_id }],
   } = await c.query(
@@ -79,10 +149,7 @@ async function seed(c: PoolClient, receive: boolean) {
     factor: 12,
   });
   await add("barcode", { unit_conversion_id, code: "PB12" });
-  await c.query(
-    "insert into pos.barcode(tenant_id,unit_conversion_id,code) select $1,id,'PB1' from pos.unit_conversion where unit_code='pcs'",
-    [a],
-  );
+  await add("barcode", { unit_conversion_id: uid(33), code: "PB1" });
   const location_id = await add("stock_location", {
     outlet_id,
     code: "S",
