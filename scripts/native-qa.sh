@@ -39,23 +39,8 @@ node --import tsx tests/migrator.ts
 node --import tsx tests/outbox.ts
 node --import tsx tests/reset.ts
 PGPASSWORD="$pass" psql -X -U pos_runtime -d qa -v ON_ERROR_STOP=1 -v tenant=80000000-0000-4000-a000-000000000001 -f ops/monitor.sql
-bash scripts/recovery-drill.sh
+bash scripts/recovery-drill.sh tests/grants-base.txt
 bash scripts/tls-drill.sh
 PGPASSWORD="$PGPASSWORD" createdb rekavell_org
 MIGRATION_URL="${MIGRATION_URL%/*}/rekavell_org" DATABASE_URL="${DATABASE_URL%/*}/rekavell_org" bash scripts/test-org.sh
-# Snapshot the completed onboarding tests with no writers, including audit + outbox.
-export PGPASSWORD
-org_snapshot(){
-  local table
-  for table in public.pos_first_business pos.tenant pos.outlet pos.membership pos.role_assignment pos.onboarding_step pos.audit_event pos.operation pos.outbox pos.sales_order pos.receipt pos.payment pos.stock_move pos.cash_move pos.session_revocation pos.staff_invitation pos.active_handle pos.report_job pos.file_grant pos.iam_file public.pos_staff_index public.pos_factor public.pos_stepup;do
-    printf '%s\n' "$table"
-    psql -XqAt -v ON_ERROR_STOP=1 -d "$1" -c "SELECT to_jsonb(r)::text FROM $table r ORDER BY 1"
-  done
-}
-org_snapshot rekavell_org >"$tmp/org-before"
-pg_dump -Fc -f "$tmp/org.dump" rekavell_org
-createdb qa_org_restore
-pg_restore --exit-on-error -d qa_org_restore "$tmp/org.dump"
-org_snapshot qa_org_restore >"$tmp/org-after"
-cmp "$tmp/org-before" "$tmp/org-after"
-echo "PASS ORG local restore to a different database, 23 tables identical"
+MIGRATION_URL="${MIGRATION_URL%/*}/rekavell_org" DATABASE_URL="${DATABASE_URL%/*}/rekavell_org" bash scripts/recovery-drill.sh tests/grants-org.txt

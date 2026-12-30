@@ -58,6 +58,7 @@ jobs:
             export DATABASE_URL="postgres://pos_runtime:$RUNTIME_PASSWORD@127.0.0.1:55432/rekavell_org"
             bash scripts/test-org.sh
           )
+          bash scripts/restore-local.sh rekavell_org
           python -m venv "$RUNNER_TEMP/obj"
           source "$RUNNER_TEMP/obj/bin/activate"
           pip install -r ops/requirements.txt

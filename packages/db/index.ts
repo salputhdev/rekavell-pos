@@ -12,7 +12,7 @@ export async function guard() {
   const {
     rows: [r],
   } = await db.query(
-    "select rolname,rolsuper,rolbypassrls,rolcreatedb,rolcreaterole,pg_has_role((select nspowner from pg_namespace where nspname='pos'), 'MEMBER') dummy from pg_roles where rolname=current_user",
+    "select rolname,rolsuper,rolbypassrls,rolcreatedb,rolcreaterole,pg_has_role((select nspowner from pg_namespace where nspname='pos'), 'MEMBER') dummy,current_setting('transaction_read_only')='on' read_only from pg_roles where rolname=current_user",
   );
   if (
     r.rolname !== "pos_runtime" ||
@@ -23,6 +23,9 @@ export async function guard() {
     r.dummy
   )
     throw Error("Runtime privileges");
+  // Restored copies and standbys are read only. Resending a verification email
+  // needs no write, so refuse to start instead of relying on failed writes.
+  if (r.read_only) throw Error("DATABASE_READ_ONLY");
 }
 export async function scoped<T>(
   tenant: string,

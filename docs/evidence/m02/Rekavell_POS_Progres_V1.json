@@ -119,6 +119,13 @@
         true
       ],
       "notes": "30-12-2026. Database per kasus dari template. 4 reset dan 2 build ulang identik baris demi baris di 30 tabel. 24 unit awal, PO 60, 36 dari penerimaan. Terbuka: jam aplikasi, peran stok dan keuangan. docs/evidence/m02/README.md"
+    },
+    "INI-10": {
+      "checks": [
+        true,
+        true
+      ],
+      "notes": "30-12-2026. Dua database dipulihkan ke klaster terpisah, dump lengkap identik. Isolasi, hak dan rotasi sandi lulus. API dan worker menolak salinan, 0 kontak SMTP dan Redis. Terbuka: INI-10B, RPO, pembayaran. docs/evidence/m02/README.md"
     }
   }
 }
