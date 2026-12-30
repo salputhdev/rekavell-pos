@@ -1,0 +1,81 @@
+# INI-02 · Usulan nilai dan lembar wawancara
+
+30 Desember 2026. **Status INI-02 tetap tertahan.** Belum ada wawancara, merchant, alat fisik, atau persetujuan. Semua nilai di bawah adalah usulan untuk dikonfirmasi. Ketiga profil dan mode offline tetap tertutup.
+
+## Usulan nilai
+
+| Hal | Usulan | Asal |
+|---|---|---|
+| Profil pertama | Ritel, 04 Alat tulis | PRD bab 08. Data uji PB12 dan PB1 sudah memakai alur ini. Sampai sekarang hanya contoh. |
+| Profil F&B | 17 Coffee shop | Pilihan penyusun. Mencakup resep dan tiket dapur (MNU, KIT). |
+| Profil jasa | 31 Barbershop | Pilihan penyusun. Memakai BKG dan COM, tanpa penerimaan pekerjaan (`createJob`) yang masih ditunda di RC2. |
+| Lama offline | 120 menit sejak verifikasi | PRD bab 28, SDD V43 |
+| Batas per terminal | 100 struk atau Rp5.000.000 per shift, mana yang lebih dulu | PRD bab 28, SDD V43 |
+| Batas per nota | Rp500.000 | Pilihan penyusun. Tidak ada angka di PRD atau SDD. |
+| Jatah per SKU | Total semua terminal paling banyak 70% stok bebas | Pilihan penyusun, diturunkan dari contoh PRD bab 28 (4 dan 3 dari 10 unit) |
+| Barang berisiko | Jatah 0 | Pilihan penyusun. SDD V43 hanya meminta pembatasan. |
+| Transaksi offline | Tunai, SKU berjatah, shift aktif. QRIS baru dan refund ditolak. | PRD FR-OFF dan bab 28 |
+| Offline F&B dan jasa | Ditutup | Pilihan penyusun, sampai ada wawancara |
+| PIC penghentian | Pemilik usaha atau kepala toko | Pilihan penyusun. Nama orang belum ada. |
+| PIC rekonsiliasi | Keuangan | Pilihan penyusun, dari persona PRD bab 09. Nama orang belum ada. |
+| Izin beroperasi lagi | PIC penghentian dan PIC rekonsiliasi, dua orang berbeda | Pilihan penyusun, dari prinsip dua pihak SDD V43 |
+| Alat kasir | Windows dengan Chrome atau Edge, printer termal 80 mm, pemindai USB HID, satu laci per kasir | PRD bab 29. Ukuran 80 mm dan USB adalah pilihan penyusun. |
+| Susunan | Dua outlet; dua kasir bersamaan di outlet pertama | PRD, SDD tahap pilot |
+
+Pembatasan per nota dan persentase jatah belum punya kolom khusus di `offline_grant`. Tabel itu menyimpan `receipt_limit` dan `amount_limit`; jatah unit ada di `grant_line.issued`. Jika batas per nota disetujui, tempat penyimpanannya diputuskan sebelum FR-OFF.
+
+## Lembar wawancara
+
+Salin satu kali per merchant. Minta izin sebelum merekam atau memotret. Pisahkan jawaban langsung, pengamatan, dan kesimpulan Anda.
+
+**Repositori ini publik.** Tulis kode merchant seperti R-01, F-01, atau J-01. Simpan nama usaha, nama orang, nomor telepon, foto, dan rekaman di luar repositori.
+
+### Umum
+
+1. Kode merchant, peran narasumber, tanggal, dan izin mencatat:
+2. Jenis usaha, jumlah outlet, dan jumlah kasir per outlet:
+3. Kisaran transaksi per hari dan jam ramai:
+4. Cara bayar yang diterima dan aplikasi yang dipakai sekarang:
+5. Ceritakan cara membuka dan menutup kas kemarin:
+
+### Selisih terakhir
+
+6. Kapan uang atau stok terakhir tidak cocok, dan berapa besarnya:
+7. Minta kasir mengulang langkahnya. Catat urutannya:
+8. Siapa yang menemukan, memeriksa, dan menyetujui koreksinya:
+
+### Internet atau printer mati
+
+9. Kapan terakhir terjadi, berapa lama, dan apa yang dilakukan:
+10. Transaksi apa yang boleh diterima saat internet putus:
+11. Apakah 120 menit, 100 struk, Rp5.000.000 per shift, dan Rp500.000 per nota masuk akal? Tulis angka pilihan merchant:
+12. Barang apa yang tidak boleh dijual saat internet putus:
+
+### Khusus kategori
+
+- **Ritel:** pindai satu kotak dan dua satuan. Apa yang terjadi jika dua kasir menjual unit terakhir?
+- **F&B:** ulangi pesanan yang berubah setelah tiket masuk dapur, lalu saat printer mati.
+- **Jasa:** ulangi pindah jadwal, pemakaian uang muka, dan serah terima antarstaf. Apakah tanda terima pekerjaan diperlukan?
+
+### Alat, per kasir
+
+| Outlet | Kasir | Komputer atau tablet | Versi OS | Browser | Printer dan lebar struk | Pemindai | Laci | Internet |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | | | | | | | |
+| 1 | 2 | | | | | | | |
+| 2 | 1 | | | | | | | |
+
+### Keputusan
+
+13. Siapa yang boleh menghentikan uji coba, dan siapa penggantinya:
+14. Siapa yang mencocokkan uang dan stok sesudah gangguan:
+15. Siapa yang mengizinkan operasi dilanjutkan:
+16. Fitur tambahan yang wajib ada:
+17. Disetujui, disetujui dengan perubahan, atau ditolak, beserta tanggalnya:
+
+## Syarat menutup INI-02
+
+- Tiga wawancara nyata: ritel, F&B, dan jasa.
+- Satu merchant ritel dengan dua outlet dan daftar alat sebenarnya.
+- Batas offline dan nama PIC disetujui. Awalan `Usulan:` di CSV diganti nilai yang disetujui.
+- UAT-16, UAT-44, dan UAT-49 dijalankan pada alat sebenarnya saat fiturnya tersedia.
