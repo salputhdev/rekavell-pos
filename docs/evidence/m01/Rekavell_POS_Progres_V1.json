@@ -69,6 +69,14 @@
         true
       ],
       "notes": "30-12-2026. Proteksi main aktif termasuk admin: PR wajib, check wajib, branch mutakhir, diskusi selesai, tanpa force push dan hapus. Push langsung terbukti ditolak. Squash merge saja. docs/evidence/m01/README.md"
+    },
+    "INI-03": {
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "notes": "30-12-2026. PR https://github.com/salputhdev/rekavell-pos/pull/1 di-merge sebagai 2fc898e. CI merah TS2322 run 52717690368, merge BLOCKED. Pulih run 52717963911. CI main run 52718610782 lulus. Checkout bersih macOS lulus termasuk native-qa. docs/evidence/m01/README.md"
     }
   }
 }

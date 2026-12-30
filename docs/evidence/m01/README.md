@@ -42,5 +42,8 @@
 - PR fondasi: https://github.com/salputhdev/rekavell-pos/pull/1
 - **Run gagal yang disengaja:** commit a0fd6fc menambah `tests/ci-negative.ts` berisi satu galat tipe tanpa menyentuh data. Lint dan validasi lulus, lalu `check` gagal dengan TS2322: https://github.com/salputhdev/rekavell-pos/actions/runs/52717690368
 - **Merge terblokir:** pada commit itu GitHub melaporkan `mergeStateStatus: BLOCKED` dengan `check: FAILURE`. Proteksi `main` tetap mewajibkan `check`, termasuk untuk admin.
-- Galat dihapus pada commit berikutnya. Run pemulihan, hasil merge, CI `main` dan checkout bersih dicatat di PR #1 dan issue #11.
+- **Run pemulihan:** galat dihapus pada commit b0cb5d1, `check` lulus dan status merge `CLEAN`: https://github.com/salputhdev/rekavell-pos/actions/runs/52717963911
+- **Merge:** self-review dicatat di PR #1. Squash merge ke `main` sebagai 2fc898e, branch `chore/ini-03-baseline` terhapus.
+- **CI final di `main`:** lulus di runner GitHub Ubuntu dari checkout bersih: https://github.com/salputhdev/rekavell-pos/actions/runs/52718610782
+- **Checkout bersih di macOS:** clone baru `main` 2fc898e. BASELINE, Design, kontrak, lockfile beku, generator tanpa perubahan, lint, validasi, probe tipe, tes, build dan `scripts/native-qa.sh` semuanya exit 0. Uji native memakai `CURL_HOME` berisi `ipv4` seperti pada M00. Mac ini mesin yang sama dengan M00; lingkungan kedua adalah runner GitHub.
 - **Aset:** pemilik menyatakan aset Rekavell (`rv.css`, `mark.png`) aman dipublikasikan. `icons.css` memuat 246 ikon Lucide berlisensi ISC, sebagian dari Feather berlisensi MIT. Teks lisensinya ditambahkan di `THIRD_PARTY_NOTICES.md`.
