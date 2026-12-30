@@ -19,8 +19,10 @@ init|test)
     file=$(mktemp)
     trap 'rm -f "$file"' EXIT
     bash tests/full.sh "$file"
+    export FIXTURE_MODE=isolated
+    node --import tsx tests/roles.ts tests/grants-base.txt
+    node --import tsx tests/migrator.ts
     if [[ "${DRILL:-0}" == 1 ]]; then
-      export FIXTURE_MODE=isolated
       bash scripts/recovery-drill.sh
       bash scripts/tls-drill.sh
     fi

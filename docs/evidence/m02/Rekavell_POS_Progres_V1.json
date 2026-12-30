@@ -84,6 +84,13 @@
         true
       ],
       "notes": "30-12-2026. 100 keputusan cocok, 39 acuan ada di SDD, 84 operasi aktif, satu payOrder. verify_contract dan generator lulus. CI kini memeriksa rc2/files.sha256. Validasi statis, UAT-11/15/23 menunggu modul. docs/evidence/m02/README.md"
+    },
+    "INI-05": {
+      "checks": [
+        true,
+        true
+      ],
+      "notes": "30-12-2026. 38 DDS lulus dan kini di CI. 142 tabel diuji dengan pos_runtime asli, hak runtime dikunci, migrator tanpa superuser terbukti. Terbuka: hak alokasi dana sebelum FR-CSH. docs/evidence/m02/README.md"
     }
   }
 }

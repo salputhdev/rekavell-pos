@@ -34,6 +34,8 @@ grep -q EMPTY_DATABASE_REQUIRED "$tmp/reject"
 echo "PASS migration refused non-empty database"
 export -n PGPASSWORD
 bash tests/full.sh "$tmp/snapshot"
+node --import tsx tests/roles.ts tests/grants-base.txt
+node --import tsx tests/migrator.ts
 PGPASSWORD="$pass" psql -X -U pos_runtime -d qa -v ON_ERROR_STOP=1 -v tenant=80000000-0000-4000-a000-000000000001 -f ops/monitor.sql
 bash scripts/recovery-drill.sh
 bash scripts/tls-drill.sh
