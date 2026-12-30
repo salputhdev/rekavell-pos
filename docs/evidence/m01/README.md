@@ -36,3 +36,11 @@
 - Repo hanya mengizinkan squash merge dan menghapus branch setelah merge.
 - Uji: push commit kosong langsung ke `main` dengan akun admin ditolak GitHub, `main` tidak berubah.
 - `MANIFEST.sha256` tetap merekam paket asli. `check.yml` berbeda dari manifest mulai perubahan ini.
+
+## INI-03 · 30 Desember 2026
+
+- PR fondasi: https://github.com/salputhdev/rekavell-pos/pull/1
+- **Run gagal yang disengaja:** commit a0fd6fc menambah `tests/ci-negative.ts` berisi satu galat tipe tanpa menyentuh data. Lint dan validasi lulus, lalu `check` gagal dengan TS2322: https://github.com/salputhdev/rekavell-pos/actions/runs/52717690368
+- **Merge terblokir:** pada commit itu GitHub melaporkan `mergeStateStatus: BLOCKED` dengan `check: FAILURE`. Proteksi `main` tetap mewajibkan `check`, termasuk untuk admin.
+- Galat dihapus pada commit berikutnya. Run pemulihan, hasil merge, CI `main` dan checkout bersih dicatat di PR #1 dan issue #11.
+- **Aset:** pemilik menyatakan aset Rekavell (`rv.css`, `mark.png`) aman dipublikasikan. `icons.css` memuat 246 ikon Lucide berlisensi ISC, sebagian dari Feather berlisensi MIT. Teks lisensinya ditambahkan di `THIRD_PARTY_NOTICES.md`.
