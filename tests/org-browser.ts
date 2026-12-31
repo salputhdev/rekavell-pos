@@ -8,6 +8,17 @@ import { db, scoped } from "../packages/db/index";
 import { localOrg } from "../packages/db/local";
 import { mkdirSync } from "node:fs";
 assert(localOrg(process.env.DATABASE_URL!));
+const rows = (tenant: string) =>
+  scoped(tenant, async (c) => {
+    const tables = await c.query<{ name: string }>(
+      "select tablename name from pg_tables where schemaname='pos' order by 1",
+    );
+    assert(tables.rowCount! > 140);
+    const count: Record<string, number> = {};
+    for (const { name } of tables.rows)
+      count[name] = (await c.query(`select 1 from pos."${name}"`)).rowCount!;
+    return count;
+  });
 const sink = await inbox();
 const app = await start();
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
@@ -15,11 +26,12 @@ const shots = process.env.ORG_SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
 try {
   for (const width of [360, 768, 1024, 1440]) {
-    const page = await browser.newPage({
+    const context = await browser.newContext({
       viewport: { width, height: width === 360 ? 800 : 900 },
       hasTouch: true,
       colorScheme: "light",
     });
+    const page = await context.newPage();
     page.setDefaultTimeout(8500);
     const btn = (name: string) =>
       page.getByRole("button", { name, exact: true });
@@ -70,31 +82,73 @@ try {
     const action = btn("Buat usaha");
     const size = await action.boundingBox();
     assert(size && size.height >= 44);
-    let count = 0;
+    const keys: string[] = [];
     let tenant = "";
     await page.route("**/api/v1/tenants", async (route) => {
-      count++;
+      keys.push(route.request().headers()["idempotency-key"]);
+      // 1024: the first attempt never reaches the service.
+      if (width === 1024 && keys.length === 1)
+        return route.fulfill({ status: 503, json: {} });
       const response = await route.fetch();
-      if (response.status() !== 201)
-        throw Error("Tenant response " + response.status());
-      tenant = (await response.json()).tenant_id;
-      if (width === 360) return route.abort("failed");
+      if (width === 768 && keys.length === 2)
+        assert.equal(response.status(), 409);
+      else {
+        assert.equal(response.status(), 201);
+        tenant = (await response.json()).tenant_id;
+      }
+      if (width < 1024 && keys.length === 1) return route.abort("failed");
       return route.fulfill({ response });
     });
+    const alert = page.locator(".org-message[role=alert]");
+    // 1440: a second tab holds the same form before the business exists.
+    const tab = width === 1440 ? await context.newPage() : null;
+    if (tab) {
+      await tab.goto(process.env.APP_ORIGIN + "/start");
+      await tab.getByLabel("Nama usaha").fill("Kertas Pagi");
+    }
     await action.focus();
     await page.keyboard.press("Enter");
     if (width === 360) {
-      await page.getByRole("alert").waitFor();
+      await alert.waitFor();
       await page.reload();
     }
+    if (width === 768) {
+      await alert.waitFor();
+      await name.fill("Kertas Sore");
+      await action.tap();
+    }
+    if (width === 1024) {
+      await alert.waitFor();
+      assert.equal(await name.inputValue(), "Kertas Pagi");
+      await action.tap();
+    }
     await title("Pilih modul");
-    assert.equal(count, 1);
+    assert.equal(keys.length, [768, 1024].includes(width) ? 2 : 1);
+    if (width === 768) {
+      assert.notEqual(keys[0], keys[1]);
+      await alert.filter({ hasText: "sudah tersimpan" }).waitFor();
+    }
+    if (width === 1024) assert.equal(keys[0], keys[1]);
+    if (tab) {
+      let again = "";
+      await tab.route("**/api/v1/tenants", async (route) => {
+        const response = await route.fetch();
+        assert.equal(response.status(), 201);
+        again = (await response.json()).tenant_id;
+        return route.fulfill({ response });
+      });
+      await tab.getByRole("button", { name: "Buat usaha" }).click();
+      await tab.getByRole("heading", { name: "Pilih modul" }).waitFor();
+      assert.equal(again, tenant);
+      await tab.close();
+    }
     await page.getByRole("checkbox", { name: /Pelanggan/ }).check();
     await shot("modules");
     await btn("Lanjut ke latihan").tap();
     await title("Coba transaksi");
     await page.reload();
     await title("Coba transaksi");
+    const before = await rows(tenant);
     await btn("Tambah Pulpen satu kotak").tap();
     await btn("Tambah Pulpen satuan").tap();
     await btn("Tambah Pulpen satuan").tap();
@@ -102,6 +156,13 @@ try {
     await shot("practice");
     await btn("Selesaikan latihan").click();
     await title("Latihan selesai");
+    // Practice may only record its own completion, in every tenant table.
+    const after = await rows(tenant);
+    assert.deepEqual(after, {
+      ...before,
+      onboarding_step: before.onboarding_step + 1,
+      audit_event: before.audit_event + 1,
+    });
     await page.reload();
     await title("Latihan selesai");
     await shot("complete");
@@ -145,9 +206,14 @@ try {
       "PASS",
       width,
       "signup, SMTP verify, login, keyboard, touch, themes, modules saved, isolated practice, resume, select scope, logout",
-      width === 360 ? "(response aborted after 201)" : "",
+      {
+        360: "(response cut after 201, reloaded)",
+        768: "(response cut after 201, resubmitted with another name)",
+        1024: "(first attempt failed, retried with the same key)",
+        1440: "(second tab submitted the same form)",
+      }[width],
     );
-    await page.close();
+    await context.close();
   }
 } finally {
   await browser.close();

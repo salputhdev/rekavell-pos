@@ -38,33 +38,38 @@ async function account() {
     verification.headers.get("location"),
     origin + "/start?verified=1",
   );
-  const response = await login();
-  assert.equal(response.status, 200);
-  const cookie = response.headers.get("set-cookie")!.split(";")[0];
-  const session = () => fetch(url + "/api/v1/session", { headers: { cookie } });
-  const csrf = (await session()).headers.get("x-csrf-token")!;
-  const send = async (
-    data: unknown,
-    key = uuid(),
-    path = "/tenants",
-    token = csrf,
-  ) => {
-    const r = await fetch(url + "/api/v1" + path, {
-      method: "POST",
-      headers: {
-        origin,
-        cookie,
-        "X-CSRF-Token": token,
-        "Content-Type": "application/json",
-        "Idempotency-Key": key,
-      },
-      body: JSON.stringify(data),
-    });
-    const value = await r.json();
-    if (!r.ok) assert.equal(value.request_id, r.headers.get("x-request-id"));
-    return { status: r.status, value };
-  };
-  return { id: user.id, send, session };
+  // One signed-in browser. A second call gives the same account another session.
+  async function enter() {
+    const response = await login();
+    assert.equal(response.status, 200);
+    const cookie = response.headers.get("set-cookie")!.split(";")[0];
+    const session = () =>
+      fetch(url + "/api/v1/session", { headers: { cookie } });
+    const csrf = (await session()).headers.get("x-csrf-token")!;
+    const send = async (
+      data: unknown,
+      key = uuid(),
+      path = "/tenants",
+      token = csrf,
+    ) => {
+      const r = await fetch(url + "/api/v1" + path, {
+        method: "POST",
+        headers: {
+          origin,
+          cookie,
+          "X-CSRF-Token": token,
+          "Content-Type": "application/json",
+          "Idempotency-Key": key,
+        },
+        body: JSON.stringify(data),
+      });
+      const value = await r.json();
+      if (!r.ok) assert.equal(value.request_id, r.headers.get("x-request-id"));
+      return { status: r.status, value };
+    };
+    return { send, session };
+  }
+  return { id: user.id, enter, ...(await enter()) };
 }
 try {
   const anon = await fetch(url + "/api/v1/tenants", {
@@ -90,6 +95,21 @@ try {
   }
   assert(profile.safeParse(example).success);
   const key = uuid();
+  // An account that loses its verification mid-session cannot activate a business.
+  const verified = (value: boolean) =>
+    admin.query('update public."user" set "emailVerified"=$2 where id=$1', [
+      a.id,
+      value,
+    ]);
+  await verified(false);
+  const held = await a.send(example, key);
+  assert.deepEqual([held.status, held.value.code], [403, "EMAIL_UNVERIFIED"]);
+  assert.equal((await a.session()).status, 403);
+  assert.equal(
+    (await admin.query("select 1 from public.pos_first_business")).rowCount,
+    0,
+  );
+  await verified(true);
   await admin.query(
     `create function public.qa_stop() returns trigger language plpgsql as $$begin raise exception 'test rollback';end$$;create trigger qa_stop before insert on pos.outbox for each row execute function public.qa_stop()`,
   );
@@ -113,21 +133,40 @@ try {
     );
   }
   console.log(
-    "PASS anonymous, unverified, CSRF, 9 invalid inputs. Outbox failure rolled back claim and all 8 business tables.",
+    "PASS anonymous, unverified before and after login, CSRF, 9 invalid inputs. Outbox failure rolled back claim and all 8 business tables.",
   );
-  const replies = await Promise.all([
+  const second = await a.enter();
+  // Hold the first insert until all four requests are inside the database.
+  await admin.query("begin;lock table pos.tenant in share row exclusive mode");
+  const pending = Promise.all([
     a.send(example, key),
-    a.send(example, key),
+    second.send(example, key),
     a.send(example),
-    a.send(example),
+    second.send(example),
   ]);
+  try {
+    for (let i = 0; ; i++) {
+      const { rowCount } = await admin.query(
+        "select distinct pid from pg_locks where not granted",
+      );
+      if (rowCount === 4) break;
+      assert(i < 100, "requests did not overlap");
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  } finally {
+    await admin.query("commit");
+  }
+  const replies = await pending;
   for (const reply of replies) {
     assert.equal(reply.status, 201);
     assert.deepEqual(reply.value, replies[0].value);
   }
   const created = replies[0].value;
   const conflict = await a.send({ ...example, name: "Berubah" }, key);
-  assert.equal(conflict.status, 409);
+  assert.deepEqual(
+    [conflict.status, conflict.value.code],
+    [409, "OP_CONFLICT"],
+  );
   assert.equal((await a.send({ ...example, name: "Berubah" })).status, 409);
   assert.equal(
     (await b.send({ step: "practice" }, uuid(), "/session/onboarding")).status,
@@ -174,7 +213,7 @@ try {
     "organization.setup",
   ]);
   console.log(
-    "PASS 4 concurrent submissions, same and different keys, 1 organization, owner, outlet, audit and event. Separate account reusing same key is isolated.",
+    "PASS 4 concurrent submissions from 2 sessions, same and different keys, 1 organization, owner, outlet, audit and event. Separate account reusing same key is isolated.",
   );
   const step = (v: unknown) => a.send(v, uuid(), "/session/onboarding");
   assert.equal((await step({ step: "practice" })).status, 409);
