@@ -22,6 +22,7 @@ Gunakan Status.md untuk keputusan terbaru. Berkas sumber terdahulu menyimpan riw
 | docs/Review-RC1.csv | Perbandingan 100 operasi, usulan keputusan, pemilik, alternatif, status dan bukti. |
 | docs/G01.json dan docs/Progres-1.1.json | Register keputusan dan data impor backlog. Impor hanya pada salinan baru karena data progres browser dapat tergantikan. |
 | docs/Fieldwork.md, Fieldwork.csv, Device.csv dan Pilot.csv | Wawancara, matriks perangkat dan keputusan yang belum disahkan. |
+| docs/Perangkat.md dan Perangkat-Profil.csv | Standar alat untuk 40 profil dan set uji minimum. Belum diuji pada alat fisik. |
 | docs/Operations.md dan Design.md | Kontrak sesi, pemulihan, batas staging, komponen dan perilaku antarusaha. |
 | docs/evidence/042 | clean.log adalah putaran akhir. previous.log dan recovery-first.log merupakan putaran pengembangan terdahulu. 041.log, initial.log dan install.log adalah audit ulang build awal. dds.log dan poc.log berasal dari tes independen. |
 | docs/Inputs.sha256 dan MANIFEST.sha256 | Sidik arsip masukan dan seluruh file distribusi selain manifest itu sendiri. |

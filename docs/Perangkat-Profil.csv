@@ -1,0 +1,41 @@
+ID,Profil,Kategori,Proses pembeda (PRD bab 08),Terminal,Printer struk,Laci,Pemindai,Timbangan,Printer label,Layar atau printer dapur,Tablet pramusaji,Layar pelanggan,Kamera,Catatan
+PR-01,Minimarket,Ritel,Penjualan cepat per barcode dan promo,Wajib,Wajib,Wajib,Wajib,Opsional,,,,,,
+PR-02,Supermarket,Ritel,Banyak laci dan produk timbang,Wajib,Wajib,Wajib,Wajib,Wajib,,,,,,"Beberapa kasir, masing-masing dengan laci sendiri"
+PR-03,Toko kelontong,Ritel,Pecah dus menjadi unit eceran,Wajib,Wajib,Wajib,Wajib,,Opsional,,,,,
+PR-04,Alat tulis,Ritel,Harga per kotak dan satuan,Wajib,Wajib,Wajib,Wajib,,Opsional,,,,,
+PR-05,Pakaian,Ritel,Stok per warna dan ukuran,Wajib,Wajib,Wajib,Wajib,,Opsional,,,,,Barcode per varian
+PR-06,Sepatu,Ritel,Penukaran ukuran dan merek,Wajib,Wajib,Wajib,Wajib,,Opsional,,,,,
+PR-07,Kosmetik,Ritel,Lot kedaluwarsa dan penarikan,Wajib,Wajib,Wajib,Wajib,,Opsional,,,,,
+PR-08,Parfum,Ritel,Isi ulang per ml dan resep campuran,Wajib,Wajib,Wajib,Opsional,,,,,,,Isi ulang per ml dicatat sebagai jumlah
+PR-09,Elektronik,Ritel,Serial dan garansi per unit,Wajib,Wajib,Wajib,Wajib,,Opsional,,,,,Pindai nomor seri
+PR-10,Ponsel,Ritel,"IMEI, trade-in dan penilaian unit",Wajib,Wajib,Wajib,Wajib,,Opsional,,,,Opsional,Pindai IMEI
+PR-11,Aksesori,Ritel,Paket hadiah dan label,Wajib,Wajib,Wajib,Wajib,,Wajib,,,,,
+PR-12,Buku,Ritel,Pencarian ISBN dan kategori,Wajib,Wajib,Wajib,Wajib,,,,,,,Pindai ISBN
+PR-13,Bahan bangunan,Ritel,Satuan panjang dan harga proyek,Wajib,Wajib,Wajib,Opsional,,,,,,,Satuan panjang diketik
+PR-14,Furnitur,Ritel,Pesanan khusus dengan uang muka,Wajib,Wajib,Wajib,Opsional,,,,,,,
+PR-15,Mainan,Ritel,Varian dan paket komponen,Wajib,Wajib,Wajib,Wajib,,,,,,,
+PR-16,Restoran,F&B,Pesan per meja dan pisah tagihan,Wajib,Wajib,Wajib,,,,Wajib,Wajib,,,Tablet pramusaji untuk pesan per meja
+PR-17,Coffee shop,F&B,Resep per ukuran dan tambahan shot,Wajib,Wajib,Wajib,,,,Wajib,,Opsional,,
+PR-18,Warung makan,F&B,Mode cepat dan bayar di depan,Wajib,Wajib,Wajib,,,,Opsional,,,,
+PR-19,Rumah makan Padang,F&B,Porsi dan kombinasi lauk,Wajib,Wajib,Wajib,,,,Opsional,,,,
+PR-20,Bakery,F&B,Hasil produksi dan sisa per lot,Wajib,Wajib,Wajib,Opsional,,Opsional,Opsional,,,,
+PR-21,Kedai minuman,F&B,Batas topping dan gula,Wajib,Wajib,Wajib,,,,Wajib,,Opsional,,
+PR-22,Fast food,F&B,Tiket dan nomor panggil,Wajib,Wajib,Wajib,,,,Wajib,,Wajib,,Layar nomor panggil
+PR-23,Food court,F&B,Pisah kios dan rekap bagian penjualan,Wajib,Wajib,Wajib,,,,,,,,"Satu terminal, printer dan laci per kios"
+PR-24,Catering,F&B,"Jumlah, tanggal kirim dan DP",Wajib,Wajib,Wajib,,,,Opsional,,,,
+PR-25,Cloud kitchen,F&B,Sumber order manual dan stasiun,Wajib,Wajib,Wajib,,,,Wajib,,,,Satu layar atau printer per stasiun
+PR-26,Frozen food,F&B,Kemasan dan lot tertua yang layak,Wajib,Wajib,Wajib,Wajib,,Opsional,,,,,
+PR-27,Buah,F&B,Berat desimal dan harga per kg,Wajib,Wajib,Wajib,,Wajib,,,,,,Harga per kg
+PR-28,Steakhouse,F&B,Pilihan kematangan ke dapur,Wajib,Wajib,Wajib,,,,Wajib,Opsional,,,
+PR-29,Franchise minuman,F&B,Resep baku outlet satu bisnis,Wajib,Wajib,Wajib,,,,Opsional,,,,
+PR-30,Kantin,F&B,Paket makan prabayar tertutup,Wajib,Wajib,Wajib,,,,Opsional,,,,
+PR-31,Barbershop,Jasa,Antrean dan komisi barber,Wajib,Wajib,Wajib,,,,,,,,
+PR-32,Salon,Jasa,"Kursi, terapis dan durasi",Wajib,Wajib,Wajib,,,,,,,Opsional,
+PR-33,Laundry,Jasa,"Berat, status dan pengambilan",Wajib,Wajib,Wajib,,Wajib,,,,,Opsional,Berat cucian
+PR-34,Laundry sepatu,Jasa,Foto kondisi awal dan akhir,Wajib,Wajib,Wajib,,,,,,,Wajib,Foto kondisi awal dan akhir
+PR-35,Spa dan pijat,Jasa,"Ruang, waktu dan terapis",Wajib,Wajib,Wajib,,,,,,,,
+PR-36,Studio fotografi,Jasa,"Slot studio, paket dan DP",Wajib,Wajib,Wajib,,,,,,,,
+PR-37,Percetakan,Jasa,Spesifikasi dan persetujuan biaya,Wajib,Wajib,Wajib,,,,,,,Opsional,
+PR-38,Fotokopi,Jasa,Tarif bertingkat per lembar,Wajib,Wajib,Wajib,,,,,,,,
+PR-39,Penjahit,Jasa,"Ukuran, fitting dan revisi",Wajib,Wajib,Wajib,,,,,,,Opsional,
+PR-40,Pet grooming,Jasa,Profil hewan dan riwayat layanan,Wajib,Wajib,Wajib,,,,,,,Opsional,
