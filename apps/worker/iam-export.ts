@@ -22,8 +22,13 @@ export async function publish(t: string, id: string) {
     try {
       await identify(c, p);
     } catch (e) {
-      if (e instanceof AccessError) return null;
-      throw e;
+      if (!(e instanceof AccessError)) throw e;
+      // Signed out or expired: nobody can collect the file, so close the job.
+      await c.query(
+        "update pos.report_job set state='expired' where id=$1 and state='queued'",
+        [id],
+      );
+      return null;
     }
     await c.query("select pg_advisory_xact_lock(hashtextextended($1,0))", [t]);
     const {

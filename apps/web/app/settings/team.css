@@ -148,6 +148,14 @@
   margin-top: 12px;
   border: 1px solid var(--border-default);
 }
+.rv .iam-lock {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.rv .iam-lock p {
+  width: 100%;
+}
 .rv .iam p.iam-alert {
   color: var(--danger-foreground);
 }
