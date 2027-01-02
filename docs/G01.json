@@ -25,7 +25,7 @@
         "Fieldwork.csv",
         "evidence/042/clean.log"
       ],
-      "note": "PR-04 masih contoh. Perlu wawancara ritel, F&B dan jasa, merchant awal, dua outlet, perangkat, batas offline, serta PIC penghentian.",
+      "note": "Pengembangan memakai profil sintetis dari literatur, docs/INI-02-Simulasi.md. Sebelum pilot perlu merchant ritel nyata dengan dua outlet, persetujuan batas offline, nama PIC dan uji alat fisik.",
       "depends": []
     },
     "INI-03": {

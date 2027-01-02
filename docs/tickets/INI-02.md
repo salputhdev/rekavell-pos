@@ -48,3 +48,7 @@ Bukti di bawah docs/ — Fieldwork.md, Device.csv, Fieldwork.csv, evidence/042/c
 ## 30 Desember 2026 · Kajian pendukung
 
 [VAL-001 sampai VAL-009](../sources/00-reference/Rekavell_POS_VAL-001-009_Complete_Research_Validation_v1.0.pdf) telah disertakan. [Catatan pemeriksaan](../Fieldwork.md) membedakan kajian sekunder dari bukti lapangan. INI-02 tetap tertahan.
+
+## 2 Januari 2027 · Keputusan pemilik produk
+
+INI-02 memakai [profil sintetis dari literatur](../INI-02-Simulasi.md) untuk pengembangan. Profil, daftar alat, batas offline ritel dan peran PIC sudah ditetapkan. Ini bukan wawancara. UAT-16, UAT-44 dan UAT-49 dijalankan di INT-04 dan INT-08. Merchant nyata tetap wajib sebelum pilot.

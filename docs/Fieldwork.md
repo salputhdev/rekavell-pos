@@ -1,5 +1,7 @@
 # INI-02 • Catatan persiapan wawancara
 
+**2 Januari 2027.** Pemilik produk memakai [profil sintetis dari literatur](INI-02-Simulasi.md) sebagai dasar pengembangan. Profil itu bukan wawancara. Persetujuan merchant dan uji alat fisik tetap wajib sebelum pilot. Catatan di bawah adalah riwayat sebelum keputusan ini.
+
 **29 Desember 2026.** Pengguna mengonfirmasi bahwa PR-04 Alat tulis masih contoh. Tidak ada persetujuan aktivasi. Ketiga profil tetap ditutup. Batas untuk pengujian internal adalah nol transaksi riil dan tanpa pemberian jatah offline untuk merchant. Jatah 4 dan 3 hanya dipakai dalam PoC terpisah.
 
 ## Kajian pendukung · 30 Desember 2026
