@@ -70,6 +70,7 @@ const subjects: Record<string, string> = {
   "membership.changed": "Peran anggota tim berubah",
   "session.revoked": "Akses sesi anggota dicabut",
   "outlet.archived": "Outlet diarsipkan",
+  "device.blocked": "Terminal kasir dicabut",
   "subscription.ending": "Masa uji coba hampir berakhir",
   "subscription.grace": "Langganan memasuki masa tenggang",
   "subscription.readonly": "Langganan berakhir, usaha hanya bisa dibaca",

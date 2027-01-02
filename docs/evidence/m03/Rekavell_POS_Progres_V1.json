@@ -191,6 +191,19 @@
         false
       ],
       "notes": "02-01-2027. Uji coba 14 hari, tiga paket, tagihan, naik dan turun paket, tenggang dan hanya baca. Dua webhook satu periode. Terbuka: register FR-DEV, shift FR-SHF, struk lama FR-OFF dan FR-CLS, penyedia pembayaran platform. docs/evidence/m03/README.md"
+    },
+    "FR-DEV": {
+      "checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "notes": "02-01-2027. Kode sekali pakai, uji alat, sinkron awal, satu tab penulis, pindah, cabut dengan karantina, arsip. Dua admin satu register terakhir. Terbuka: alat fisik INT-04, pembayaran FR-CSH, shift FR-SHF, berita acara FR-OFF, PIN belum ada di RC2. docs/evidence/m03/README.md"
     }
   }
 }

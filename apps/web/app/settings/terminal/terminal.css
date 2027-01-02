@@ -1,0 +1,52 @@
+.rv .terminal-test {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+.rv .terminal-ticket {
+  justify-self: start;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px dashed var(--border-default);
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  font: 12px/1.45 var(--font-mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.rv .iam .terminal-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.rv .iam .terminal-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--text-link);
+}
+.rv .iam code.terminal-code {
+  display: block;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+.terminal-print {
+  display: none;
+}
+/* Only the ticket reaches the paper. Hidden content would still feed it. */
+@media print {
+  body > :not(.terminal-print) {
+    display: none !important;
+  }
+  .terminal-print {
+    display: block;
+    padding: 3mm 4mm;
+    /* System ink, so a dark theme never prints pale text. */
+    color-scheme: light;
+    color: CanvasText;
+    font: 9pt/1.4 monospace;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}

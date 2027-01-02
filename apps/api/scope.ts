@@ -3,6 +3,7 @@ import { db, scoped } from "../../packages/db/index";
 import { z } from "zod";
 import { audit } from "../../packages/db/audit";
 import type { PoolClient } from "pg";
+import { seen } from "./terminal";
 import type { Choice } from "../../packages/domain";
 type Principal = { subject: string; sid: string };
 type Access = Choice & {
@@ -121,6 +122,7 @@ export async function select(
   input: Omit<Choice, "label">,
   key: string,
   correlation: string,
+  cookie?: string,
 ) {
   const match = (a: Access) =>
     a.membership_id === input.membership_id && a.outlet_id === input.outlet_id;
@@ -148,6 +150,8 @@ export async function select(
         "insert into pos.active_handle(tenant_id,membership_id,session_ref) values($1,$2,$3) on conflict do nothing",
         [tenant, input.membership_id, p.sid],
       );
+    if (process.env.ORG_LOCAL === "1")
+      await seen(c, tenant, cookie, input.membership_id, p.sid);
     const result = { ...input, authz_version: choice.authz_version };
     const insert = await c.query(
       "insert into public.pos_scope(session_id,request_key,tenant_id,membership_id,outlet_id,authz_version) values($1,$2,$3,$4,$5,$6) on conflict do nothing",

@@ -219,3 +219,49 @@ Latihan pemulihan sesekali gagal karena membandingkan urutan baris. PostgreSQL b
 - Enterprise diatur lewat penawaran dan belum bisa diaktifkan dari aplikasi.
 - Batas modul per paket, misalnya komisi di Business, diterapkan bersama modulnya.
 - Arsip langganan dan batas retensi dikerjakan bersama FR-OPS.
+
+## FR-DEV · 2 Januari 2027
+
+Kontrak RC2 dan DDS tidak berubah. `createRegister`, `issuePairToken`, `pairRegister` dan `blockDevice` sekarang aktif. Migrasi lokal `008_terminal_local.sql` menambah tabel `terminal` (waktu aktif dan tab penulis) serta `device_session` (sesi yang pernah dipakai di perangkat), lalu memberi izin `register.manage` kepada manajer dan pemilik yang sudah ada.
+
+### Perilaku
+| Hal | Aturan |
+|---|---|
+| Buat | Terminal dan laci dibuat dalam satu transaksi dan memakai satu slot paket. Nama unik per outlet |
+| Kode | 32 huruf dan angka, sekali pakai, lima menit, hanya untuk terminal dan laci yang dipilih. Kode baru membatalkan kode lama. Database hanya menyimpan digest. Permintaan yang diulang mendapat kode yang sama |
+| Pasangkan | Perangkat dikenali lewat cookie HttpOnly bertanda tangan, terpisah dari akun petugas. Epoch naik setiap pemasangan |
+| Uji alat | Halaman uji 80 atau 58 mm. Browser tidak bisa melihat kertas dan laci, jadi kepala toko menyatakan keduanya benar. Pernyataan dan pelakunya tercatat |
+| Sinkron awal | Data outlet, terminal dan laci ditulis ke IndexedDB, dibaca ulang, lalu dikonfirmasi ke layanan. Satu database per register |
+| Aktifkan | Ditolak `TERMINAL_NOT_READY` sampai uji alat dan sinkron awal selesai |
+| Satu penulis | Satu tab memegang terminal. Tab lain bisa mengambil alih secara sadar, lalu tab lama ditolak `WRITER_LOST` |
+| Pindah | Ditolak `DEVICE_QUARANTINED` beserta jumlahnya bila masih ada shift, jatah atau transaksi yang belum selesai |
+| Cabut | Perangkat berhenti saat itu juga dan sesi yang pernah memakainya berakhir, kecuali sesi pelaku. Jatah berstatus `revoked`, stoknya tetap tertahan. Terminal baru lepas setelah semuanya selesai |
+| Arsip | Terminal tanpa perangkat bisa diarsipkan agar slotnya kembali. Diperlukan saat turun paket |
+
+Manajer mengelola terminal di outletnya, pemilik perlu verifikasi kedua. Kasir hanya melihat perangkat yang sedang dipakai. Rute `GET /iam/registers`, `POST /iam/registers/{id}/archive` dan `POST /iam/terminal/{printer, sync, activate, writer}` adalah perluasan lokal di luar RC2.
+
+### Kriteria penerimaan
+| Kriteria | Pembuktian |
+|---|---|
+| Dua tab pada register sama tidak bisa menerima dua pembayaran | Dua transaksi bersamaan dari dua tab: satu tersimpan. Pengambilalihan menunggu transaksi yang berjalan. Di browser, tab kedua ditolak sampai mengambil alih, lalu tab pertama ditolak |
+| Dua register dengan laci sendiri dapat menjual bersamaan | Kedua transaksi berada di dalam prosesnya pada saat yang sama tanpa saling menunggu |
+| UAT-09 | Shift kedua di laci yang sama dari koneksi lain ditolak indeks database. Dua register membuka shift masing-masing |
+| UAT-51 | Cabut perangkat dengan shift, jatah dan tiga kiriman tertunda. Stok dan jatah tidak berubah, perangkat baru ditolak sampai semuanya selesai |
+| UAT-52 | Manajer dan pemilik berebut register terakhir: satu berhasil, tanpa laci tersisa dan tanpa tagihan baru |
+
+### Uji atas pengujian
+Empat puluh dua kerusakan sengaja di layanan dan lima di halaman, semuanya ditolak. Putaran pertama meloloskan satu: pencabutan yang juga mengakhiri sesi di perangkat lain. Tesnya ditambah.
+
+### Perbaikan ikutan
+Bila jawaban terputus setelah layanan menyimpan, formulirnya bisa sudah hilang dari layar sehingga tidak bisa dikirim ulang. Semua halaman pengaturan sekarang menampilkan tombol **Kirim ulang** dengan kunci operasi yang sama.
+
+### Hasil
+`scripts/native-qa.sh` lulus di salinan dengan port 55433 dan 56380: `fr-dev-native.log`. `CURL_HOME` berisi `ipv4` dipakai lagi karena port 8443 IPv6 milik proyek lain. Contoh layar: `shots/terminal-test.png`, `shots/terminal-held.png`, `shots/terminal-360.png`. Basis tanpa migrasi 008 dinaikkan dua kali berturut-turut: izin bertambah sekali dan hak sesuai.
+
+### Batas
+- Belum ada printer, laci atau pemindai fisik yang diuji. Tes browser mengganti dialog cetak. UAT-44 menunggu katalog di FR-SAL dan alat di INT-04.
+- Pembayaran, shift, jatah dan sinkron belum punya layanan, jadi barisnya sintetis. FR-SHF, FR-SAL dan FR-CSH wajib memanggil `here()` lalu `writing()` dari `apps/api/terminal.ts` di awal setiap transaksi terminal. Tanpa itu dua tab bisa menulis.
+- FR-OFF wajib menahan kiriman dari perangkat yang dicabut dan menyediakan berita acara. Nota pemulihan manual UAT-51 menunggu FR-OFF.
+- Data sinkron awal baru berisi identitas terminal. FR-CAT, FR-PRC dan FR-OFF menambahkan isinya. Kunci penulis saat tanpa jaringan dikerjakan di FR-OFF.
+- PIN tetap ditolak `DEVICE_REQUIRED`. Otorisasi perangkat sudah ada, tetapi RC2 dan DDS belum memuat operasi atau tempat menyimpan PIN.
+- Laci yang tidak dipakai belum bisa diarsipkan atau diganti nama.

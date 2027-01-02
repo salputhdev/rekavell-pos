@@ -49,6 +49,14 @@ const titles: Record<string, string> = {
   "outlet.created": "Outlet dibuat",
   "outlet.activated": "Outlet diaktifkan",
   "outlet.archived": "Outlet diarsipkan",
+  "register.created": "Terminal dibuat",
+  "register.code": "Kode pemasangan dibuat",
+  "register.paired": "Perangkat dipasangkan",
+  "register.archived": "Terminal diarsipkan",
+  "terminal.tested": "Printer dan laci diuji",
+  "terminal.synced": "Sinkron awal selesai",
+  "terminal.activated": "Terminal diaktifkan",
+  "device.blocked": "Perangkat terminal dicabut",
   "audit.read": "Riwayat dibuka",
   "alert.followed": "Pemberitahuan ditindaklanjuti",
   "subscription.ending": "Masa uji coba hampir berakhir",
@@ -67,6 +75,8 @@ const titles: Record<string, string> = {
 const fields: Record<string, string> = {
   roles: "Peran",
   status: "Status",
+  terminal: "Terminal",
+  drawer: "Laci",
   cutoff: "Hari usaha mulai",
   plan: "Paket",
   price: "Harga",
@@ -79,6 +89,9 @@ const words: Record<string, string> = {
   draft: "Belum aktif",
   active: "Aktif",
   archived: "Diarsipkan",
+  setup: "Belum siap",
+  blocked: "Dicabut",
+  quarantined: "Karantina",
   trial: "Uji coba",
   grace: "Masa tenggang",
   readonly: "Hanya baca",
@@ -136,6 +149,12 @@ function Changes({ item }: { item: Item }) {
         <>
           <dt>Email</dt>
           <dd>{item.detail.email}</dd>
+        </>
+      )}
+      {typeof item.detail.terminal === "string" && (
+        <>
+          <dt>Dari terminal</dt>
+          <dd>{item.detail.terminal}</dd>
         </>
       )}
       <dt>ID permintaan</dt>

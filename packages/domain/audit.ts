@@ -5,6 +5,7 @@ export const alerts = [
   "membership.changed",
   "session.revoked",
   "outlet.archived",
+  "device.blocked",
   "subscription.ending",
   "subscription.grace",
   "subscription.readonly",
