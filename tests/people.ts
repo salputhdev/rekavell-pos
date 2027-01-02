@@ -100,6 +100,7 @@ export function people(
         login,
         id: user.id,
         email: body.email,
+        password: body.password,
       };
     }
     return login();

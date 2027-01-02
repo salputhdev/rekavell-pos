@@ -1,7 +1,8 @@
 import "reflect-metadata";
 import { mfaEnabled } from "./factor";
 import { PAY_PATH, iam, iamPath } from "./iam";
-import { made, type Client } from "./terminal";
+import { PIN, PIN_OPEN, byPin, doors, open } from "./pin";
+import { WRITER, made, type Client } from "./terminal";
 import { simulatePayment } from "./payment-sim";
 import { PAYMENT_PATH, paymentRoute } from "./platform-payment";
 import { localOrg } from "../../packages/db/local";
@@ -17,6 +18,8 @@ import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import type { Request, Response, NextFunction } from "express";
 import { betterAuth } from "better-auth";
+import { createAuthEndpoint } from "better-auth/api";
+import { setSessionCookie } from "better-auth/cookies";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -46,7 +49,73 @@ export const auth = betterAuth({
     expiresIn: 900,
   },
   advanced: { cookies: { session_token: { name: "pos_session" } } },
+  plugins: [
+    {
+      id: "pin",
+      endpoints: {
+        // Called from here only, after the PIN was checked. Ends within a day
+        // and with the browser.
+        enterByPin: createAuthEndpoint(
+          "/pin/enter",
+          {
+            method: "POST",
+            body: z.object({ subject: z.string() }),
+            metadata: { SERVER_ONLY: true },
+          },
+          async (ctx) => {
+            const { internalAdapter } = ctx.context;
+            const user = await internalAdapter.findUserById(ctx.body.subject);
+            if (!user) throw new AccessError(403, "PIN_INVALID");
+            const session = await internalAdapter.createSession(user.id, true);
+            await setSessionCookie(ctx, { session, user }, true);
+            return { sid: session.id, token: session.token };
+          },
+        ),
+      },
+    },
+  ],
 });
+async function body(req: Request, limit: number): Promise<unknown> {
+  if (!req.is("application/json"))
+    throw new AccessError(400, "INVALID_REQUEST");
+  let raw = "";
+  req.setEncoding("utf8");
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > limit) throw new AccessError(400, "INVALID_REQUEST");
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new AccessError(400, "INVALID_REQUEST");
+  }
+}
+// The device cookie stands in for a login here: nobody is signed in yet.
+async function pinRoute(req: Request, res: Response) {
+  const cookie = req.get("cookie");
+  if (req.method === "GET") return res.json(await doors(cookie));
+  const headers = fromNodeHeaders(req.headers),
+    data = await body(req, 4096),
+    { internalAdapter } = await auth.$context;
+  const leave = (token: string) => internalAdapter.deleteSession(token);
+  let cookies: string[] = [];
+  const result = await open(data, String(res.get("X-Request-Id")), cookie, {
+    enter: async (subject) => {
+      const r = await auth.api.enterByPin({
+        body: { subject },
+        headers,
+        returnHeaders: true,
+      });
+      cookies = r.headers.getSetCookie();
+      return r.response;
+    },
+    leave,
+  });
+  // Whoever was signed in on this browser before is out.
+  const before = await auth.api.getSession({ headers });
+  if (before) await leave(before.session.token);
+  return res.append("Set-Cookie", cookies).json(result);
+}
 export function csrf(token: string) {
   return createHmac("sha256", secret)
     .update("csrf:" + token)
@@ -116,6 +185,19 @@ export async function start(port = 3101) {
       if (!res.headersSent) error(res, 503, "TEMPORARY_UNAVAILABLE");
     }
   });
+  if (org)
+    for (const [method, path] of [
+      ["get", PIN],
+      ["post", PIN_OPEN],
+    ] as const)
+      router[method]("/api/v1" + path, (req: Request, res: Response) =>
+        pinRoute(req, res).catch((err) => {
+          if (err instanceof AccessError)
+            return error(res, err.status, err.code);
+          failed(req, res, err);
+          return error(res, 503, "TEMPORARY_UNAVAILABLE");
+        }),
+      );
   router.use(
     "/api/v1",
     async (req: Request, res: Response, next: NextFunction) => {
@@ -131,6 +213,15 @@ export async function start(port = 3101) {
         )
           return error(res, 403, "CSRF_INVALID");
         const p = { subject: s.user.id, sid: s.session.id };
+        // A PIN opens the counter. Accounts, teams and devices need the password.
+        const pin = org && (await byPin(p.sid));
+        if (
+          pin &&
+          req.method !== "GET" &&
+          (["/tenants", "/session/onboarding"].includes(req.path) ||
+            (iamPath(req.path, "POST") && req.path !== WRITER))
+        )
+          return error(res, 403, "PASSWORD_REQUIRED");
         const client: Client = {
           cookie: req.get("cookie"),
           agent: req.get("user-agent"),
@@ -162,21 +253,10 @@ export async function start(port = 3101) {
               (["/tenants", "/session/onboarding"].includes(req.path) ||
                 iamPath(req.path, "POST"))))
         ) {
-          if (!req.is("application/json"))
-            return error(res, 400, "INVALID_REQUEST");
-          let raw = "";
-          req.setEncoding("utf8");
-          for await (const chunk of req) {
-            raw += chunk;
-            if (raw.length > (org && iamPath(req.path, "POST") ? 12288 : 4096))
-              return error(res, 400, "INVALID_REQUEST");
-          }
-          let data: unknown;
-          try {
-            data = JSON.parse(raw);
-          } catch {
-            return error(res, 400, "INVALID_REQUEST");
-          }
+          const data = await body(
+            req,
+            org && iamPath(req.path, "POST") ? 12288 : 4096,
+          );
           const requestID = String(res.get("X-Request-Id"));
           if (org && iamPath(req.path, "POST")) {
             const result = await iam(
@@ -209,18 +289,18 @@ export async function start(port = 3101) {
               .json(result);
           }
           if (org && req.path === "/tenants") {
-            const body = profile.safeParse(data),
+            const input = profile.safeParse(data),
               uuid = z.uuid().safeParse(req.get("Idempotency-Key"));
-            if (!uuid.success || !body.success)
+            if (!uuid.success || !input.success)
               return error(res, 422, "INVALID_TENANT");
             return res
               .status(201)
-              .json(await create(p, body.data, uuid.data, requestID));
+              .json(await create(p, input.data, uuid.data, requestID));
           }
           if (org && req.path === "/session/onboarding") {
-            const body = advance.safeParse(data);
-            if (!body.success) return error(res, 422, "INVALID_STEP");
-            return res.json(await finish(p, body.data, requestID));
+            const input = advance.safeParse(data);
+            if (!input.success) return error(res, 422, "INVALID_STEP");
+            return res.json(await finish(p, input.data, requestID));
           }
           const input = selectScope.safeParse(data);
           const key = z.uuid().safeParse(req.get("Idempotency-Key"));
@@ -253,10 +333,13 @@ export async function start(port = 3101) {
             choices,
             ...(org
               ? {
+                  pin,
                   mfa_enabled: await mfaEnabled(p),
                   onboarding:
-                    (await lookup(p, choices.length > 0, selected?.tenant))
-                      ?.progress ?? null,
+                    (pin
+                      ? null
+                      : await lookup(p, choices.length > 0, selected?.tenant)
+                    )?.progress ?? null,
                 }
               : {}),
             ...(selected

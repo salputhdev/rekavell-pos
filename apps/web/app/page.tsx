@@ -12,6 +12,7 @@ import { z } from "zod";
 import Image from "next/image";
 import createClient from "openapi-fetch";
 import type { paths } from "../../../packages/contract/schema";
+import { PinDoor } from "./pin";
 import { Action, Icon } from "./controls";
 const api = createClient<paths>({ baseUrl: "/api/v1" });
 export default function Page() {
@@ -128,6 +129,7 @@ function Session() {
       {message}
     </div>
   );
+  const byPin = !!q.data && "pin" in q.data && q.data.pin === true;
   if (q.data)
     return (
       <>
@@ -153,9 +155,22 @@ function Session() {
               refresh={q.refetch}
             />
           )}
-          {"mfa_enabled" in q.data &&
+          {byPin && (
+            <p>
+              Masuk dengan PIN, hanya untuk kasir. Pengaturan lain memerlukan
+              email dan kata sandi.
+            </p>
+          )}
+          {!byPin &&
+            "mfa_enabled" in q.data &&
             typeof q.data.mfa_enabled === "boolean" && (
-              <a className="btn" data-v="outline" href="/settings">
+              <a
+                className="btn"
+                data-s="lg"
+                data-w="full"
+                data-v="outline"
+                href="/settings"
+              >
                 Tim dan akses
               </a>
             )}
@@ -163,13 +178,25 @@ function Session() {
             ["organization.setup", "document.read"].some((x) =>
               q.data?.permissions.includes(x),
             ) && (
-              <a className="btn" data-v="outline" href="/audit">
+              <a
+                className="btn"
+                data-s="lg"
+                data-w="full"
+                data-v="outline"
+                href="/audit"
+              >
                 Riwayat dan pemberitahuan
               </a>
             )}
           {"mfa_enabled" in q.data &&
             q.data.permissions.includes("organization.setup") && (
-              <a className="btn" data-v="outline" href="/outlets">
+              <a
+                className="btn"
+                data-s="lg"
+                data-w="full"
+                data-v="outline"
+                href="/outlets"
+              >
                 Outlet dan stok
               </a>
             )}
@@ -177,13 +204,25 @@ function Session() {
             ["organization.setup", "checkout.use"].some((x) =>
               q.data?.permissions.includes(x),
             ) && (
-              <a className="btn" data-v="outline" href="/settings/terminal">
+              <a
+                className="btn"
+                data-s="lg"
+                data-w="full"
+                data-v="outline"
+                href="/settings/terminal"
+              >
                 Terminal kasir
               </a>
             )}
           {"mfa_enabled" in q.data &&
             q.data.permissions.includes("organization.setup") && (
-              <a className="btn" data-v="outline" href="/billing">
+              <a
+                className="btn"
+                data-s="lg"
+                data-w="full"
+                data-v="outline"
+                href="/billing"
+              >
                 Paket dan tagihan
               </a>
             )}
@@ -196,7 +235,7 @@ function Session() {
       </>
     );
   return (
-    <>
+    <PinDoor entered={q.refetch}>
       <h1>Masuk</h1>
       <form
         className="col"
@@ -261,6 +300,6 @@ function Session() {
           <Icon name="arrow-right" />
         </Action>
       </form>
-    </>
+    </PinDoor>
   );
 }

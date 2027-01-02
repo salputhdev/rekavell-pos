@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { easyPin } from "../../../../../packages/domain/pin";
 import {
   holdLabels,
   readCode,
@@ -15,6 +16,7 @@ import "../../outlets/outlet.css";
 import "../../billing/billing.css";
 import "./terminal.css";
 type Here = {
+  pin: "none" | "set" | "locked";
   label: string;
   state: "blocked" | "setup" | "active";
   elsewhere: boolean;
@@ -55,6 +57,8 @@ type Book = {
 };
 type Code = { register: string; token: string; expires_at: string };
 type Space = ReturnType<typeof useWorkspace<Book>>;
+const easy =
+  "PIN terlalu mudah ditebak. Jangan pakai angka berurutan atau angka yang sama semua.";
 const messages: Record<string, string> = {
   REGISTER_LIMIT:
     "Batas terminal di paket ini tercapai. Arsipkan terminal yang tidak dipakai atau tingkatkan paket.",
@@ -75,6 +79,9 @@ const messages: Record<string, string> = {
   ALREADY_ACTIVE: "Terminal ini sudah aktif.",
   SNAPSHOT_STALE: "Data terminal baru saja berubah. Ulangi sinkron awal.",
   TERMINAL_NOT_READY: "Selesaikan langkah berikut sebelum mengaktifkan:",
+  PASSWORD_INVALID: "Kata sandi salah. PIN belum disimpan.",
+  PASSWORD_LIMIT: "Terlalu banyak percobaan. Coba lagi dalam lima menit.",
+  PIN_EASY: easy,
 };
 const labels: Record<string, string> = { ...holdLabels, ...stepLabels };
 const groups = (code: string) => code.match(/.{1,4}/g)!.join("-");
@@ -92,6 +99,69 @@ function Reasons({ counts }: { counts: Record<string, number> }) {
         </li>
       ))}
     </ul>
+  );
+}
+function CashierPin({ here, action }: { here: Here; action: Space["action"] }) {
+  const { register } = here.snapshot;
+  const digits = {
+    className: "inp",
+    type: "password",
+    inputMode: "numeric",
+    autoComplete: "off",
+    pattern: "[0-9]{6}",
+    maxLength: 6,
+    title: "6 digit angka",
+    required: true,
+  } as const;
+  return (
+    <section aria-label="PIN kasir">
+      <div className="outlet-name">
+        <h2>PIN kasir</h2>
+        <span className="outlet-state">
+          {{ none: "Belum dibuat", set: "Aktif", locked: "Terkunci" }[here.pin]}
+        </span>
+      </div>
+      <p>
+        {here.pin === "locked"
+          ? "PIN dimatikan setelah sepuluh kali salah. Buat PIN baru untuk memakainya lagi."
+          : `Masuk ke ${register.name} cukup dengan 6 angka. PIN hanya berlaku untuk Anda di perangkat ini.`}
+      </p>
+      <form
+        onSubmit={action(
+          "/iam/pin",
+          (f) => {
+            const pin = String(f.get("pin"));
+            if (pin !== f.get("again")) throw Error("Kedua PIN belum sama.");
+            if (easyPin(pin)) throw Error(easy);
+            return { pin, password: String(f.get("password")) };
+          },
+          `PIN tersimpan. Setelah keluar, masuk lagi di ${register.name} dengan PIN ini.`,
+        )}
+      >
+        <label className="fld">
+          PIN baru, 6 angka
+          <input {...digits} name="pin" />
+        </label>
+        <label className="fld">
+          Ulangi PIN
+          <input {...digits} name="again" />
+        </label>
+        <label className="fld">
+          Kata sandi akun Anda
+          <input
+            className="inp"
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            maxLength={128}
+            required
+          />
+        </label>
+        <Action type="submit">
+          {here.pin === "none" ? "Simpan PIN" : "Ganti PIN"}
+        </Action>
+      </form>
+    </section>
   );
 }
 function PrinterTest({
@@ -607,6 +677,9 @@ export default function Terminals() {
               me={me.current}
               asked={asked}
             />
+            {ready && !s.pin && s.permissions.includes("checkout.use") && (
+              <CashierPin here={here} action={action} />
+            )}
             {book.items && book.quota && (
               <section>
                 <h2>Tambah terminal</h2>

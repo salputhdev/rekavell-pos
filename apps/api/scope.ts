@@ -33,16 +33,33 @@ export async function checked(
       [p.subject, p.sid],
     )
   ).rows;
-  let proof = false;
+  let proof = false,
+    pin: { membership_id: string; outlet_id: string | null } | undefined;
   if (process.env.ORG_LOCAL === "1") {
+    // A login opened by PIN does cashier work where its device stands, for a day.
+    pin = (
+      await c.query(
+        `select s.membership_id,case when s.created_at>now()-interval '24 hours' and d.id is not null then b.outlet_id end outlet_id
+ from public.pos_pin_session s left join pos.device_binding b on b.tenant_id=s.tenant_id and b.device_id=s.device_id and b.unpaired_at is null
+ left join pos.device d on d.tenant_id=b.tenant_id and d.id=b.device_id and d.revoked_at is null where s.session_id=$1`,
+        [p.sid],
+      )
+    ).rows[0];
     await c.query("select set_config('app.subject_id',$1,true)", [p.subject]);
     proof = await elevated(c, p);
   }
   const all = new Map<string, Access>();
   for (const row of rows) {
+    if (
+      pin &&
+      (row.membership_id !== pin.membership_id ||
+        row.outlet_id !== pin.outlet_id)
+    )
+      continue;
     const permissions = z
       .array(z.string().min(1).max(256))
-      .parse(row.permissions);
+      .parse(row.permissions)
+      .filter((x) => !pin || x === "checkout.use");
     if (
       process.env.ORG_LOCAL === "1" &&
       ["owner", "finance", "platform"].includes(row.role_code) &&
@@ -51,7 +68,7 @@ export async function checked(
       permissions.splice(
         0,
         permissions.length,
-        ...(row.role_code === "owner" ? ["organization.setup"] : []),
+        ...(row.role_code === "owner" && !pin ? ["organization.setup"] : []),
       );
     }
     const previous = all.get(row.outlet_id);

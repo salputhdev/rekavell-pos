@@ -11,6 +11,12 @@ pos_runtime pos.device_binding(unpaired_at) UPDATE
 pos_runtime pos.device_cursor INSERT,SELECT
 pos_runtime pos.device_epoch INSERT,SELECT
 pos_runtime pos.device_epoch(closed_at) UPDATE
+pos_runtime pos.device_pin INSERT,SELECT
+pos_runtime pos.device_pin(authz_version) UPDATE
+pos_runtime pos.device_pin(digest) UPDATE
+pos_runtime pos.device_pin(failures) UPDATE
+pos_runtime pos.device_pin(retry_at) UPDATE
+pos_runtime pos.device_pin(set_at) UPDATE
 pos_runtime pos.device_session INSERT,SELECT
 pos_runtime pos.document INSERT,SELECT
 pos_runtime pos.drawer INSERT,SELECT
@@ -80,6 +86,7 @@ pos_runtime public.account DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.pos_factor INSERT,SELECT,UPDATE
 pos_runtime public.pos_first_business INSERT,SELECT
 pos_runtime public.pos_notify_tenant INSERT,SELECT
+pos_runtime public.pos_pin_session INSERT,SELECT
 pos_runtime public.pos_plan SELECT
 pos_runtime public.pos_scope INSERT,SELECT
 pos_runtime public.pos_scope_seq_seq USAGE

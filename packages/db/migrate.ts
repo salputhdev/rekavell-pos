@@ -49,6 +49,8 @@ grant select,insert,update,delete on public."user",public.session,public.account
     await database.query(
       readFileSync("packages/db/008_terminal_local.sql", "utf8"),
     );
+  if (org)
+    await database.query(readFileSync("packages/db/009_pin_local.sql", "utf8"));
   console.log("DDS V1 + Better Auth initialized");
 } finally {
   await database.end();

@@ -21,7 +21,7 @@ case "${1:-start}" in
  stack up -d --wait
  MIGRATION_URL="postgres://postgres:$PG_PASSWORD@127.0.0.1:55432/rekavell_org" pnpm migrate ;;
  upgrade)
- # Adds grants, main locations, the alert index, trial subscriptions and terminals. Existing local data is kept.
+ # Adds grants, main locations, the alert index, trial subscriptions, terminals and cashier PINs. Existing local data is kept.
  stack up -d --wait
  cat packages/db/00[5-9]_*_local.sql | stack exec -T postgres psql -U postgres -Xq -v ON_ERROR_STOP=1 -d rekavell_org ;;
  start)

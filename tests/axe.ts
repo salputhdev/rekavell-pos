@@ -7,7 +7,7 @@ export async function audit(page: Page, label: string) {
   await page.evaluate(axe.source);
   const found: string[] = await page.evaluate(async () => {
     const engine = (window as unknown as { axe: typeof axe }).axe;
-    const { violations } = await engine.run(document, {
+    const { violations, incomplete } = await engine.run(document, {
       runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
     });
     const list = violations.flatMap((v) =>
@@ -16,6 +16,11 @@ export async function audit(page: Page, label: string) {
           `${v.id} ${n.target.join(" ")} ${n.any.map((x) => x.message).join("; ")}`,
       ),
     );
+    // Text in exactly the background colour counts as "maybe hidden" for axe.
+    for (const v of incomplete)
+      for (const n of v.nodes)
+        if (n.any.some((x) => x.data?.messageKey === "equalRatio"))
+          list.push(`${v.id} ${n.target.join(" ")} same colour as background`);
     for (const el of document.querySelectorAll<HTMLElement>(
       "button,select,summary,a.btn,input:not([type=hidden])",
     )) {

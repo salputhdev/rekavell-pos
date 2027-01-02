@@ -51,6 +51,7 @@ import {
   type Client,
   type Here,
 } from "./terminal";
+import { PIN, choose } from "./pin";
 import { sendInvite } from "./mail";
 
 const rolePath = /^\/memberships\/([^/]+)\/roles$/;
@@ -82,7 +83,7 @@ export function iamPath(path: string, method: string) {
         "/invitations/accept",
         "/iam/mfa/enroll",
         "/iam/mfa/verify",
-        "/iam/pin",
+        PIN,
         "/outlets",
         PLAN + "/invoices",
         PLAN + "/next",
@@ -336,7 +337,7 @@ export async function iam(
   read = false,
   client: Client = {},
 ) {
-  if (path === "/iam/pin") throw new AccessError(403, "DEVICE_REQUIRED");
+  if (path === PIN) return choose(p, data, correlation, client.cookie);
   if (path.startsWith("/iam/mfa/")) return factor(p, path, data);
   const token =
     path === "/invitations/accept" ? parse(acceptance, data).token : null;
