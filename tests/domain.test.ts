@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { discount, scopeKey } from "../packages/domain";
+import { redact } from "../packages/domain/audit";
 import type { components } from "../packages/contract/schema";
 import { randomUUID } from "node:crypto";
 test("validasi diskon RC2 dan satu jalur persetujuan", () => {
@@ -29,4 +30,22 @@ test("cache terpisah meski versi hak sama", () => {
     scopeKey("u", "m", "o", "1", []),
   ])
     expect(key).not.toEqual(a);
+});
+
+test("audit menyamarkan kontak dan rahasia di setiap tingkat", () => {
+  expect(
+    redact({
+      email: "nadia@contoh.id",
+      phone: "081234567890",
+      reason: "Selesai shift",
+      before: { price: "3500", pin: "123456" },
+      list: [{ access_token: "abc", role_code: "cashier" }],
+    }),
+  ).toEqual({
+    email: "n***@contoh.id",
+    phone: "***90",
+    reason: "Selesai shift",
+    before: { price: "3500", pin: "[dirahasiakan]" },
+    list: [{ access_token: "[dirahasiakan]", role_code: "cashier" }],
+  });
 });

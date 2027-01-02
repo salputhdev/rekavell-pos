@@ -160,6 +160,14 @@ function Session() {
               </a>
             )}
           {"mfa_enabled" in q.data &&
+            ["organization.setup", "document.read"].some((x) =>
+              q.data?.permissions.includes(x),
+            ) && (
+              <a className="btn" data-v="outline" href="/audit">
+                Riwayat dan pemberitahuan
+              </a>
+            )}
+          {"mfa_enabled" in q.data &&
             q.data.permissions.includes("organization.setup") && (
               <a className="btn" data-v="outline" href="/outlets">
                 Outlet dan stok

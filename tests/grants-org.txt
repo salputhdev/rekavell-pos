@@ -2,6 +2,7 @@ PUBLIC schema public USAGE
 pos_runtime pos.active_handle INSERT,SELECT
 pos_runtime pos.audit_event INSERT,SELECT
 pos_runtime pos.consumer_inbox INSERT,SELECT
+pos_runtime pos.delivery_attempt INSERT,SELECT
 pos_runtime pos.document INSERT,SELECT
 pos_runtime pos.file_grant INSERT,SELECT
 pos_runtime pos.file_grant(revoked_at) UPDATE
@@ -9,6 +10,9 @@ pos_runtime pos.iam_file INSERT,SELECT
 pos_runtime pos.membership INSERT,SELECT
 pos_runtime pos.membership(authz_version) UPDATE
 pos_runtime pos.membership(version) UPDATE
+pos_runtime pos.notification_job INSERT,SELECT
+pos_runtime pos.notification_job(next_attempt_at) UPDATE
+pos_runtime pos.notification_job(state) UPDATE
 pos_runtime pos.onboarding_step INSERT,SELECT
 pos_runtime pos.operation INSERT,SELECT,UPDATE
 pos_runtime pos.outbox INSERT,SELECT,UPDATE
@@ -34,6 +38,7 @@ pos_runtime pos.tenant(version) UPDATE
 pos_runtime public.account DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.pos_factor INSERT,SELECT,UPDATE
 pos_runtime public.pos_first_business INSERT,SELECT
+pos_runtime public.pos_notify_tenant INSERT,SELECT
 pos_runtime public.pos_scope INSERT,SELECT
 pos_runtime public.pos_scope_seq_seq USAGE
 pos_runtime public.pos_staff_index INSERT,SELECT
@@ -42,4 +47,4 @@ pos_runtime public.session DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.user DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.verification DELETE,INSERT,SELECT,UPDATE
 pos_runtime schema pos USAGE
-pos_runtime other pos tables (127) SELECT
+pos_runtime other pos tables (125) SELECT

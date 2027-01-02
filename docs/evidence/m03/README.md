@@ -125,3 +125,40 @@ Hapus `apps/web/.next` bila halaman lama masih tampil setelah build. Cache rute 
 - Alamat outlet belum tersedia karena tidak ada di kontrak maupun DDS. Kode outlet tidak bisa dipilih sendiri. Jam hari usaha belum bisa diubah setelah aktif.
 - Aturan pajak efektif per outlet dikerjakan di FR-TAX.
 - UAT-36 dan UAT-48 baru diuji dari sisi arsip. Tutup hari dan penerimaan transfer menunggu FR-CLS dan FR-TRF. UAT-01 mencakup pemisahan outlet antarusaha.
+
+## FR-AUD · 2 Januari 2027
+
+Kontrak RC2 dan DDS tidak berubah. `readAudit` sekarang aktif. Migrasi lokal `006_audit_local.sql` menambah hak tulis antrean pemberitahuan.
+
+### Perilaku
+| Hal | Aturan |
+|---|---|
+| Rekam | Semua perubahan memakai satu penulis audit dalam transaksi yang sama. Nilai lama dan baru disimpan. Kontak disamarkan, rahasia diganti `[dirahasiakan]` |
+| Beri tahu | Perubahan peran, pencabutan sesi dan arsip outlet. Pemilik menerima semuanya, manajer hanya untuk outletnya |
+| Kirim | Satu pekerjaan per kejadian, kanal dan penerima. Email dicoba enam kali dengan jeda yang makin panjang, lalu bisa dikirim ulang |
+| Kelompokkan | Pemberitahuan sejenis tentang objek yang sama tampil satu baris dengan jumlahnya |
+| Tindak lanjuti | Catatan menutup pemberitahuan untuk semua penerima. Kejadian baru membukanya lagi |
+| Baca | Hanya pemilik terverifikasi. Pembacaan ikut dicatat sekali per login, filter dan sepuluh menit |
+
+Rute `GET /iam/alerts`, `POST /iam/alerts/{id}/follow` dan `POST /iam/deliveries/{id}/resend` adalah perluasan lokal di luar RC2.
+
+### Kriteria penerimaan
+| Kriteria | Pembuktian |
+|---|---|
+| Satu perubahan harga menyimpan dua versi | Satu baris riwayat memuat harga dan versi lama serta baru. Dipanggil langsung dari penulis audit, karena layanan harga belum ada. Perubahan peran dan outlet diuji lewat layanannya |
+| Kirim ulang tidak menggandakan kejadian | Jumlah riwayat, event dan pekerjaan sama sebelum dan sesudah dua kali kirim ulang, di API dan browser |
+| Gagal menyimpan audit membatalkan perubahan | Peran, operasi dan event tidak berubah |
+| Gagal kirim email tidak membatalkan perubahan | Enam kegagalan berturut-turut, perubahan peran tetap tersimpan |
+| UAT-56 untuk pemberitahuan | Hak dicabut setelah kejadian dan sebelum email: email tidak dikirim, penyebab `ACCESS_REVOKED` tersimpan |
+
+### Uji atas pengujian
+Dua puluh kerusakan sengaja di layanan. Sembilan belas ditolak. Satu tidak terlihat karena kunci unik di database menutupinya: penguncian event saat dibagikan. Dua kelemahan tes ditemukan dan diperbaiki: manajer yang keluar dari satu outlet, dan pencarian usaha setelah worker dinyalakan ulang.
+
+### Hasil
+`scripts/native-qa.sh` lulus di salinan dengan port 55433 dan 56380: `fr-aud-native.log`. Contoh layar: `shots/audit-history.png`, `shots/audit-360.png`.
+
+### Batas
+- Perubahan harga lewat layanan diuji lagi di FR-PRC, persetujuan diskon (UAT-11) di FR-DSC. Perangkat pada riwayat menunggu FR-DEV.
+- UAT-02 mencakup perubahan peran dan akses. Harga pokok menunggu modul biaya.
+- Email bersifat minimal sekali kirim. Bila worker mati tepat setelah mengirim, email yang sama dapat terkirim lagi dengan Message-ID yang sama.
+- Pengiriman memakai penerima SMTP lokal. Email eksternal menunggu INI-10B.

@@ -41,6 +41,10 @@ Database lokal yang dibuat sebelum 2 Januari 2027 perlu dinaikkan sekali. Data d
 pnpm run org upgrade
 ```
 
+## Riwayat dan pemberitahuan
+
+Pemilik terverifikasi membuka [Riwayat](http://127.0.0.1:3100/audit) untuk melihat siapa mengubah apa, lengkap dengan nilai lama dan baru. Perubahan peran, pencabutan sesi dan arsip outlet juga muncul sebagai pemberitahuan dan dikirim ke [kotak masuk lokal](http://127.0.0.1:8025). Manajer hanya melihat pemberitahuan outletnya. `pnpm run org start` ikut menjalankan pengirimnya.
+
 ## Hak yang berlaku di build ini
 
 | Peran | Izin di lingkungan lokal |
@@ -72,6 +76,8 @@ Izin kasir adalah penanda otorisasi. Layanan transaksi komersial belum dibuka. A
 | POST /iam/mfa/enroll dan POST /iam/mfa/verify | Perluasan lokal untuk pendaftaran dan pembuktian faktor kedua. |
 | GET dan POST /outlets, POST /outlets/{id}/archive | listOutlets, createOutlet status 201, archiveOutlet status 200. Daftar hanya memuat outlet aktif milik anggota itu. |
 | GET /iam/outlets dan POST /iam/outlets/{id}/activate | Perluasan lokal untuk mengelola draf dan arsip serta mengaktifkan outlet. |
+| GET /audit-events | readAudit. Riwayat usaha aktif untuk pemilik terverifikasi. |
+| GET /iam/alerts, POST /iam/alerts/{id}/follow dan POST /iam/deliveries/{id}/resend | Perluasan lokal untuk pemberitahuan, tindak lanjut dan kirim ulang email. |
 | GET /iam/files/{id} dan POST /iam/pin | Pemeriksaan unduhan lokal dan penolakan PIN tanpa otorisasi perangkat. |
 
 Tiga perubahan utama RC2 dan penerimaan undangan memakai sesi terverifikasi, pemeriksaan Origin, CSRF dan Idempotency-Key. Pemeriksaan skema menggunakan masukan dan respons nyata dari pengujian lokal. Kontrak RC1 asli dan matriks 0.4.2 tetap disimpan sebagai acuan. Keputusan RC2 sudah mencakup 61 usulan. Perluasan lokal di luar daftar itu tidak otomatis masuk RC2.
@@ -93,9 +99,9 @@ Per 2 Januari 2027. Status per tugas mengikuti [issue GitHub](https://github.com
 
 - M00 dan M01 selesai. INI-03 lulus di GitHub CI, termasuk jalur Docker Compose.
 - M02: INI-02 memakai [profil sintetis dari literatur](INI-02-Simulasi.md) untuk pengembangan, atas keputusan pemilik produk. Belum ada wawancara. Merchant ritel nyata dengan dua outlet dan uji [alat](Perangkat.md) fisik tetap wajib sebelum pilot.
-- M03 berjalan atas keputusan pemilik produk. FR-ORG, FR-IAM dan FR-OUT selesai. Bukti ada di [evidence/m03](evidence/m03/README.md).
+- M03 berjalan atas keputusan pemilik produk. FR-ORG, FR-IAM, FR-OUT dan FR-AUD selesai. Bukti ada di [evidence/m03](evidence/m03/README.md).
 - INI-10A lulus lokal. INI-10B ditunda hingga sebelum pilot. VPS, domain staging, email eksternal, R2 privat, alarm serta uji pemulihan staging belum tersedia.
 
-Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya adalah FR-AUD. Belum ada perubahan pada server eksternal.
+Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya adalah FR-BIL. Belum ada perubahan pada server eksternal.
 
 Riwayat pendaftaran ada di `docs/sources/05-history`. Indeks lengkap ada di `docs/Sources.md`. Sumber awal build ini adalah 0.5.0-local.1 dengan SHA-256 `f24e6ef3fcde1e369135c4b2ef076ba47550914fe19268341d68ac4a6fe52f40`.

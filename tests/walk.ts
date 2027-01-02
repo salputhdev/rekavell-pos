@@ -4,6 +4,8 @@ import { randomUUID as uuid } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import { base32 } from "@better-auth/utils/base32";
 import { createOTP } from "@better-auth/utils/otp";
+import assert from "node:assert/strict";
+import { audit } from "./axe";
 import type { inbox } from "./inbox";
 const url = process.env.APP_ORIGIN!;
 export const button = (page: Page, name: string) =>
@@ -71,4 +73,30 @@ export function walk(sink: Awaited<ReturnType<typeof inbox>>) {
     return sink.next();
   }
   return { signup, pick, choose, found, invite };
+}
+// Checks one screen state at four widths, in both themes.
+export function inspector(area: string, folder?: string) {
+  return async (p: Page, name: string) => {
+    const size = p.viewportSize()!;
+    for (const width of [360, 768, 1024, 1440]) {
+      await p.setViewportSize({ width, height: 900 });
+      for (const colorScheme of ["light", "dark"] as const) {
+        await p.emulateMedia({ colorScheme });
+        await wait(400);
+        await audit(p, `${area} ${name} ${width} ${colorScheme}`);
+        if (folder && (width === 360 || width === 1440))
+          await p.screenshot({
+            path: `${folder}/${area}-${name}-${width}-${colorScheme}.png`,
+            fullPage: true,
+          });
+      }
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+    await p.emulateMedia({ colorScheme: "light" });
+    await p.setViewportSize(size);
+  };
 }

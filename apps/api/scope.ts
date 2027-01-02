@@ -1,6 +1,7 @@
 import { elevated, identify } from "./factor";
 import { db, scoped } from "../../packages/db/index";
 import { z } from "zod";
+import { audit } from "../../packages/db/audit";
 import type { PoolClient } from "pg";
 import type { Choice } from "../../packages/domain";
 type Principal = { subject: string; sid: string };
@@ -174,10 +175,14 @@ export async function select(
       )
         return 409;
     } else
-      await c.query(
-        "insert into pos.audit_event(tenant_id,actor_ref,outlet_id,action,occurred_at,redacted,correlation_id) values($1,$2,$3,'session.scope',now(),'{}',$4)",
-        [tenant, p.subject, input.outlet_id, correlation],
-      );
+      await audit(c, {
+        tenant,
+        actor: p.subject,
+        outlet: input.outlet_id,
+        action: "session.scope",
+        aggregate: input.outlet_id,
+        correlation,
+      });
     return result;
   });
 }
