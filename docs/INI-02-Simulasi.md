@@ -2,7 +2,7 @@
 
 2 Januari 2027. **Ini bukan wawancara.** Ketiga usaha, narasumber, angka, tanggal dan kutipannya fiktif. Pemilik produk menyusunnya dari gabungan publikasi dan memutuskan memakainya sebagai dasar pengembangan INI-02.
 
-Kajian yang tersimpan di repositori adalah [VAL-001](sources/00-reference/Rekavell_POS_VAL-001-009_Complete_Research_Validation_v1.0.pdf), berisi 27 publikasi (S01 sampai S27). Hubungan tiap angka di bawah dengan publikasi tertentu belum dicatat, jadi jangan mengutipnya sebagai temuan penelitian.
+Bahan dokumen ini hanya data yang dikirim pemilik produk pada 2 Januari 2027. Daftar publikasinya tidak dilampirkan, jadi jangan mengutip angkanya sebagai temuan penelitian.
 
 ## Boleh dan tidak boleh
 
