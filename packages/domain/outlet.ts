@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { profile } from "./organization";
 // Local policy until FR-BIL writes an entitlement. Archived outlets do not count.
-export const OUTLET_LIMIT = 5;
+export const OUTLET_LIMIT = 10;
 export const createOutlet = z.strictObject({
   name: profile.shape.name,
   timezone: profile.shape.timezone,

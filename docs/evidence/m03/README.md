@@ -88,7 +88,7 @@ Kontrak RC2 dan DDS tidak berubah. `createOutlet`, `listOutlets` dan `archiveOut
 | Draf | Outlet baru tidak bisa dipilih untuk bekerja sebelum diaktifkan. Staf boleh ditugaskan lebih dulu |
 | Aktifkan | Pemilik menetapkan jam mulai hari usaha, sekali |
 | Arsip | Ditolak `OUTLET_BUSY` dengan semua penghalang dan jumlahnya di `details.blockers` dan `details.counts` |
-| Kuota | Mengikuti entitlement `outlets`. Selama FR-BIL belum ada, batasnya 5 outlet yang belum diarsipkan |
+| Kuota | Mengikuti entitlement `outlets`. Selama FR-BIL belum ada, batasnya 10 outlet yang belum diarsipkan, ditetapkan pemilik produk 2 Januari 2027. Contoh layar masih menampilkan batas awal 5 |
 
 Status draf disimpan sebagai revisi di `outlet_policy`, jadi tidak ada kolom baru. Rute `GET /iam/outlets` dan `POST /iam/outlets/{id}/activate` adalah perluasan lokal di luar RC2.
 
