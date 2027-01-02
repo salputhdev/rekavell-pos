@@ -1,6 +1,8 @@
 import "reflect-metadata";
 import { mfaEnabled } from "./factor";
-import { iam, iamPath } from "./iam";
+import { PAY_PATH, iam, iamPath } from "./iam";
+import { simulatePayment } from "./payment-sim";
+import { PAYMENT_PATH, paymentRoute } from "./platform-payment";
 import { localOrg } from "../../packages/db/local";
 import { profile, advance } from "../../packages/domain/organization";
 import { create, lookup, finish, AccessError } from "./organization";
@@ -69,6 +71,13 @@ export async function start(port = 3101) {
     res
       .set("X-Request-Id", randomUUID())
       .set("Cache-Control", "private, no-store");
+    // A provider has no session or origin. Its signature is checked instead.
+    if (org && req.method === "POST" && req.path === PAYMENT_PATH)
+      return void paymentRoute(req, res).catch((err) => {
+        if (err instanceof AccessError) return error(res, err.status, err.code);
+        failed(req, res, err);
+        error(res, 503, "TEMPORARY_UNAVAILABLE");
+      });
     if (!["GET", "HEAD"].includes(req.method) && req.get("origin") !== origin)
       return error(res, 403, "ORIGIN_INVALID");
     next();
@@ -163,9 +172,23 @@ export async function start(port = 3101) {
               req.get("Idempotency-Key"),
               requestID,
             );
+            if (req.path === PAY_PATH)
+              return res.json(
+                await simulatePayment(
+                  result as { reference: string; amount: number },
+                  req.get("Idempotency-Key")!,
+                  req.socket.localPort!,
+                ),
+              );
             return res
               .status(
-                ["/invitations", "/outlets"].includes(req.path) ? 201 : 200,
+                [
+                  "/invitations",
+                  "/outlets",
+                  "/iam/subscription/invoices",
+                ].includes(req.path)
+                  ? 201
+                  : 200,
               )
               .json(result);
           }

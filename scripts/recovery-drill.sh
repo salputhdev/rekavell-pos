@@ -33,8 +33,21 @@ fi
 unset PGUSER
 export PGPASSWORD=$admin
 # Full logical dump: schema, owners, grants, policies, triggers and every row.
-# The \restrict token is random in each dump.
-text(){ sed -E '/^\\(un)?restrict /d'; }
+# The \restrict token is random in each dump. Rows are sorted inside each table:
+# a restore may fill free space left in an earlier page, so order is not data.
+text(){ python3 -I -c '
+import sys
+rows=None
+for line in sys.stdin.buffer:
+    if rows is not None:
+        if line==b"\\.\n":
+            sys.stdout.buffer.writelines(sorted(rows)+[line]);rows=None
+        else: rows.append(line)
+    elif not line.startswith((b"\\restrict ",b"\\unrestrict ")):
+        sys.stdout.buffer.write(line)
+        if line.startswith(b"COPY ") and line.endswith(b"FROM stdin;\n"): rows=[]
+assert rows is None
+'; }
 src pg_dump "$name" | text >"$tmp/before"
 src pg_dump -Fc "$name" >"$tmp/archive"
 start=$(node -p 'Date.now()')

@@ -4,6 +4,9 @@ pos_runtime pos.audit_event INSERT,SELECT
 pos_runtime pos.consumer_inbox INSERT,SELECT
 pos_runtime pos.delivery_attempt INSERT,SELECT
 pos_runtime pos.document INSERT,SELECT
+pos_runtime pos.entitlement INSERT,SELECT
+pos_runtime pos.entitlement(enabled) UPDATE
+pos_runtime pos.entitlement(quota) UPDATE
 pos_runtime pos.file_grant INSERT,SELECT
 pos_runtime pos.file_grant(revoked_at) UPDATE
 pos_runtime pos.iam_file INSERT,SELECT
@@ -21,7 +24,18 @@ pos_runtime pos.outlet(archived_at) UPDATE
 pos_runtime pos.outlet(cutoff) UPDATE
 pos_runtime pos.outlet(version) UPDATE
 pos_runtime pos.outlet_policy INSERT,SELECT
+pos_runtime pos.platform_inbox INSERT,SELECT
+pos_runtime pos.platform_invoice INSERT,SELECT
+pos_runtime pos.platform_invoice(paid_at) UPDATE
+pos_runtime pos.platform_invoice(provider_ref) UPDATE
+pos_runtime pos.platform_invoice(state) UPDATE
+pos_runtime pos.platform_invoice_term INSERT,SELECT
+pos_runtime pos.platform_invoice_term(applied_at) UPDATE
+pos_runtime pos.platform_invoice_term(period_from) UPDATE
+pos_runtime pos.platform_invoice_term(period_to) UPDATE
 pos_runtime pos.projection_cursor INSERT,SELECT,UPDATE
+pos_runtime pos.quota_usage INSERT,SELECT
+pos_runtime pos.quota_usage(used) UPDATE
 pos_runtime pos.report_job(file_key) UPDATE
 pos_runtime pos.report_job(state) UPDATE
 pos_runtime pos.role_assignment INSERT,SELECT
@@ -33,12 +47,20 @@ pos_runtime pos.staff_invitation(cancelled_at) UPDATE
 pos_runtime pos.staff_invitation(consumed_at) UPDATE
 pos_runtime pos.stock_location INSERT,SELECT
 pos_runtime pos.stock_location(archived_at) UPDATE
+pos_runtime pos.subscription INSERT,SELECT
+pos_runtime pos.subscription(change_at) UPDATE
+pos_runtime pos.subscription(ends_at) UPDATE
+pos_runtime pos.subscription(next_plan) UPDATE
+pos_runtime pos.subscription(plan_code) UPDATE
+pos_runtime pos.subscription(starts_at) UPDATE
+pos_runtime pos.subscription(state) UPDATE
 pos_runtime pos.tenant INSERT,SELECT
 pos_runtime pos.tenant(version) UPDATE
 pos_runtime public.account DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.pos_factor INSERT,SELECT,UPDATE
 pos_runtime public.pos_first_business INSERT,SELECT
 pos_runtime public.pos_notify_tenant INSERT,SELECT
+pos_runtime public.pos_plan SELECT
 pos_runtime public.pos_scope INSERT,SELECT
 pos_runtime public.pos_scope_seq_seq USAGE
 pos_runtime public.pos_staff_index INSERT,SELECT
@@ -47,4 +69,4 @@ pos_runtime public.session DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.user DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.verification DELETE,INSERT,SELECT,UPDATE
 pos_runtime schema pos USAGE
-pos_runtime other pos tables (125) SELECT
+pos_runtime other pos tables (121) SELECT

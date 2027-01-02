@@ -3,6 +3,8 @@
 set -euo pipefail
 [[ ${FIXTURE_MODE:-} == isolated && ${MIGRATION_URL:-} == postgres://postgres*@127.0.0.1:55432/rekavell_org && ${DATABASE_URL:-} == postgres://pos_runtime*@127.0.0.1:55432/rekavell_org ]] || exit 2
 export ORG_LOCAL=1 SMTP_HOST=127.0.0.1 SMTP_PORT=25251 SMTP_FROM=verify@example.test
+# Only for this disposable run. Separate from the session secret.
+export PLATFORM_BILLING_SECRET=$(openssl rand -hex 32)
 unset SCOPE_TENANTS ENABLE_LIVE SMTP_PASSWORD SMTP_USER
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -15,6 +17,8 @@ ENABLE_LIVE=1 CONTRACT_SAMPLE="$tmp/outlet" node --import tsx tests/outlet.ts
 python3 scripts/active-contract.py "$tmp/outlet" outlet
 CONTRACT_SAMPLE="$tmp/audit" node --import tsx tests/audit.ts
 python3 scripts/active-contract.py "$tmp/audit" audit
+CONTRACT_SAMPLE="$tmp/billing" node --import tsx tests/billing.ts
+python3 scripts/active-contract.py "$tmp/billing" billing
 node --import tsx tests/roles.ts tests/grants-org.txt
 admin=$MIGRATION_URL
 unset MIGRATION_URL PG_PASSWORD PGPASSWORD RUNTIME_PASSWORD
@@ -30,3 +34,4 @@ node --import tsx tests/org-browser.ts
 MIGRATION_URL="$admin" node --import tsx tests/iam-browser.ts
 MIGRATION_URL="$admin" node --import tsx tests/outlet-browser.ts
 MIGRATION_URL="$admin" node --import tsx tests/audit-browser.ts
+MIGRATION_URL="$admin" node --import tsx tests/billing-browser.ts

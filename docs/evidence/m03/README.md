@@ -88,7 +88,7 @@ Kontrak RC2 dan DDS tidak berubah. `createOutlet`, `listOutlets` dan `archiveOut
 | Draf | Outlet baru tidak bisa dipilih untuk bekerja sebelum diaktifkan. Staf boleh ditugaskan lebih dulu |
 | Aktifkan | Pemilik menetapkan jam mulai hari usaha, sekali |
 | Arsip | Ditolak `OUTLET_BUSY` dengan semua penghalang dan jumlahnya di `details.blockers` dan `details.counts` |
-| Kuota | Mengikuti entitlement `outlets`. Selama FR-BIL belum ada, batasnya 10 outlet yang belum diarsipkan, ditetapkan pemilik produk 2 Januari 2027. Contoh layar masih menampilkan batas awal 5 |
+| Kuota | Mengikuti entitlement `outlets`. Batas tetap 10 outlet diganti hak paket sejak FR-BIL. Contoh layar masih menampilkan batas awal 5 |
 
 Status draf disimpan sebagai revisi di `outlet_policy`, jadi tidak ada kolom baru. Rute `GET /iam/outlets` dan `POST /iam/outlets/{id}/activate` adalah perluasan lokal di luar RC2.
 
@@ -162,3 +162,60 @@ Dua puluh kerusakan sengaja di layanan. Sembilan belas ditolak. Satu tidak terli
 - UAT-02 mencakup perubahan peran dan akses. Harga pokok menunggu modul biaya.
 - Email bersifat minimal sekali kirim. Bila worker mati tepat setelah mengirim, email yang sama dapat terkirim lagi dengan Message-ID yang sama.
 - Pengiriman memakai penerima SMTP lokal. Email eksternal menunggu INI-10B.
+
+## FR-BIL · 2 Januari 2027
+
+Kontrak RC2 dan DDS tidak berubah. `changePlan` dan `getPlan` sekarang aktif. Migrasi lokal `007_billing_local.sql` menambah daftar harga, isi tagihan, kotak masuk pembayaran platform dan uji coba untuk usaha lama.
+
+### Keputusan pemilik produk, 2 Januari 2027
+| Paket | Harga per bulan | Outlet | Register |
+|---|---|---|---|
+| Uji coba 14 hari | Rp0 | 10 | 10 |
+| Starter | Rp59.000 | 1 | 1 |
+| Business | Rp129.000 | 1 | 3 |
+| Professional | Rp249.000 | 2 | 6 |
+| Enterprise | Penawaran | Kontrak | Kontrak |
+
+Tenggang 7 hari. Semua angka ada di `public.pos_plan` dengan revisi. Tagihan yang sudah terbit tetap memakai harga dan batas lamanya. Batas 10 register selama uji coba dipilih saat pengerjaan, satu per outlet, karena dokumen tidak menyebut angkanya. Starter dibatasi satu jenis usaha sesuai PRD.
+
+### Perilaku
+| Hal | Aturan |
+|---|---|
+| Mulai | Uji coba dibuat bersama usaha. Paket berbayar mulai saat pembayaran diterima |
+| Pilih outlet | Bila outlet melebihi batas, pemilik memilih yang dipertahankan sebelum tagihan dibuat. Sisanya diarsipkan saat paket berlaku |
+| Perpanjang | Tagihan terbit 7 hari sebelum habis. Masa baru menyambung dari tanggal akhir, juga bila dibayar saat tenggang. Setelah hanya baca, masa baru mulai hari pembayaran |
+| Naik | Bayar selisih untuk hari tersisa, aktif setelah dibayar |
+| Turun | Berlaku pada periode berikutnya. Bisa dibatalkan sebelum dibayar. Ditahan bila outlet yang ditutup masih punya shift, pesanan, jatah, stok atau transfer |
+| Berhenti | Berakhir di tanggal yang sudah dibayar, tanpa tenggang |
+| Tunggakan | Tenggang 7 hari, lalu hanya baca. Membuat dan mengaktifkan outlet ditolak `PLAN_READONLY`. Arsip, riwayat, tim dan pembayaran tetap terbuka |
+| Beri tahu | Uji coba hampir habis, tagihan terbit, tenggang, hanya baca dan pembayaran yang perlu diperiksa |
+
+Perubahan karena waktu dijalankan worker setiap menit dan setiap kali data paket dipakai. Worker yang mati tidak membuat hak lama terus berlaku.
+
+Pembayaran platform masuk lewat `POST /api/platform/payments` dengan rahasia sendiri (`PLATFORM_BILLING_SECRET`), tabel sendiri dan batas waktu tanda tangan lima menit. QRIS toko nanti memakai rute, rahasia dan tabel lain. Penyedia belum dipilih, jadi `apps/api/payment-sim.ts` mengirim pemberitahuan bertanda tangan lewat rute yang sama. Simulasi menolak berjalan di luar ruang lokal.
+
+Rute `/iam/subscription`, `/iam/subscription/invoices`, `/iam/subscription/next` dan `/iam/subscription/pay` adalah perluasan lokal di luar RC2.
+
+### Kriteria penerimaan
+| Kriteria | Pembuktian |
+|---|---|
+| Dua webhook untuk invoice sama memperpanjang satu periode | Dua pemberitahuan dikirim bersamaan saat mulai dan saat perpanjangan: satu periode. Pembayaran kedua yang sungguhan dicatat untuk diperiksa |
+| Cabang yang diarsipkan tetap bisa direkap | Shift, pesanan, dokumen, tutup hari dan mutasi stok identik sebelum dan sesudah penurunan paket. Laporannya tetap tampil di Arsip |
+| UAT-52 | Dua permintaan berebut slot terakhir: satu berhasil, tanpa tagihan baru. Diuji dengan outlet, register diuji lagi di FR-DEV |
+| UAT-53 | Setelah tenggang, outlet baru ditolak sedangkan arsip, riwayat dan pembayaran tetap jalan. Blokir shift baru serta sinkron struk lama menunggu FR-SHF, FR-OFF dan FR-CLS |
+
+### Uji atas pengujian
+Tiga puluh satu kerusakan sengaja di layanan. Tiga puluh ditolak. Satu tidak terlihat karena penguncian baris langganan menutupinya: kunci usaha saat pembayaran masuk. Putaran pertama meloloskan empat kerusakan lain, jadi tes ditambah: penurunan yang belum dibayar, arsip yang hanya sebagian bisa dilakukan, jumlah pemakaian, dan penambahan outlet saat perubahan tertunda.
+
+### Hasil
+`scripts/native-qa.sh` lulus di salinan dengan port 55433 dan 56380: `fr-bil-native.log`. Contoh layar: `shots/billing-trial.png`, `shots/billing-held.png`, `shots/billing-360.png`. Basis tanpa migrasi 007 dinaikkan dua kali berturut-turut: satu uji coba per usaha dan hak sesuai.
+
+### Perbaikan ikutan
+Latihan pemulihan sesekali gagal karena membandingkan urutan baris. PostgreSQL boleh menaruh baris pendek di sisa ruang halaman lama saat restore, sehingga isi sama tetapi urutannya berbeda. Hal ini terulang pada database kosong tanpa kode proyek. Sekarang baris diurutkan per tabel sebelum dibandingkan. Baris yang hilang, berubah atau pindah tabel tetap ditolak.
+
+### Batas
+- FR-SHF dan FR-DEV wajib memanggil `commercial()` dan `seat()` dari `apps/api/quota.ts` sebelum membuka shift dan membuat register. FR-CLS dan FR-OFF tidak boleh memanggilnya.
+- Penyedia pembayaran platform, pengembalian dana ganda dan faktur pajak belum ada. Penyedia dipilih sebelum pilot.
+- Enterprise diatur lewat penawaran dan belum bisa diaktifkan dari aplikasi.
+- Batas modul per paket, misalnya komisi di Business, diterapkan bersama modulnya.
+- Arsip langganan dan batas retensi dikerjakan bersama FR-OPS.

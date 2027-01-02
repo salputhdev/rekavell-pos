@@ -238,16 +238,12 @@ try {
   );
 
   // Two owners' requests compete for the last slot.
-  const {
-    rows: [plan],
-  } = await admin.query(
-    "insert into pos.subscription(tenant_id,plan_code,state,starts_at) values($1,'qa','active',now()-interval '1 day') returning id",
-    [t],
-  );
-  await admin.query(
-    "insert into pos.entitlement(tenant_id,subscription_id,feature_code,quota,enabled) values($1,$2,'outlets',3,true)",
-    [t, plan.id],
-  );
+  const quota = (n: number | null) =>
+    admin.query(
+      "update pos.entitlement set quota=$2 where tenant_id=$1 and feature_code='outlets'",
+      [t, n],
+    );
+  await quota(3);
   async function race() {
     const body = (n: number) => ({ name: "Rebutan " + n, timezone: zone });
     const other = await a.login();
@@ -295,10 +291,7 @@ try {
   await a.api(close(spare), await why(spare));
   const reuse = await a.api("/outlets", input, uuid(), 201);
   await a.api(close(reuse.outlet_id), await why(reuse.outlet_id));
-  await admin.query(
-    "update pos.entitlement set quota=null where tenant_id=$1",
-    [t],
-  );
+  await quota(null);
   console.log(
     "PASS OUTLET last slot taken once with its location, archived outlet frees the slot",
   );

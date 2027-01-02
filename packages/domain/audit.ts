@@ -5,6 +5,11 @@ export const alerts = [
   "membership.changed",
   "session.revoked",
   "outlet.archived",
+  "subscription.ending",
+  "subscription.grace",
+  "subscription.readonly",
+  "invoice.due",
+  "payment.review",
 ] as const;
 export type Alert = (typeof alerts)[number];
 export const isAlert = (action: string): action is Alert =>
