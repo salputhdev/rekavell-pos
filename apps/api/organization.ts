@@ -20,6 +20,7 @@ export class AccessError extends Error {
   constructor(
     public status: number,
     public code: string,
+    public details?: Record<string, unknown>,
   ) {
     super(code);
   }
@@ -69,7 +70,7 @@ async function existing(c: PoolClient, p: Principal) {
  join pos.role_assignment a on a.tenant_id=t.id and a.membership_id=m.id
  where m.id=$1 and m.subject_id=$2 and o.id=$3 and m.state='active' and t.state in ('trial','active')
  and a.role_code='owner' and a.revoked_at is null and a.permissions ? 'organization.setup'
- and (a.outlet_id is null or a.outlet_id=o.id) and o.archived_at is null
+ and (a.outlet_id is null or a.outlet_id=o.id)
  and not exists (select 1 from pos.session_revocation where membership_id=m.id and session_ref=$4)
  for share of m,t,o,a`,
     [r.membership_id, p.subject, r.outlet_id, p.sid],
@@ -166,6 +167,10 @@ export function create(
     await c.query(
       "insert into pos.outlet(tenant_id,id,code,name,timezone,cutoff) values($1,$2,'UTAMA','Outlet Utama',$3,'00:00')",
       [t, o, input.timezone],
+    );
+    await c.query(
+      "insert into pos.stock_location(tenant_id,outlet_id,code,kind) values($1,$2,'UTAMA','sale')",
+      [t, o],
     );
     await c.query(
       `insert into pos.role_assignment(tenant_id,membership_id,role_code,permissions) values($1,$2,'owner','["organization.setup","iam.manage","report.download","document.read"]')`,

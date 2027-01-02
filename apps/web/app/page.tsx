@@ -159,6 +159,12 @@ function Session() {
                 Tim dan akses
               </a>
             )}
+          {"mfa_enabled" in q.data &&
+            q.data.permissions.includes("organization.setup") && (
+              <a className="btn" data-v="outline" href="/outlets">
+                Outlet dan stok
+              </a>
+            )}
         </div>
         {warning}
         <Action variant="outline" disabled={pending} onClick={() => change()}>

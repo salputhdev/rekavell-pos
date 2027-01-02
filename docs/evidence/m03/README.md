@@ -76,3 +76,52 @@ Uji ini juga menemukan tiga kelemahan tes, yang sudah diperbaiki: cek anggota be
 - PIN ditolak `DEVICE_REQUIRED` sampai otorisasi perangkat tersedia di FR-DEV.
 - UAT-02 dan UAT-56 belum mencakup terminal, modul biaya dan notifikasi hasil ekspor.
 - Penggantian perangkat autentikator dan penerbitan ulang kode pemulihan belum tersedia.
+
+## FR-OUT · 2 Januari 2027
+
+Kontrak RC2 dan DDS tidak berubah. `createOutlet`, `listOutlets` dan `archiveOutlet` sekarang aktif. Migrasi lokal `005_outlet_local.sql` menambah hak tulis dan membuat lokasi utama untuk outlet lama.
+
+### Perilaku
+| Hal | Aturan |
+|---|---|
+| Buat | Outlet, lokasi stok utama dan catatan status dibuat dalam satu transaksi. Kode dibuat otomatis, misalnya `OUT-002` |
+| Draf | Outlet baru tidak bisa dipilih untuk bekerja sebelum diaktifkan. Staf boleh ditugaskan lebih dulu |
+| Aktifkan | Pemilik menetapkan jam mulai hari usaha, sekali |
+| Arsip | Ditolak `OUTLET_BUSY` dengan semua penghalang dan jumlahnya di `details.blockers` dan `details.counts` |
+| Kuota | Mengikuti entitlement `outlets`. Selama FR-BIL belum ada, batasnya 5 outlet yang belum diarsipkan |
+
+Status draf disimpan sebagai revisi di `outlet_policy`, jadi tidak ada kolom baru. Rute `GET /iam/outlets` dan `POST /iam/outlets/{id}/activate` adalah perluasan lokal di luar RC2.
+
+### Kriteria penerimaan
+| Kriteria | Pembuktian |
+|---|---|
+| Arsip menghilangkan outlet dari pilihan jual | Hilang dari sesi, pemilihan akses dan daftar untuk pemilik dan staf. Socket staf diputus, undangan tertunda dibatalkan |
+| Arsip mempertahankan laporan lama | Tutup hari, shift, pesanan, dokumen dan mutasi stok dibandingkan sebelum dan sesudah arsip: identik. Laporan harian tetap tampil di bagian Arsip |
+| `OUTLET_BUSY` menyertakan jumlah per jenis | Shift, pesanan, jatah offline, stok dan transfer diuji bersamaan dan satu per satu |
+| Usaha lain menerima 404 | Arsip dan aktivasi dari usaha lain, serta ID tidak sah |
+| Arsip setelah rekonsiliasi | Di browser: ditolak saat shift aktif, berhasil setelah shift ditutup |
+
+### Pengujian lain
+- Arsip menunggu shift dan transfer yang sedang ditulis, lalu menolak. Transfer masuk mengunci lokasi, bukan outlet, jadi keduanya dikunci.
+- Dua permintaan berebut slot terakhir: satu berhasil, satu `OUTLET_LIMIT`, tanpa lokasi tersisa.
+- Outlet aktif terakhir tidak bisa diarsipkan. Outlet pendaftaran boleh diarsipkan tanpa mengunci pemiliknya.
+- Jawaban yang hilang aman diulang, juga saat outlet yang diarsipkan sedang dipakai pemilik.
+- Basis tanpa migrasi 005 dinaikkan dua kali berturut-turut: satu lokasi, hak sesuai, tes lulus.
+
+### Uji atas pengujian
+Dua puluh satu kerusakan sengaja di layanan dan empat di halaman ditolak. Uji ini menemukan dua kelemahan tes yang sudah diperbaiki: kunci lokasi tertutup oleh kunci outlet, dan socket terbuka membuat tes menggantung.
+
+### Perbaikan ikutan
+Teks galat di Tim dan akses kurang kontras (2,92:1) pada tema gelap sistem. Sekarang memakai latar dan teks danger dari Studio.
+
+### Hasil
+`scripts/native-qa.sh` lulus di salinan dengan port 55433 dan 56380: `fr-out-native.log`. Contoh layar: `shots/outlet-busy.png`, `shots/outlet-360-draft.png`, `shots/outlet-360-archived.png`.
+
+Hapus `apps/web/.next` bila halaman lama masih tampil setelah build. Cache rute Next 16 dari build sebelumnya sempat ikut terpakai saat pengujian.
+
+### Batas
+- Shift, pesanan, jatah dan transfer masih data sintetis karena layanannya belum ada. FR-SHF, FR-SAL, FR-OFF dan FR-TRF wajib menolak outlet yang `archived_at`-nya terisi, sebab foreign key saja tidak mencegahnya.
+- Pesanan beli dan jadwal pelanggan belum menjadi penghalang. Tambahkan di FR-SUP dan FR-BKG.
+- Alamat outlet belum tersedia karena tidak ada di kontrak maupun DDS. Kode outlet tidak bisa dipilih sendiri. Jam hari usaha belum bisa diubah setelah aktif.
+- Aturan pajak efektif per outlet dikerjakan di FR-TAX.
+- UAT-36 dan UAT-48 baru diuji dari sisi arsip. Tutup hari dan penerimaan transfer menunggu FR-CLS dan FR-TRF. UAT-01 mencakup pemisahan outlet antarusaha.

@@ -1,0 +1,304 @@
+waiting for server to start.... done
+server started
+PONG
+Rekavell POS  /  PostgreSQL 17.12 (Homebrew)
+tables 142
+columns 1314
+indexes 541
+FK 444
+CHECK 530
+EXCLUDE 6
+01  PASS   RLS dipaksa untuk seluruh tabel
+02  PASS   Koneksi tanpa konteks sesudah commit melihat nol baris
+03  PASS   Pemakaian ulang koneksi oleh usaha B
+04  PASS   Rollback membersihkan konteks
+05  PASS   A dan B boleh memakai kode outlet yang sama
+06  PASS   RLS menolak tulis milik B [42501]
+07  PASS   FK menolak outlet asing walau tenant_id sendiri [23503]
+08  PASS   Shift kedua saat laci aktif [23505]
+09  PASS   Faktor konversi nol [23514]
+10  PASS   Nol awal barcode tetap utuh
+11  PASS   Rentang jumlah dan waktu harga bertumpuk [23P01]
+12  PASS   Batas harga tepat pada 12 unit
+13  PASS   Saldo kedua untuk SKU tanpa lot [23505]
+14  PASS   Reservasi melebihi saldo setelah jatah [23514]
+15  PASS   Penjualan offline 2 unit menyisakan 3 unit bebas dan versi naik
+16  PASS   Klaim operasi ganda [23505]
+17  PASS   Total order berbeda dari komponen [23514]
+18  PASS   Pembayaran lebih dari nilai bagian [23514]
+19  PASS   Refund tertahan dan final melampaui uang diterima [23514]
+20  PASS   Penerimaan provider ganda dengan ID operasi baru [23505]
+21  PASS   Kembalian tunai salah [23514]
+22  PASS   Pembayaran dan refund dapat memakai transaksi penyedia yang sama
+23  PASS   Trigger mengalokasikan dua sisi dalam satu transaksi
+24  PASS   Penerimaan yang sudah habis tidak dapat dipakai lagi [23514]
+25  PASS   Porsi melebihi sisa tagihan ditolak [23514]
+26  PASS   Penolakan sisi tagihan mengembalikan saldo pembayaran
+27  PASS   Pemakaian uang muka tidak menggandakan penerimaan
+28  PASS   DP tersisa 5.000 tidak dapat dipakai 6.000 [23514]
+29  PASS   Saldo DP bertahan setelah penolakan
+30  PASS   Batas nilai transaksi offline per izin [23514]
+31  PASS   Dua operasi berbeda memakai nomor urut perangkat yang sama [23505]
+32  PASS   Generasi terminal tidak sesuai izin [23503]
+33  PASS   Alokasi historis tidak bisa diubah [23514]
+34  PASS   Alokasi historis tidak bisa dihapus [23514]
+35  PASS   Konflik kursi satu menit [23P01]
+36  PASS   Sesi bersebelahan diizinkan
+37  PASS   Dua koneksi berebut satu unit, tepat satu UPDATE berhasil
+38  PASS   Saldo dan nilai akhir sama dengan nol
+TOTAL PASS 38
+$ node --import tsx packages/db/migrate.ts
+DDS V1 + Better Auth initialized
+PASS migration refused non-empty database
+$ node --import tsx tests/integration.ts
+PASS RLS 142, A1 A2 T1 B1, SKU + barcode, cross-write
+PASS parallel replay, conflict, isolated journal, delayed BullMQ, dedup
+PASS 142 policies read + write, no context, same connection commit/rollback, foreign FK
+PASS 4 resets, clock 2026-12-28T02:00:00Z order opening-first {
+  qty: 60,
+  total: 138000,
+  avg: 2300,
+  remaining: 24,
+  cash: 200000,
+  moves: 60,
+  valuation: 138000
+}
+PASS Better Auth, session, origin, CSRF, expiry
+PASS unverified denied, SMTP capture, verification link, session before membership
+PASS foreign fields, foreign outlet, forged membership, scope replay + conflict
+PASS lost response, kill -9 worker in transaction + Redis, restart empty queue, inbox + cursor + Socket.IO once
+PASS revoke permission, deny replay, switch tenant, revoke session
+PASS RC2 real responses and missing required fields for ['Error', 'GetSessionResult', 'SelectScopeResult']
+PASS verified session before tenant, HttpOnly SameSite cookie
+PASS forged cookies, 8 origins, 6 CSRF tokens rejected
+PASS malformed bodies, foreign fields and keys rejected
+PASS tenant and identity come from the server only
+PASS lab, docs, admin and unused auth routes are not registered
+PASS 503 is generic, retryable and logged by request id only
+PASS 7 day session, unverified, revoked role, expiry, sign-out
+PASS Secure cookie on HTTPS, read-only Swagger on request, sign-in throttled per address
+▲ Next.js 16.5.3
+- Local:         http://127.0.0.1:3100
+- Network:       http://127.0.0.1:3100
+✓ Ready in 106ms
+✓ Running next.config.mjs took 14ms
+[2m2027-01-02T01:23:30.815Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+PASS touch, switch A to B, draft cleared, reload, session ended
+PASS light/dark, focus, validation, visibility, retry 360
+[2m2027-01-02T01:23:37.204Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+PASS touch, switch A to B, draft cleared, reload, session ended
+PASS light/dark, focus, validation, visibility, retry 768
+[2m2027-01-02T01:23:43.537Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+PASS touch, switch A to B, draft cleared, reload, session ended
+PASS light/dark, focus, validation, visibility, retry 1024
+[2m2027-01-02T01:23:49.837Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+PASS screen clears on role and session revocation
+PASS touch, switch A to B, draft cleared, reload, session ended
+PASS light/dark, focus, validation, visibility, retry 1440
+PASS fixture grants revoked
+PASS 142 tables, one forced tenant policy each, tenant in every FK
+PASS runtime reads: 0 rows without tenant, 2 tenants match, 41 non-empty table views
+PASS foreign tenant writes rejected on 142 tables
+PASS same connection reused after commit and rollback
+PASS runtime cannot escalate, alter schema or rewrite journals
+PASS runtime grants match tests/grants-base.txt
+PASS unprivileged migrator owns 142 tables, is bound by RLS, reruns refused, runtime cannot migrate
+PASS 142 tables, one forced tenant policy each, tenant in every FK
+PASS runtime reads: 0 rows without tenant, 0 tenants match, 0 non-empty table views
+PASS foreign tenant writes rejected on 142 tables
+PASS same connection reused after commit and rollback
+PASS runtime cannot escalate, alter schema or rewrite journals
+PASS runtime grants match tests/grants-base.txt
+PASS 20 parallel replays, content race, actor, tenant isolation
+PASS rollback at document, audit, outbox and completion
+PASS 10 parallel deliveries, foreign and unknown events
+OUTBOX_DEFERRED acfa1707-0073-4767-837c-ea893ea6d81d
+OUTBOX_DEFERRED 14f9cb50-6001-47cc-9840-e3c5ff4532e6
+OUTBOX_DEFERRED 22d356b8-a5a1-4578-b975-b85988b2337f
+OUTBOX_DEFERRED b4baf050-d999-4997-af3b-e0ecf255ab17
+OUTBOX_DEFERRED 4b40f2fb-ebdf-4446-8fb8-d3c3633b2689
+OUTBOX_DEFERRED 79b8ab60-2877-4aa2-aecc-4db54a7ed91f
+OUTBOX_DEFERRED c9e4d08f-2d56-4199-b81b-be8c01dd65f7
+OUTBOX_DEFERRED c5e8603c-d728-4af4-a127-6574f4471aed
+OUTBOX_DEFERRED 0037d8cd-866d-4fde-9120-ca00e26d5ea8
+OUTBOX_DEFERRED f7edca57-d7ef-4789-8a5c-bcba3148b7e1
+OUTBOX_DEFERRED 5226ad15-67dd-42f9-aad5-4995b1972a53
+OUTBOX_DEFERRED 7fde3f7d-58a6-46a6-b119-9fecb09bb930
+OUTBOX_DEFERRED a0d03acb-25b1-4d62-b2aa-d7620d5de3f1
+OUTBOX_DEFERRED 35cecbf9-db2f-49eb-9e7c-01e363cf0233
+OUTBOX_DEFERRED e8a3b91d-daa0-4c9f-871d-14856f1ece8b
+OUTBOX_DEFERRED b6e4a564-46d4-4b38-927e-43e662a495b6
+OUTBOX_DEFERRED 7c8bd96a-1696-453b-9c0e-c84741ad3ce0
+OUTBOX_DEFERRED 8e67155d-8831-463e-96e7-f5cd1a33bc53
+OUTBOX_DEFERRED 7df5c909-6a03-4fd1-8b99-960c8be237a8
+OUTBOX_DEFERRED 5d9f8e5b-1674-439c-ae4e-303b5b02f472
+OUTBOX_DEFERRED a8b0f891-02db-4985-a344-3fa8f4e78714
+OUTBOX_DEFERRED a3ebb2c0-efb8-4bc9-a7a8-3f00ed75032e
+OUTBOX_DEFERRED 6a10e675-90e4-4ae6-8873-f68d9922b5a3
+OUTBOX_DEFERRED 38826f5a-8bf2-4cc6-9580-c77592b3ee91
+OUTBOX_DEFERRED 0b0382fd-319b-430c-b070-5e5cf558292c
+OUTBOX_DEFERRED 6545b4c5-0e69-481e-91b4-408eb79e4f69
+OUTBOX_DEFERRED ce6aaaad-2735-4dce-bafc-fcc2593e22a6
+OUTBOX_DEFERRED 3efdaee1-d2ef-4b8b-aea7-56d359cfc5cb
+OUTBOX_DEFERRED 93f7fb61-4343-44f8-a267-3917ee37cc00
+OUTBOX_DEFERRED a0d40417-03c4-4256-ab10-d219b8ad65a5
+OUTBOX_DEFERRED 9da486df-c583-4768-893c-bb0745c3f281
+OUTBOX_DEFERRED f1c2bc8f-6e24-4192-98e3-4a7b2c4fa6a0
+OUTBOX_DEFERRED 3f895ac5-7ecf-4916-afac-fbf3036428d6
+OUTBOX_DEFERRED 9fba44f3-515a-4d4c-bc0c-d495bca62db1
+OUTBOX_DEFERRED 84f6931f-f76f-4bf1-b2dd-6958d5b245d7
+OUTBOX_DEFERRED 2e490aaa-ee45-48ad-b120-3ba6463afe68
+OUTBOX_DEFERRED 9c51df11-bd4f-4b81-a77e-c147998c05f2
+OUTBOX_DEFERRED 21f17d7d-c54d-42b1-b32a-aa010c406089
+OUTBOX_DEFERRED 0e25ebd3-7056-44c2-a697-f6518120f850
+OUTBOX_DEFERRED f6b9b263-0cc9-4773-97ab-c44934a9d911
+OUTBOX_DEFERRED f70895c4-e544-4336-bf5e-0e4dc4baa1de
+OUTBOX_DEFERRED efe95b66-a3b2-43d2-a7dd-5e40f61f7ba6
+OUTBOX_DEFERRED fcf0084a-6782-44c9-b4d0-288fe60b00d5
+OUTBOX_DEFERRED 606d54c7-17bf-4586-a167-d11c168e9b86
+OUTBOX_DEFERRED 92e511ea-a218-4f6f-bd04-11ffc4639d91
+OUTBOX_DEFERRED 65a3c987-7721-4a69-80db-f8e2faaa94dd
+OUTBOX_DEFERRED 59a42a3a-efc6-4170-a7cb-e9d57a740250
+OUTBOX_DEFERRED 148d0f8a-084d-4bd9-b33d-94ed9806eb3c
+OUTBOX_DEFERRED d79afb34-7e8f-46af-b609-de897feafab6
+OUTBOX_DEFERRED 2e6a6a31-ebe1-426f-a294-36912c9d9232
+OUTBOX_DEFERRED 29012999-f7fe-4076-a94e-b63fa229a9ef
+OUTBOX_DEFERRED 1a1a6a67-65f4-482f-b9c4-d50999080c84
+OUTBOX_DEFERRED ce11231c-1dc1-4459-858d-b0e6bcf53fc6
+OUTBOX_DEFERRED 7db616e9-6cfb-4f2f-8f2d-5cd664bf46c6
+OUTBOX_DEFERRED f3668827-7bc6-464f-92e7-6209f60f35d3
+OUTBOX_DEFERRED 848846a4-ccbc-463a-acfc-65dca174666f
+OUTBOX_DEFERRED 7091ef4b-52c2-4df8-98bc-4696c901a05d
+OUTBOX_DEFERRED 675f2836-73eb-4468-9bb8-54023bb0e02c
+OUTBOX_DEFERRED 2b3aa129-a97b-4042-af6a-7b7f464b6fda
+OUTBOX_DEFERRED e99ea23c-e96d-4754-8830-f40fc15c57cb
+OUTBOX_DEFERRED 8b3051fb-4234-46ab-82e6-a22ad3441ad8
+OUTBOX_DEFERRED 8337614e-ebc7-4596-8132-ad154966b797
+OUTBOX_DEFERRED bc495b6f-ff57-4094-80ad-df3579bc0a9f
+OUTBOX_DEFERRED 605379c4-a4eb-426b-a9bf-531050fff845
+OUTBOX_DEFERRED e328d6a6-dfd1-4c35-9999-4c4b43c870b8
+OUTBOX_DEFERRED de85b2cb-23fa-472e-86be-6371e6354aec
+OUTBOX_DEFERRED 5f7bd251-9a12-4932-8a7c-c9b693dc9613
+OUTBOX_DEFERRED d04fb1fc-3546-4a05-a594-ccd7f477435c
+OUTBOX_DEFERRED 977950ef-f65e-4b0b-b07a-4a4a6900ce8b
+OUTBOX_DEFERRED 911ae217-c962-429c-838a-8ec332eb5061
+OUTBOX_DEFERRED 832e69bb-8c2d-47c1-b881-600a3bf6d9f3
+OUTBOX_DEFERRED cb5dc5c0-2b02-4eff-ba5e-660ed0845b09
+OUTBOX_DEFERRED 87bc526c-20f3-47c2-a9bb-e21f88230a29
+OUTBOX_DEFERRED 5dac2b32-4388-4604-bf5e-e7fd325fd2d0
+OUTBOX_DEFERRED 19388642-f5e8-4549-b27f-e87365db397c
+OUTBOX_DEFERRED 483cd790-7f4d-49a5-9d1c-dbdcff03ec95
+OUTBOX_DEFERRED a1c60ef1-6051-41c9-acba-06b60ff9663c
+OUTBOX_DEFERRED dfe3f4a2-6c64-44e8-83a2-5c155c5d4ef3
+OUTBOX_DEFERRED b6025f0f-4243-4183-86f3-b8c19e07ba9b
+OUTBOX_DEFERRED 5607a66b-73cb-40c6-86cd-e7354b8bd697
+OUTBOX_DEFERRED 5d65c80d-a80c-4db2-9a1b-fa01c90fe1c4
+OUTBOX_DEFERRED 306c9a6e-d9ba-44e2-bcb1-248ae20ef8ea
+OUTBOX_DEFERRED 928882a1-fea9-4515-b0b0-04a2640e894b
+OUTBOX_DEFERRED c3be7403-22c4-4f80-8d0d-a555739f64aa
+OUTBOX_DEFERRED 3eccb1f1-75cf-4502-9462-ba7bc804e32f
+OUTBOX_DEFERRED d135a540-18ee-4c4b-862d-0aea7999eee6
+OUTBOX_DEFERRED aba0cf17-1630-4b6e-b426-5a566427a5ee
+OUTBOX_DEFERRED c134450a-55bf-4ad3-a071-fde272054c13
+OUTBOX_DEFERRED b92f51c8-81da-4b75-94c3-d07517ff263b
+OUTBOX_DEFERRED fd8b6d5f-39c5-43c3-8b61-2d2bd02c23be
+OUTBOX_DEFERRED 49b3bf76-4236-4708-8ed4-523d3c946b51
+OUTBOX_DEFERRED b6af4ff0-b8d1-4a3f-aa9d-3c322e741e21
+OUTBOX_DEFERRED 4243cc62-3e2d-4300-a1d6-0fd96865d4bf
+OUTBOX_DEFERRED b9ab5cf3-e605-4e8b-80f5-87374bce0967
+OUTBOX_DEFERRED ba73f5e9-bd2e-4a5b-8896-631af3a37742
+OUTBOX_DEFERRED 79f557aa-ab00-4b13-9eb3-9cfff164fa77
+OUTBOX_DEFERRED e92f1242-7015-4846-b11c-2202da825d5f
+OUTBOX_DEFERRED 2daca92f-ee76-477e-bdb2-720b46e0b175
+OUTBOX_DEFERRED a52de337-514e-4a99-80f9-2ff7388392dc
+OUTBOX_DEFERRED 14b0b3c5-74f0-4eb8-b5b8-7c61a76c355b
+PASS 100 failing events do not block a healthy one
+OUTBOX_DEAD 3c24bd5f-592f-4182-8940-b90f5212dade
+PASS backoff, recovery, dead letter, requeue, one effect each
+PASS 4 resets after damage and 2 fresh builds, 30 tables identical row for row
+PASS parallel cases, two businesses, leading zeros, UAT basket 14 units Rp43.000, 24 + 36 from receipt
+BEGIN
+              set_config              
+--------------------------------------
+ 80000000-0000-4000-a000-000000000001
+(1 row)
+
+ outstanding | oldest_seconds | missing_receipts | deferred | dead 
+-------------+----------------+------------------+----------+------
+           0 |              0 |                0 |        0 |    0
+(1 row)
+
+COMMIT
+PASS qa restored to a separate cluster: schema, owners, grants and 147 tables identical (34 with data, 93 rows)
+PASS truncated archive refused
+PASS old credential denied, new credential accepted
+PASS copy rejects writes, API and worker refuse to start, 0 SMTP or Redis contacts
+PASS 142 tables, one forced tenant policy each, tenant in every FK
+PASS runtime reads: 0 rows without tenant, 2 tenants match, 41 non-empty table views
+PASS foreign tenant writes rejected on 142 tables
+PASS same connection reused after commit and rollback
+PASS runtime cannot escalate, alter schema or rewrite journals
+PASS runtime grants match tests/grants-base.txt
+PASS sample ledger: 6 operations, cash 200000, stock 60 / 138000, pending 0, inbox 2
+PASS copy unchanged after every check
+Restore and comparison 1943 ms, all checks 5096 ms. Writers were stopped, so this does not measure RPO.
+nginx: the configuration file /var/folders/48/2cqh8zh14sqdjxcpdxg6pn440000gn/T/tmp.8qcmijbG8B/conf syntax is ok
+nginx: configuration file /var/folders/48/2cqh8zh14sqdjxcpdxg6pn440000gn/T/tmp.8qcmijbG8B/conf test is successful
+PASS Nginx TLS, session probe 401, access log omits query and cookies
+$ node --import tsx packages/db/migrate.ts
+DDS V1 + Better Auth initialized
+{"event":"REQUEST_FAILED","request_id":"1f38b9e6-1be8-4476-b5b4-c9586912ad06","method":"POST","name":"error","code":"P0001"}
+PASS anonymous, unverified before and after login, CSRF, 9 invalid inputs. Outbox failure rolled back claim and all 8 business tables.
+PASS 4 concurrent submissions from 2 sessions, same and different keys, 1 organization, owner, outlet, audit and event. Separate account reusing same key is isolated.
+PASS step order, duplicate progress, snapshot replay, no real checkout, blocked owner denied
+PASS RC2 real responses and missing required fields for ['CreateTenantInput', 'CreateTenantResult', 'Error']
+PASS IAM MFA enrollment, one-time proof and recovery, PIN denied, last owner, issuer checks, expired invite, wrong email, deduplication and replay
+PASS IAM same SKU, private files, account owner B / cashier A, no cross-tenant or cross-session download
+PASS IAM file bound to member, session, outlet and time. One session revoked, the other kept. Sign-out closes queued export. Names survive role removal and rename
+PASS IAM concurrent writes, stale version, socket disconnect, queued job cancelled, existing grant denied, session revoked, audit name + reason, outbox
+PASS IAM two simultaneous self-demotions retain one active owner, demoted issuer's invitation refused
+PASS IAM independent outlet permissions, wrong outlet and platform role denied, step-up expiry blocks replay, MFA attempt limit
+PASS RC2 real responses and missing required fields for ['ChangeRolesInput', 'ChangeRolesResult', 'Error', 'GetSessionResult', 'InviteStaffInput', 'InviteStaffResult', 'RevokeSessionInput', 'RevokeSessionResult', 'SelectScopeResult']
+{"event":"REQUEST_FAILED","request_id":"c802b70d-def2-4a9e-93c5-2bc2d359162e","method":"POST","name":"error","code":"P0001"}
+PASS OUTLET create needs owner proof, 7 invalid inputs, outlet and main location are atomic, identical retry returns the same ID
+PASS OUTLET draft hidden from session, scope and list, staff assigned before opening, activation sets the business day once
+PASS OUTLET list by member, filter, both orders, cursor bound to member and filter, staff cannot manage
+PASS OUTLET last slot taken once with its location, archived outlet frees the slot
+PASS OUTLET archive reports all 5 blockers with counts, each one blocks alone, foreign tenant gets 404
+PASS OUTLET archive waits for a shift or transfer in progress
+PASS OUTLET archived: no selling choice, staff socket closed, invitation cancelled, closed reports and references unchanged, one event, retry works without a scope
+PASS OUTLET last active outlet protected, first outlet can close, other business unchanged
+PASS RC2 real responses and missing required fields for ['ArchiveOutletInput', 'ArchiveOutletResult', 'CreateOutletInput', 'CreateOutletResult', 'Error', 'ListOutletsResult']
+PASS 145 tables, one forced tenant policy each, tenant in every FK
+PASS runtime reads: 0 rows without tenant, 6 tenants match, 95 non-empty table views
+PASS foreign tenant writes rejected on 145 tables
+PASS same connection reused after commit and rollback
+PASS runtime cannot escalate, alter schema or rewrite journals
+PASS runtime grants match tests/grants-org.txt
+▲ Next.js 16.5.3
+- Local:         http://127.0.0.1:3100
+- Network:       http://127.0.0.1:3100
+✓ Ready in 90ms
+✓ Running next.config.mjs took 10ms
+PASS 360 signup, SMTP verify, login, keyboard, touch, themes, modules saved, isolated practice, resume, select scope, logout (response cut after 201, reloaded)
+PASS 768 signup, SMTP verify, login, keyboard, touch, themes, modules saved, isolated practice, resume, select scope, logout (response cut after 201, resubmitted with another name)
+PASS 1024 signup, SMTP verify, login, keyboard, touch, themes, modules saved, isolated practice, resume, select scope, logout (first attempt failed, retried with the same key)
+PASS 1440 signup, SMTP verify, login, keyboard, touch, themes, modules saved, isolated practice, resume, select scope, logout (second tab submitted the same form)
+PASS IAM browser recovery code survives a dropped check, focus on result, revocation reaches an untouched second tab, same SKU files refused by direct link, switching business or outlet clears team and draft
+PASS IAM browser 2 accounts, MFA, local invitation, staff acceptance, role update, revocation clears open tab and reload, 360/768/1024/1440
+PASS OUTLET browser create with lost reply, staff by invitation and assignment, activation, dropped check keeps input, blockers listed, archive after reconciliation keeps its report, staff and expired proof refused, 360/768/1024/1440 light and dark
+PASS rekavell_org restored to a separate cluster: schema, owners, grants and 154 tables identical (43 with data, 621 rows)
+PASS truncated archive refused
+PASS old credential denied, new credential accepted
+PASS copy rejects writes, API and worker refuse to start, 0 SMTP or Redis contacts
+PASS 145 tables, one forced tenant policy each, tenant in every FK
+PASS runtime reads: 0 rows without tenant, 13 tenants match, 195 non-empty table views
+PASS foreign tenant writes rejected on 145 tables
+PASS same connection reused after commit and rollback
+PASS runtime cannot escalate, alter schema or rewrite journals
+PASS runtime grants match tests/grants-org.txt
+PASS copy unchanged after every check
+Restore and comparison 1926 ms, all checks 5048 ms. Writers were stopped, so this does not measure RPO.
+waiting for server to shut down.... done
+server stopped
+exit 0

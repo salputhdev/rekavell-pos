@@ -18,6 +18,10 @@ case "${1:-start}" in
  init)
  stack up -d --wait
  MIGRATION_URL="postgres://postgres:$PG_PASSWORD@127.0.0.1:55432/rekavell_org" pnpm migrate ;;
+ upgrade)
+ # Adds FR-OUT grants and main locations. Existing local data is kept.
+ stack up -d --wait
+ stack exec -T postgres psql -U postgres -Xq -v ON_ERROR_STOP=1 -d rekavell_org <packages/db/005_outlet_local.sql ;;
  start)
  stack up -d --wait
  unset PG_PASSWORD RUNTIME_PASSWORD MIGRATION_URL
