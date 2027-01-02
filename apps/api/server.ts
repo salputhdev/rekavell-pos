@@ -125,9 +125,10 @@ export async function start(port = 3101) {
           const result = await iam(
             p,
             req.path,
-            null,
+            req.query,
             undefined,
             String(res.get("X-Request-Id")),
+            true,
           );
           return res.json(result);
         }
@@ -163,7 +164,9 @@ export async function start(port = 3101) {
               requestID,
             );
             return res
-              .status(req.path === "/invitations" ? 201 : 200)
+              .status(
+                ["/invitations", "/outlets"].includes(req.path) ? 201 : 200,
+              )
               .json(result);
           }
           if (org && req.path === "/tenants") {
@@ -228,7 +231,8 @@ export async function start(port = 3101) {
         }
         next();
       } catch (err) {
-        if (err instanceof AccessError) return error(res, err.status, err.code);
+        if (err instanceof AccessError)
+          return error(res, err.status, err.code, err.details);
         failed(req, res, err);
         return error(res, 503, "TEMPORARY_UNAVAILABLE");
       }
@@ -259,12 +263,18 @@ function failed(req: Request, res: Response, err: unknown) {
     }),
   );
 }
-function error(res: Response, status: number, code: string) {
+function error(
+  res: Response,
+  status: number,
+  code: string,
+  details?: Record<string, unknown>,
+) {
   const body: components["schemas"]["Error"] = {
     code,
     message: "Permintaan tidak dapat diproses.",
     retryable: status >= 500,
     request_id: String(res.get("X-Request-Id")),
+    ...(details ? { details } : {}),
   };
   return res.status(status).json(body);
 }

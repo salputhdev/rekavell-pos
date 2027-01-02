@@ -139,7 +139,7 @@
 }
 .rv .iam code,
 .rv .iam p.iam-info,
-.rv .iam p.iam-alert {
+.rv .iam .iam-alert {
   padding: 14px;
   border-radius: 10px;
   overflow-wrap: anywhere;
@@ -156,7 +156,12 @@
 .rv .iam-lock p {
   width: 100%;
 }
-.rv .iam p.iam-alert {
+/* The system dark theme keeps the light danger pair, so use both halves. */
+.rv .iam .iam-alert {
+  background: var(--danger-background);
+}
+.rv .iam .iam-alert,
+.rv .iam .iam-alert p {
   color: var(--danger-foreground);
 }
 .rv .iam code {

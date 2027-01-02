@@ -9,6 +9,9 @@ type Access = Choice & {
   permissions: string[];
   tenant: string;
 };
+// A new outlet stays out of every choice until its owner activates it.
+export const DRAFT = `coalesce((select d.rules->>'status' from pos.outlet_policy d
+ where d.outlet_id=o.id order by d.revision desc limit 1),'active')='draft'`;
 export async function checked(
   c: PoolClient,
   p: Principal,
@@ -22,7 +25,7 @@ export async function checked(
  join pos.role_assignment r on r.membership_id=m.id and r.tenant_id=m.tenant_id
  join pos.outlet o on o.tenant_id=m.tenant_id and (r.outlet_id is null or r.outlet_id=o.id)
  where m.subject_id=$1 and m.state='active' and m.authz_version>0 and t.state in ('active','trial')
- and r.revoked_at is null and o.archived_at is null and not exists
+ and r.revoked_at is null and o.archived_at is null and not ${DRAFT} and not exists
  (select 1 from pos.session_revocation where session_ref=$2 and membership_id=m.id)
  order by o.id for share of m,r,o,t`,
       [p.subject, p.sid],

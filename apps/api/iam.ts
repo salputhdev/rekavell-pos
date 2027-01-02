@@ -9,6 +9,13 @@ import {
   revoke,
   permissions,
 } from "../../packages/domain/iam";
+import {
+  activateOutlet,
+  archiveOutlet,
+  createOutlet,
+  listOutlets,
+} from "../../packages/domain/outlet";
+import { activate, addOutlet, archive, list, manage } from "./outlet";
 import { checked } from "./scope";
 import { type Identity, identify, elevated, factor } from "./factor";
 import { AccessError } from "./organization";
@@ -17,16 +24,22 @@ import { sendInvite } from "./mail";
 const rolePath = /^\/memberships\/([^/]+)\/roles$/;
 const revokePath = /^\/sessions\/([^/]+)\/revoke$/;
 const filePath = /^\/iam\/files\/([^/]+)$/;
+const activatePath = /^\/iam\/outlets\/([^/]+)\/activate$/;
+const archivePath = /^\/outlets\/([^/]+)\/archive$/;
 export function iamPath(path: string, method: string) {
   return method === "GET"
-    ? path === "/iam/team" || filePath.test(path)
+    ? ["/iam/team", "/iam/outlets", "/outlets"].includes(path) ||
+        filePath.test(path)
     : [
         "/invitations",
         "/invitations/accept",
         "/iam/mfa/enroll",
         "/iam/mfa/verify",
         "/iam/pin",
+        "/outlets",
       ].includes(path) ||
+        activatePath.test(path) ||
+        archivePath.test(path) ||
         rolePath.test(path) ||
         revokePath.test(path);
 }
@@ -66,6 +79,27 @@ async function owner(c: PoolClient, id: string) {
       [id],
     )
   ).rowCount;
+}
+async function stillOwner(
+  c: PoolClient,
+  p: Identity,
+  scope: { membership_id: string; authz_version: string },
+) {
+  const { rowCount } = await c.query(
+    `select 1 from pos.membership m where id=$1 and subject_id=$2 and state='active' and authz_version=$3
+ and not exists(select 1 from pos.session_revocation where membership_id=m.id and session_ref=$4) for share`,
+    [scope.membership_id, p.subject, scope.authz_version, p.sid],
+  );
+  return (
+    !!rowCount &&
+    (await owner(c, scope.membership_id)) &&
+    (await elevated(c, p))
+  );
+}
+// A malformed ID names nothing in this business, the same as a foreign one.
+function target(id: string) {
+  if (!z.uuid().safeParse(id).success) throw new AccessError(404, "NOT_FOUND");
+  return id;
 }
 async function outlet(c: PoolClient, id: string) {
   requireAccess(
@@ -245,6 +279,7 @@ export async function iam(
   data: unknown,
   requestKey: string | undefined,
   correlation: string,
+  read = false,
 ) {
   if (path === "/iam/pin") throw new AccessError(403, "DEVICE_REQUIRED");
   if (path.startsWith("/iam/mfa/")) return factor(p, path, data);
@@ -253,6 +288,9 @@ export async function iam(
   const initial = token ? null : await active(p, db);
   const t = token ? parse(z.uuid(), token.split(".")[0]) : initial?.tenant_id;
   requireAccess(t);
+  const draft = path.match(activatePath),
+    closing = path.match(archivePath);
+  const outletWork = path === "/outlets" || draft || closing;
   return scoped(t, async (c) => {
     const user = await identify(c, p);
     // Every IAM writer uses the same lock, including competing last-owner changes.
@@ -266,46 +304,70 @@ export async function iam(
     );
     let actorName = user.name,
       o: string | null = null;
+    const attempt = () => {
+      // An outlet retry may come from a new login or another selected outlet.
+      const origin = outletWork ? [] : [p.sid, o];
+      return {
+        k: parse(z.uuid(), requestKey),
+        hash: digest(JSON.stringify([path, ...origin, data])),
+      };
+    };
+    const replay = async () => {
+      const { k, hash } = attempt();
+      const {
+        rows: [prior],
+      } = await c.query("select * from pos.operation where id=$1", [k]);
+      if (
+        prior &&
+        (prior.input_digest !== hash ||
+          prior.actor_ref !== p.subject ||
+          prior.action !== path ||
+          prior.status !== "committed")
+      )
+        throw new AccessError(409, "OP_CONFLICT");
+      return prior;
+    };
     if (!token) {
       const latest = await active(p, c);
       requireAccess(latest?.seq === initial.seq);
-      const access = (await checked(c, p, t)).find(
+      const all = await checked(c, p, t);
+      const access = all.find(
         (a) =>
           a.membership_id === latest.membership_id &&
           a.outlet_id === latest.outlet_id &&
           a.authz_version === latest.authz_version,
       );
+      // Archiving the selected outlet ends this scope, so its retry has none.
+      if (!access && closing && (await stillOwner(c, p, latest))) {
+        const prior = await replay();
+        if (prior) return prior.result;
+      }
       requireAccess(access);
       const m = await member(c, access.membership_id);
       actorName = m.display_name;
       o = access.outlet_id;
       const file = path.match(filePath);
       if (file) return download(c, parse(z.uuid(), file[1]), access, p);
+      if (read && path === "/outlets")
+        return list(
+          c,
+          [m.id, access.authz_version].join(),
+          all.filter((a) => a.membership_id === m.id).map((a) => a.outlet_id),
+          parse(listOutlets, data),
+        );
       requireAccess(await owner(c, m.id));
       requireAccess(await elevated(c, p), "MFA_REQUIRED");
       requireAccess(access.permissions.includes("iam.manage"));
-      if (path === "/iam/team")
+      if (path === "/iam/team" || path === "/iam/outlets")
         return {
-          ...(await team(c)),
+          ...(path === "/iam/team" ? await team(c) : await manage(c)),
           membership_id: access.membership_id,
           outlet_id: access.outlet_id,
         };
     }
-    const k = parse(z.uuid(), requestKey);
-    const hash = digest(JSON.stringify([path, p.sid, o, data]));
-    const {
-      rows: [prior],
-    } = await c.query("select * from pos.operation where id=$1", [k]);
-    if (prior) {
-      if (
-        prior.input_digest !== hash ||
-        prior.actor_ref !== p.subject ||
-        prior.action !== path ||
-        prior.status !== "committed"
-      )
-        throw new AccessError(409, "OP_CONFLICT");
-      return prior.result;
-    }
+    const { k, hash } = attempt();
+    const prior = await replay();
+    if (prior) return prior.result;
     const role = path.match(rolePath),
       session = path.match(revokePath);
     let result: Record<string, unknown>,
@@ -319,6 +381,30 @@ export async function iam(
       o = a.outlet;
       action = "membership.changed";
       detail = a.detail;
+    } else if (path === "/outlets") {
+      const input = parse(createOutlet, data);
+      const a = await addOutlet(c, t, input);
+      result = a;
+      o = a.outlet_id;
+      action = "outlet.created";
+      targetName = input.name;
+      detail = { location_id: a.location_id, timezone: input.timezone };
+    } else if (draft) {
+      const input = parse(activateOutlet, data);
+      o = target(draft[1]);
+      const a = await activate(c, t, o, input);
+      result = a.result;
+      action = "outlet.activated";
+      targetName = a.name;
+      detail = { cutoff: input.cutoff };
+    } else if (closing) {
+      const input = parse(archiveOutlet, data);
+      o = target(closing[1]);
+      const a = await archive(c, o, input);
+      result = a.result;
+      action = "outlet.archived";
+      targetName = a.name;
+      detail = { reason: input.reason };
     } else if (path === "/invitations") {
       const input = parse(invitations, data);
       await outlet(c, input.outlet_id);
@@ -420,7 +506,13 @@ export async function iam(
           },
         ],
       );
-    if (role || session)
+    if (action === "outlet.archived")
+      await c.query(
+        `insert into pos.outbox(tenant_id,operation_id,outlet_id,occurred_at,correlation_id,aggregate_id,aggregate_type,aggregate_version,event_type,schema_version,payload,state,next_attempt_at,attempts)
+ values($1,$2,$3,now(),$4,$3,'outlet',$5,'outlet.archived',1,$6,'ready',now(),0)`,
+        [t, k, o, correlation, result.version, { outlet_id: o }],
+      );
+    if (role || session || closing)
       await c.query("select pg_notify('pos_access',$1)", [t]);
     return result;
   });

@@ -13,7 +13,10 @@ pos_runtime pos.onboarding_step INSERT,SELECT
 pos_runtime pos.operation INSERT,SELECT,UPDATE
 pos_runtime pos.outbox INSERT,SELECT,UPDATE
 pos_runtime pos.outlet INSERT,SELECT
+pos_runtime pos.outlet(archived_at) UPDATE
+pos_runtime pos.outlet(cutoff) UPDATE
 pos_runtime pos.outlet(version) UPDATE
+pos_runtime pos.outlet_policy INSERT,SELECT
 pos_runtime pos.projection_cursor INSERT,SELECT,UPDATE
 pos_runtime pos.report_job(file_key) UPDATE
 pos_runtime pos.report_job(state) UPDATE
@@ -24,6 +27,8 @@ pos_runtime pos.session_revocation INSERT,SELECT
 pos_runtime pos.staff_invitation INSERT,SELECT
 pos_runtime pos.staff_invitation(cancelled_at) UPDATE
 pos_runtime pos.staff_invitation(consumed_at) UPDATE
+pos_runtime pos.stock_location INSERT,SELECT
+pos_runtime pos.stock_location(archived_at) UPDATE
 pos_runtime pos.tenant INSERT,SELECT
 pos_runtime pos.tenant(version) UPDATE
 pos_runtime public.account DELETE,INSERT,SELECT,UPDATE
@@ -37,4 +42,4 @@ pos_runtime public.session DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.user DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.verification DELETE,INSERT,SELECT,UPDATE
 pos_runtime schema pos USAGE
-pos_runtime other pos tables (129) SELECT
+pos_runtime other pos tables (127) SELECT

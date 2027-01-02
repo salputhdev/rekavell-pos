@@ -1,6 +1,6 @@
 # Rekavell POS · Tim dan akses
 
-**M03 · Build 0.5.1-local.1 · diperbarui 1 Januari 2027**
+**M03 · Build 0.5.1-local.1 · diperbarui 2 Januari 2027**
 
 API-IAM dan UI-IAM masuk tinjauan setelah pengujian lokal. Pemilik dapat mengundang staf ke outlet yang dipilih, mengubah peran, dan mengakhiri akses sesi tertentu. Hak diperiksa ulang oleh layanan. Akun yang sama dapat memiliki peran berbeda di usaha atau outlet lain.
 
@@ -31,6 +31,16 @@ Jalankan init sekali. Untuk berhenti tekan Ctrl+C lalu jalankan `pnpm run org st
 
 Kotak masuk lokal dapat dibaca oleh pengguna mesin yang dapat membuka Mailpit. Gunakan identitas fiktif dan kata sandi khusus pengujian. Jangan mengunggah kunci autentikator, kode pemulihan, undangan atau berkas lingkungan.
 
+## Outlet dan lokasi stok
+
+Pemilik yang sudah memverifikasi faktor kedua membuka [Outlet dan stok](http://127.0.0.1:3100/outlets). Buat outlet, tugaskan atau undang staf, tentukan jam mulai hari usaha, lalu aktifkan. Outlet baru bisa dipilih di Akses usaha setelah aktif. Arsip ditolak selama masih ada shift, pesanan, jatah offline, stok atau transfer yang terbuka, dan saat outlet itu satu-satunya yang aktif. Catatan lama tetap tersimpan.
+
+Database lokal yang dibuat sebelum 2 Januari 2027 perlu dinaikkan sekali. Data di dalamnya tidak dihapus.
+
+```bash
+pnpm run org upgrade
+```
+
 ## Hak yang berlaku di build ini
 
 | Peran | Izin di lingkungan lokal |
@@ -60,6 +70,8 @@ Izin kasir adalah penanda otorisasi. Layanan transaksi komersial belum dibuka. A
 | POST /sessions/{id}/revoke | revokeSession, status 200. ID publik berbentuk UUID, terpisah dari token autentikasi. |
 | POST /invitations/accept dan GET /iam/team | Perluasan lokal untuk menerima kode dan melihat daftar tim serta sesi. |
 | POST /iam/mfa/enroll dan POST /iam/mfa/verify | Perluasan lokal untuk pendaftaran dan pembuktian faktor kedua. |
+| GET dan POST /outlets, POST /outlets/{id}/archive | listOutlets, createOutlet status 201, archiveOutlet status 200. Daftar hanya memuat outlet aktif milik anggota itu. |
+| GET /iam/outlets dan POST /iam/outlets/{id}/activate | Perluasan lokal untuk mengelola draf dan arsip serta mengaktifkan outlet. |
 | GET /iam/files/{id} dan POST /iam/pin | Pemeriksaan unduhan lokal dan penolakan PIN tanpa otorisasi perangkat. |
 
 Tiga perubahan utama RC2 dan penerimaan undangan memakai sesi terverifikasi, pemeriksaan Origin, CSRF dan Idempotency-Key. Pemeriksaan skema menggunakan masukan dan respons nyata dari pengujian lokal. Kontrak RC1 asli dan matriks 0.4.2 tetap disimpan sebagai acuan. Keputusan RC2 sudah mencakup 61 usulan. Perluasan lokal di luar daftar itu tidak otomatis masuk RC2.
@@ -77,13 +89,13 @@ Bukti terdapat di `docs/evidence/051/clean.log`. Tes utama ada di `tests/iam.ts`
 
 ## Status proyek
 
-Per 1 Januari 2027. Status per tugas mengikuti [issue GitHub](https://github.com/salputhdev/rekavell-pos/issues).
+Per 2 Januari 2027. Status per tugas mengikuti [issue GitHub](https://github.com/salputhdev/rekavell-pos/issues).
 
 - M00 dan M01 selesai. INI-03 lulus di GitHub CI, termasuk jalur Docker Compose.
 - M02 menyisakan INI-02: tiga wawancara dan satu merchant ritel dengan dua outlet. Standar perangkat dan batas offline pilot ritel sudah disetujui, lihat [Perangkat](Perangkat.md). PR-04 masih contoh.
-- M03 berjalan atas keputusan pemilik produk. FR-ORG selesai. FR-IAM dalam verifikasi. Bukti ada di [evidence/m03](evidence/m03/README.md).
+- M03 berjalan atas keputusan pemilik produk. FR-ORG dan FR-IAM selesai. FR-OUT dalam tinjauan. Bukti ada di [evidence/m03](evidence/m03/README.md).
 - INI-10A lulus lokal. INI-10B ditunda hingga sebelum pilot. VPS, domain staging, email eksternal, R2 privat, alarm serta uji pemulihan staging belum tersedia.
 
-Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya sesudah FR-IAM adalah FR-OUT (API-OUT dan UI-OUT) untuk outlet dan lokasi stok. Belum ada perubahan pada server eksternal.
+Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya sesudah FR-OUT dipilih dari issue M03 yang masih terbuka. Belum ada perubahan pada server eksternal.
 
 Riwayat pendaftaran ada di `docs/sources/05-history`. Indeks lengkap ada di `docs/Sources.md`. Sumber awal build ini adalah 0.5.0-local.1 dengan SHA-256 `f24e6ef3fcde1e369135c4b2ef076ba47550914fe19268341d68ac4a6fe52f40`.
