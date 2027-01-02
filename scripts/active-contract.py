@@ -10,6 +10,7 @@ if sys.argv[2:]==["outlet"]:expected={"CreateOutletInput","CreateOutletResult","
 if sys.argv[2:]==["audit"]:expected={"ReadAuditResult","AuditItem","Error"}
 if sys.argv[2:]==["billing"]:expected={"ChangePlanInput","ChangePlanResult","GetPlanResult","Error"}
 if sys.argv[2:]==["terminal"]:expected={op+s for op in ["CreateRegister","IssuePairToken","PairRegister","BlockDevice"] for s in ["Input","Result"]}|{"Error"}
+if sys.argv[2:]==["support"]:expected={op+s for op in ["GrantSupport","RevokeGrant"] for s in ["Input","Result"]}|{"Error"}
 assert set(values)==expected
 for name,sample in values.items():
     schema={'components':spec['components'],'$ref':'#/components/schemas/'+name}

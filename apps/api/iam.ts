@@ -36,7 +36,7 @@ import {
   overview,
   system,
 } from "./billing";
-import { checked } from "./scope";
+import { archived, checked } from "./scope";
 import { type Identity, identify, elevated, factor } from "./factor";
 import { AccessError, parse, target } from "./organization";
 import {
@@ -52,6 +52,14 @@ import {
   type Here,
 } from "./terminal";
 import { PIN, choose } from "./pin";
+import { PLATFORM, placeOf, platform, platformPath } from "./platform";
+import {
+  TICKETS,
+  help,
+  revokeGrantPath,
+  supportPath,
+  tickets,
+} from "./support";
 import { sendInvite } from "./mail";
 
 const rolePath = /^\/memberships\/([^/]+)\/roles$/;
@@ -66,7 +74,12 @@ const changePath = /^\/subscriptions\/([^/]+)\/change$/;
 const PLAN = "/iam/subscription";
 export const PAY_PATH = PLAN + "/pay";
 export function iamPath(path: string, method: string) {
-  if (terminalPath(path, method)) return true;
+  if (
+    terminalPath(path, method) ||
+    supportPath(path, method) ||
+    platformPath(path, method)
+  )
+    return true;
   return method === "GET"
     ? [
         "/iam/team",
@@ -97,6 +110,13 @@ export function iamPath(path: string, method: string) {
         rolePath.test(path) ||
         revokePath.test(path);
 }
+export const supportMade = (path: string) =>
+  [
+    TICKETS,
+    "/support-grants",
+    PLATFORM + "/requests",
+    PLATFORM + "/files",
+  ].includes(path);
 function requireAccess(value: unknown, code = "SCOPE_DENIED"): asserts value {
   if (!value) throw new AccessError(403, code);
 }
@@ -339,6 +359,13 @@ export async function iam(
 ) {
   if (path === PIN) return choose(p, data, correlation, client.cookie);
   if (path.startsWith("/iam/mfa/")) return factor(p, path, data);
+  const shared = path.match(revokeGrantPath);
+  if (
+    platformPath(path, read ? "GET" : "POST") ||
+    // The business that gave the access uses its own rights to end it.
+    (shared && (await active(p, db))?.tenant_id !== (await placeOf(shared[1])))
+  )
+    return platform(p, path, data, requestKey, correlation, read);
   const token =
     path === "/invitations/accept" ? parse(acceptance, data).token : null;
   const initial = token ? null : await active(p, db);
@@ -354,6 +381,7 @@ export async function iam(
     reading = path.match(planPath);
   const planWork = path.startsWith(PLAN) || changing || reading;
   const deviceWork = terminalPath(path, read ? "GET" : "POST");
+  const supportWork = supportPath(path, read ? "GET" : "POST");
   const done = await scoped(t, async (c) => {
     const user = await identify(c, p);
     // Every IAM writer uses the same lock, including competing last-owner changes.
@@ -370,7 +398,8 @@ export async function iam(
       await advance(c, system(t, correlation));
     let actorName = user.name,
       o: string | null = null,
-      from: Here | null = null;
+      from: Here | null = null,
+      helped: Parameters<typeof help>[1] | undefined;
     const attempt = () => {
       // An outlet retry may come from a new login or another selected outlet.
       const origin = outletWork || planWork ? [] : [p.sid, o];
@@ -457,6 +486,26 @@ export async function iam(
             membership_id: access.membership_id,
             outlet_id: access.outlet_id,
           };
+      } else if (supportWork) {
+        // A manager can ask for help and sees only what they asked for.
+        requireAccess(
+          access.permissions.includes(chief ? "iam.manage" : "document.read"),
+          chief ? "MFA_REQUIRED" : "SCOPE_DENIED",
+        );
+        if (read)
+          return {
+            owner: chief,
+            tickets: await tickets(c, chief ? {} : { member: m.id }),
+            membership_id: access.membership_id,
+            outlet_id: access.outlet_id,
+          };
+        helped = {
+          tenant: t,
+          member: m.id,
+          version: access.authz_version,
+          name: m.display_name,
+          chief,
+        };
       } else if (deviceWork) {
         const manager = access.permissions.includes("register.manage");
         const shared = path === REGISTERS || path === WRITER;
@@ -554,6 +603,16 @@ export async function iam(
       detail = a.detail ?? {};
       for (const s of a.ended ?? [])
         await cancelReports(c, s.membership_id, s.session_ref);
+    } else if (helped) {
+      const a = await help(c, helped, path, data);
+      result = a.result;
+      action = a.action;
+      targetName = a.name;
+      aggregate = a.aggregate;
+      before = a.before;
+      after = a.after;
+      place = null;
+      detail = a.detail ?? {};
     } else if (planWork) {
       // These write their own history, the same way the worker does.
       const who = { tenant: t, actor: p.subject, name: actorName, correlation };
@@ -608,6 +667,8 @@ export async function iam(
       const input = parse(invitations, data);
       await outlet(c, input.outlet_id);
       o = input.outlet_id;
+      // Staff cannot enter an archived business, so nobody is invited to it.
+      if (await archived(c)) throw new AccessError(409, "PLAN_READONLY");
       if (input.email === user.email.toLowerCase())
         throw new AccessError(409, "ALREADY_MEMBER");
       await c.query(

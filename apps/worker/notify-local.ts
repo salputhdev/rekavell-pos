@@ -1,9 +1,10 @@
-// Local workspace only: loops over businesses for billing and alerts. No Redis needed.
+// Local workspace only: loops over businesses for billing, alerts and support. No Redis needed.
 import { setTimeout as wait } from "node:timers/promises";
 import { db, guard } from "../../packages/db";
 import { localOrg } from "../../packages/db/local";
 import { billAll } from "./billing";
 import { notifyAll } from "./notify";
+import { supportAll } from "./support";
 if (!localOrg(process.env.DATABASE_URL!)) throw Error("LOCAL_ORG_ONLY");
 await guard();
 let running = true,
@@ -17,6 +18,7 @@ while (running) {
       await billAll();
     }
     await notifyAll();
+    await supportAll();
   } catch {
     console.error("NOTIFY_RETRY");
   }

@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { audit } from "../../packages/db/audit";
 import { entitle, measure } from "../../packages/db/plan";
 import {
+  ARCHIVE_DAYS,
   kindOf,
   paidPlans,
   upgradePrice,
@@ -52,6 +53,8 @@ type Sub = {
   due: boolean;
   paid_change: boolean;
   ending: boolean;
+  archive_at: Date | null;
+  kept: boolean;
   renewable: boolean;
   days_left: number;
   days_period: number;
@@ -86,10 +89,12 @@ async function load(c: PoolClient) {
  ceil(extract(epoch from s.ends_at-now())/86400)::int days_left,
  round(extract(epoch from s.ends_at-(s.ends_at-interval '1 month'))/86400)::int days_period,
  to_char(now() at time zone t.timezone,'YYYY-MM-DD') today,to_char(s.ends_at at time zone t.timezone,'YYYY-MM-DD') end_day,
- to_char(s.change_at at time zone t.timezone,'YYYY-MM-DD') change_day,t.timezone
+ to_char(s.change_at at time zone t.timezone,'YYYY-MM-DD') change_day,t.timezone,
+ r.at+interval '${ARCHIVE_DAYS} days' archive_at,coalesce(r.at+interval '${ARCHIVE_DAYS} days'<=now(),false) kept
  from pos.subscription s join pos.tenant t on t.id=s.tenant_id
  join lateral (select grace_days from public.pos_plan where code=s.plan_code and effective_at<=now() order by revision desc limit 1) p on true
- where s.state<>'archived' for update of s`,
+ left join lateral (select max(occurred_at) at from pos.audit_event where s.state='readonly' and action='subscription.readonly' and redacted->>'aggregate_id'=s.id::text) r on true
+ for update of s`,
   );
   return s;
 }
@@ -288,7 +293,7 @@ async function adopt(c: PoolClient, who: Who, s: Sub, plan: string, l: Limits) {
 // early or during grace neither loses nor gains days. 31 January stays the 31st.
 async function extend(c: PoolClient, s: Sub, term: string) {
   const fresh =
-    s.plan === "trial" || s.state === "trial" || s.state === "readonly";
+    s.plan === "trial" || ["trial", "readonly", "archived"].includes(s.state);
   const {
     rows: [p],
   } = await c.query(
@@ -432,6 +437,14 @@ export async function advance(c: PoolClient, who: Who) {
  where t.invoice_id=i.id and t.kind='upgrade' and i.state in ('open','overdue')`,
     );
   } else if (s.state === "grace" && s.lapsed) await move("readonly");
+  else if (s.state === "readonly" && s.kept) {
+    await move("archived");
+    // Staff lose access through checked(). Open invitations would outlive it.
+    await c.query(
+      "update pos.staff_invitation set cancelled_at=now() where consumed_at is null and cancelled_at is null",
+    );
+    await c.query("select pg_notify('pos_access',$1)", [who.tenant]);
+  }
   await c.query(
     `update pos.platform_invoice i set state=case when t.kind in ('renew','downgrade') then 'overdue' else 'void' end
  from pos.platform_invoice_term t where t.invoice_id=i.id and i.state='open' and i.due_at<=now()`,
@@ -633,6 +646,7 @@ export async function overview(c: PoolClient) {
     state: s.state,
     ends_at: s.ends_at,
     grace_until: until,
+    archive_at: s.archive_at,
     timezone: s.timezone,
     today: s.today,
     end_day: s.end_day,

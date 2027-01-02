@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { mfaEnabled } from "./factor";
-import { PAY_PATH, iam, iamPath } from "./iam";
+import { PAY_PATH, iam, iamPath, supportMade } from "./iam";
+import { isOperator } from "./platform";
 import { PIN, PIN_OPEN, byPin, doors, open } from "./pin";
 import { WRITER, made, type Client } from "./terminal";
 import { simulatePayment } from "./payment-sim";
@@ -282,7 +283,9 @@ export async function start(port = 3101) {
                   "/invitations",
                   "/outlets",
                   "/iam/subscription/invoices",
-                ].includes(req.path) || made(req.path)
+                ].includes(req.path) ||
+                  made(req.path) ||
+                  supportMade(req.path)
                   ? 201
                   : 200,
               )
@@ -335,6 +338,7 @@ export async function start(port = 3101) {
               ? {
                   pin,
                   mfa_enabled: await mfaEnabled(p),
+                  operator: !pin && (await isOperator(p.subject)),
                   onboarding:
                     (pin
                       ? null
@@ -385,6 +389,15 @@ function failed(req: Request, res: Response, err: unknown) {
       code: String(e?.code ?? ""),
     }),
   );
+  // Counted per hour for the platform page. A dead database counts nothing.
+  if (org)
+    void db
+      .query(
+        `insert into public.pos_service_error(hour,method,code) values(date_trunc('hour',now()),$1,$2)
+ on conflict(hour,method,code) do update set count=public.pos_service_error.count+1`,
+        [req.method, String(e?.code || e?.name || "Unknown").slice(0, 64)],
+      )
+      .catch(() => {});
 }
 function error(
   res: Response,

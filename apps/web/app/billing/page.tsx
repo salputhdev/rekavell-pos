@@ -1,6 +1,10 @@
 "use client";
 import { blockerLabels } from "../../../../packages/domain/outlet";
-import type { Kind, Stage } from "../../../../packages/domain/billing";
+import {
+  ARCHIVE_DAYS,
+  type Kind,
+  type Stage,
+} from "../../../../packages/domain/billing";
 import { Action } from "../controls";
 import { Workspace, useWorkspace } from "../workspace";
 import "../settings/team.css";
@@ -40,6 +44,7 @@ type Book = {
   state: Stage;
   ends_at: string;
   grace_until: string;
+  archive_at: string | null;
   timezone: string;
   today: string;
   end_day: string;
@@ -58,6 +63,7 @@ const stages: Record<Stage, string> = {
   active: "Aktif",
   grace: "Masa tenggang",
   readonly: "Hanya baca",
+  archived: "Diarsipkan",
 };
 const bills: Record<Invoice["state"], string> = {
   open: "Belum dibayar",
@@ -111,7 +117,9 @@ export default function Billing() {
   const title = (code: string | null) =>
     b?.offers.find((o) => o.code === code)?.name ?? "Uji coba";
   const use = (u: Use) =>
-    u.limit === null ? `${u.used} terpakai` : `${u.used} dari ${u.limit}`;
+    u.limit === null || b?.state === "archived"
+      ? `${u.used} terpakai`
+      : `${u.used} dari ${u.limit}`;
   const live = b?.invoices.filter(
     (i) =>
       ["open", "overdue"].includes(i.state) ||
@@ -184,7 +192,20 @@ export default function Billing() {
                     ditutup, dan laporan bisa diunduh. Tidak ada data yang
                     dihapus.
                   </p>
+                  {b.archive_at && (
+                    <p>
+                      Usaha diarsipkan pada {day(b.archive_at)} bila belum
+                      dibayar. Akses staf ditutup, Anda tetap bisa masuk.
+                    </p>
+                  )}
                 </div>
+              )}
+              {b.state === "archived" && (
+                <p className="plan-warning">
+                  Usaha diarsipkan karena {ARCHIVE_DAYS} hari tanpa pembayaran.
+                  Staf tidak bisa masuk. Semua data masih tersimpan, dan bayar
+                  tagihan membuka kembali usaha beserta peran staf.
+                </p>
               )}
               {b.next_plan === "stop" && (
                 <p className="plan-warning">

@@ -75,7 +75,10 @@ const subjects: Record<string, string> = {
   "subscription.grace": "Langganan memasuki masa tenggang",
   "subscription.readonly": "Langganan berakhir, usaha hanya bisa dibaca",
   "invoice.due": "Tagihan perpanjangan langganan terbit",
+  "subscription.archived": "Usaha diarsipkan, akses staf ditutup",
   "payment.review": "Pembayaran langganan perlu diperiksa",
+  "support.requested": "Petugas Rekavell meminta izin akses bantuan",
+  "support.emergency": "Akses darurat Rekavell dibuka",
 };
 // No names or reasons in the message. Details stay behind sign-in and MFA.
 export async function sendAlert(

@@ -22,6 +22,8 @@ python3 scripts/active-contract.py "$tmp/billing" billing
 CONTRACT_SAMPLE="$tmp/terminal" node --import tsx tests/terminal.ts
 python3 scripts/active-contract.py "$tmp/terminal" terminal
 ENABLE_LIVE=1 node --import tsx tests/pin.ts
+ENABLE_LIVE=1 CONTRACT_SAMPLE="$tmp/support" node --import tsx tests/support.ts
+python3 scripts/active-contract.py "$tmp/support" support
 node --import tsx tests/roles.ts tests/grants-org.txt
 admin=$MIGRATION_URL
 unset MIGRATION_URL PG_PASSWORD PGPASSWORD RUNTIME_PASSWORD
@@ -39,3 +41,4 @@ MIGRATION_URL="$admin" node --import tsx tests/outlet-browser.ts
 MIGRATION_URL="$admin" node --import tsx tests/audit-browser.ts
 MIGRATION_URL="$admin" node --import tsx tests/billing-browser.ts
 MIGRATION_URL="$admin" node --import tsx tests/terminal-browser.ts
+MIGRATION_URL="$admin" node --import tsx tests/support-browser.ts

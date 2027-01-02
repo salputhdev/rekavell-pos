@@ -1,0 +1,131 @@
+.rv .help-trail {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+  color: var(--text-secondary);
+}
+.rv .help-pair {
+  display: grid;
+  gap: 10px;
+}
+.rv .help-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.rv .iam .help-tools form {
+  margin: 0;
+}
+.rv .help-data {
+  display: grid;
+  gap: 20px;
+}
+.rv .help-data h4 {
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+.rv .help-choice {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rv .help-choice legend {
+  font-weight: 600;
+  padding: 0;
+}
+.rv .help-choice label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.rv .help-choice input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--text-link);
+}
+.rv .iam .help-alert {
+  border-left: 3px solid var(--text-link);
+  padding-left: 12px;
+  color: var(--text-primary);
+}
+.rv .help-wide {
+  grid-column: 1 / -1;
+}
+.rv .help-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.rv .help-table th,
+.rv .help-table td {
+  padding: 10px 14px 10px 0;
+  border-bottom: 1px solid var(--border-default);
+  text-align: left;
+  vertical-align: top;
+}
+.rv .help-table th {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.rv .help-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.rv .help-facts dt {
+  color: var(--text-secondary);
+}
+.rv .help-facts dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.rv .help-data dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 0;
+}
+.rv .help-data dt {
+  color: var(--text-secondary);
+}
+.rv .help-data dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  .rv .help-table thead {
+    display: none;
+  }
+  .rv .help-table tr,
+  .rv .help-table th,
+  .rv .help-table td {
+    display: block;
+    padding: 3px 0;
+    border: 0;
+  }
+  .rv .help-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .rv .help-table tbody th {
+    color: var(--text-primary);
+  }
+  .rv .help-table td::before {
+    content: attr(data-label) ": ";
+    color: var(--text-secondary);
+  }
+  .rv .help-data dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
