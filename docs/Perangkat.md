@@ -65,3 +65,18 @@ Alat hanya boleh disebut didukung setelah kombinasi model, OS, browser, driver, 
 - Terminal: dua tab, layar terkunci, dan mulai ulang.
 
 Pengujian ini dikerjakan di INT-04 dan INT-08, sesudah fiturnya tersedia. PRD mewajibkan minimal satu konfigurasi lulus untuk setiap profil yang dijual.
+
+## Uji fisik yang ditunda
+
+Keputusan pemilik produk, 2 Januari 2027: uji alat fisik ditunda sampai alatnya tersedia. Pengembangan V1 tetap berjalan. Pilot tetap menunggu uji ini.
+
+| Yang belum terbukti | Asal | Diuji saat alat ada |
+|---|---|---|
+| Halaman uji cetak keluar utuh di kertas 80 mm dan 58 mm | FR-DEV | Cetak dari Terminal kasir di Windows dan Android. Periksa lebar baris, pemotongan kertas dan sisa kertas kosong |
+| Laci yang terdaftar cocok dengan laci di meja dan bisa dibuka | FR-DEV | Cocokkan nama laci, lalu buka dengan kunci atau lewat printer |
+| Pemasangan, sinkron awal dan satu tab penulis di perangkat kasir asli | FR-DEV | Dua tab, layar terkunci dan mulai ulang |
+| 100 pemindaian dengan p95 paling lama 300 ms | UAT-44, FR-SAL | Pemindai USB dan Bluetooth dengan katalog setara toko |
+
+Catat hasilnya di [Device.csv](Device.csv). Sampai lulus, jangan menyebut model alat apa pun didukung.
+
+Aturan satu tab pada transaksi sungguhan tidak termasuk penundaan ini, karena tidak membutuhkan alat. Ujinya dikerjakan di FR-SHF, FR-SAL dan FR-CSH.
