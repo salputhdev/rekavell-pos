@@ -12,6 +12,7 @@ python3 scripts/active-contract.py "$tmp/org" org
 ENABLE_LIVE=1 CONTRACT_SAMPLE="$tmp/iam" node --import tsx tests/iam.ts
 python3 scripts/active-contract.py "$tmp/iam" iam
 node --import tsx tests/roles.ts tests/grants-org.txt
+admin=$MIGRATION_URL
 unset MIGRATION_URL PG_PASSWORD PGPASSWORD RUNTIME_PASSWORD
 env -u DATABASE_URL -u BETTER_AUTH_SECRET node node_modules/next/dist/bin/next start apps/web -H 127.0.0.1 -p 3100 &
 web=$!
@@ -22,4 +23,4 @@ for i in {1..50}; do
  sleep .2
 done
 node --import tsx tests/org-browser.ts
-node --import tsx tests/iam-browser.ts
+MIGRATION_URL="$admin" node --import tsx tests/iam-browser.ts

@@ -1,6 +1,6 @@
 # Rekavell POS · Tim dan akses
 
-**Tahap 05 · Roadmap 1.1 · Build 0.5.1-local.1 · 29 Desember 2026**
+**M03 · Build 0.5.1-local.1 · diperbarui 1 Januari 2027**
 
 API-IAM dan UI-IAM masuk tinjauan setelah pengujian lokal. Pemilik dapat mengundang staf ke outlet yang dipilih, mengubah peran, dan mengakhiri akses sesi tertentu. Hak diperiksa ulang oleh layanan. Akun yang sama dapat memiliki peran berbeda di usaha atau outlet lain.
 
@@ -47,7 +47,7 @@ Izin kasir adalah penanda otorisasi. Layanan transaksi komersial belum dibuka. A
 - Undangan berlaku 24 jam, hanya untuk email terverifikasi yang dituju. Pengiriman ulang menggantikan kode aktif sebelumnya. Penerimaan ganda dengan kunci operasi sama mengembalikan hasil awal. Kunci baru setelah undangan dipakai ditolak.
 - Pengaturan faktor kedua memerlukan login dalam 10 menit terakhir dan pemeriksaan ulang kata sandi. Kunci awal berlaku lima menit. Kode TOTP satu kali per interval 30 detik. Bukti verifikasi khusus sesi berlaku 10 menit. Lima kegagalan beruntun menahan percobaan selama lima menit.
 - Satu kode pemulihan memberi akses sementara sekali pakai setelah login baru. Penggantian perangkat autentikator, penerbitan ulang kode pemulihan dan pemulihan akun melalui dukungan belum tersedia. Akun keuangan dan platform belum diaktifkan. PIN perangkat ditolak sampai otorisasi perangkat tersedia.
-- Perubahan peran menaikkan versi keanggotaan dan otorisasi, membatalkan undangan yang diterbitkan anggota itu serta mencabut sesi lama di usaha terkait. Pencabutan satu sesi hanya memengaruhi sesi tersebut di usaha itu. Hak diperiksa pada permintaan berikut. Halaman pengaturan memeriksa sesi setiap 3,2 detik saat terlihat dan saat mendapat fokus.
+- Perubahan peran menaikkan versi keanggotaan dan otorisasi, membatalkan undangan yang diterbitkan anggota itu serta mencabut sesi lama di usaha terkait. Pencabutan satu sesi hanya memengaruhi sesi tersebut di usaha itu. Hak diperiksa pada permintaan berikut. Halaman pengaturan memeriksa sesi setiap 3,2 detik saat terlihat dan saat mendapat fokus. Bila pemeriksaan gagal, layar dikunci tanpa menghapus isian atau kode pemulihan.
 - File uji tersimpan di basis lokal dengan hak unduh lima menit per sesi, anggota, outlet dan versi otorisasi. Pengujian memakai pekerjaan ekspor katalog sintetis. Belum ada ekspor produksi, pengiriman notifikasi hasil ekspor, URL R2 atau sinkronisasi pencabutan untuk perangkat offline.
 
 ## Pelacakan API dan pengujian
@@ -77,11 +77,13 @@ Bukti terdapat di `docs/evidence/051/clean.log`. Tes utama ada di `tests/iam.ts`
 
 ## Status proyek
 
-- INI-02 menunggu validasi merchant dan perangkat nyata. PR-04 masih contoh.
-- INI-03 menunggu GitHub CI dan mesin kedua. Docker Compose belum dijalankan di lingkungan ini.
-- INI-04 lulus lokal pada 30 Desember. Batas token pemasangan lima menit adalah pilihan teknis RC2. Batas offline merchant masih terbuka.
-- INI-10B ditunda hingga sebelum pilot. VPS, domain staging, email eksternal, R2 privat, alarm serta uji pemulihan staging belum tersedia.
+Per 1 Januari 2027. Status per tugas mengikuti [issue GitHub](https://github.com/salputhdev/rekavell-pos/issues).
 
-Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya dalam Roadmap 1.1 adalah API-OUT dan UI-OUT untuk outlet dan lokasi stok. Belum ada perubahan pada server eksternal.
+- M00 dan M01 selesai. INI-03 lulus di GitHub CI, termasuk jalur Docker Compose.
+- M02 menyisakan INI-02: tiga wawancara dan satu merchant ritel dengan dua outlet. Standar perangkat dan batas offline pilot ritel sudah disetujui, lihat [Perangkat](Perangkat.md). PR-04 masih contoh.
+- M03 berjalan atas keputusan pemilik produk. FR-ORG selesai. FR-IAM dalam verifikasi. Bukti ada di [evidence/m03](evidence/m03/README.md).
+- INI-10A lulus lokal. INI-10B ditunda hingga sebelum pilot. VPS, domain staging, email eksternal, R2 privat, alarm serta uji pemulihan staging belum tersedia.
+
+Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya sesudah FR-IAM adalah FR-OUT (API-OUT dan UI-OUT) untuk outlet dan lokasi stok. Belum ada perubahan pada server eksternal.
 
 Riwayat pendaftaran ada di `docs/sources/05-history`. Indeks lengkap ada di `docs/Sources.md`. Sumber awal build ini adalah 0.5.0-local.1 dengan SHA-256 `f24e6ef3fcde1e369135c4b2ef076ba47550914fe19268341d68ac4a6fe52f40`.
