@@ -53,6 +53,18 @@ Hanya satu tab yang boleh bekerja di satu terminal. Perangkat yang hilang dicabu
 
 Jalankan `pnpm run org upgrade` sekali untuk database lokal yang dibuat sebelum fitur ini.
 
+## Bantuan dan pengelolaan Rekavell
+
+Pemilik atau manajer membuat tiket di [Bantuan](http://127.0.0.1:3100/support). Petugas Rekavell meminta izin dari [halaman platform](http://127.0.0.1:3100/platform), pemilik menyetujuinya, lalu petugas membuka akses. Pemilik bisa mencabutnya kapan saja dan melihat semua yang dibuka petugas.
+
+Untuk mencoba sebagai petugas, buat akun lain di [pendaftaran staf](http://127.0.0.1:3100/start?staff=1), verifikasi emailnya, lalu jalankan:
+
+```bash
+pnpm run org operator add petugas@example.test
+```
+
+Ganti `add` dengan `remove` untuk memberhentikan. Jalankan `pnpm run org upgrade` sekali untuk database lokal yang dibuat sebelum fitur ini.
+
 ## Hak yang berlaku di build ini
 
 | Peran | Izin di lingkungan lokal |
@@ -90,6 +102,9 @@ Izin kasir adalah penanda otorisasi. Layanan transaksi komersial belum dibuka. A
 | POST /registers, /registers/{id}/pair-tokens, /registers/{id}/pair dan /devices/{id}/block | createRegister, issuePairToken dan pairRegister status 201, blockDevice status 200. |
 | GET /iam/registers, POST /iam/registers/{id}/archive dan POST /iam/terminal/{printer, sync, activate, writer} | Perluasan lokal untuk daftar terminal, arsip, langkah penyiapan dan tab yang memegang terminal. |
 | GET /iam/files/{id} | Pemeriksaan unduhan lokal. |
+| POST /support-grants dan /support-grants/{id}/revoke | grantSupport status 201, revokeGrant status 200. |
+| GET /iam/support, POST /iam/support/tickets dan rute di bawahnya | Perluasan lokal untuk tiket, keputusan izin dan tinjauan oleh usaha. |
+| GET /iam/platform dan rute di bawahnya | Perluasan lokal untuk dasbor, permintaan izin, tampilan dan berkas. Khusus petugas terdaftar. |
 | POST /iam/pin | Perluasan lokal untuk membuat PIN kasir dengan kata sandi. Ditolak tanpa otorisasi perangkat. |
 | GET /iam/pin dan POST /iam/pin/open | Perluasan lokal tanpa login. Cookie perangkat yang sah wajib ada. Daftar nama petugas dan masuk dengan PIN. |
 
@@ -112,9 +127,9 @@ Per 2 Januari 2027. Status per tugas mengikuti [issue GitHub](https://github.com
 
 - M00 dan M01 selesai. INI-03 lulus di GitHub CI, termasuk jalur Docker Compose.
 - M02: INI-02 memakai [profil sintetis dari literatur](INI-02-Simulasi.md) untuk pengembangan, atas keputusan pemilik produk. Belum ada wawancara. Merchant ritel nyata dengan dua outlet dan uji [alat](Perangkat.md) fisik tetap wajib sebelum pilot.
-- M03 berjalan atas keputusan pemilik produk. FR-ORG, FR-IAM, FR-OUT, FR-AUD, FR-BIL dan FR-DEV selesai. Pembayaran langganan masih simulasi lokal. Terminal baru diuji di browser, belum dengan printer atau laci fisik. Bukti ada di [evidence/m03](evidence/m03/README.md).
+- M03 berjalan atas keputusan pemilik produk. FR-ORG, FR-IAM, FR-OUT, FR-AUD, FR-BIL, FR-DEV dan FR-OPS selesai. Pembayaran langganan masih simulasi lokal. Terminal baru diuji di browser, belum dengan printer atau laci fisik. Bukti ada di [evidence/m03](evidence/m03/README.md).
 - INI-10A lulus lokal. INI-10B ditunda hingga sebelum pilot. VPS, domain staging, email eksternal, R2 privat, alarm serta uji pemulihan staging belum tersedia.
 
-Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya adalah FR-OPS. Belum ada perubahan pada server eksternal.
+Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya adalah INT-01. Belum ada perubahan pada server eksternal.
 
 Riwayat pendaftaran ada di `docs/sources/05-history`. Indeks lengkap ada di `docs/Sources.md`. Sumber awal build ini adalah 0.5.0-local.1 dengan SHA-256 `f24e6ef3fcde1e369135c4b2ef076ba47550914fe19268341d68ac4a6fe52f40`.

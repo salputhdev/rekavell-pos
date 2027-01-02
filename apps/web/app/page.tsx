@@ -226,6 +226,31 @@ function Session() {
                 Paket dan tagihan
               </a>
             )}
+          {"mfa_enabled" in q.data &&
+            ["organization.setup", "document.read"].some((x) =>
+              q.data?.permissions.includes(x),
+            ) && (
+              <a
+                className="btn"
+                data-s="lg"
+                data-w="full"
+                data-v="outline"
+                href="/support"
+              >
+                Bantuan Rekavell
+              </a>
+            )}
+          {"operator" in q.data && q.data.operator === true && (
+            <a
+              className="btn"
+              data-s="lg"
+              data-w="full"
+              data-v="outline"
+              href="/platform"
+            >
+              Pengelolaan Rekavell
+            </a>
+          )}
         </div>
         {warning}
         <Action variant="outline" disabled={pending} onClick={() => change()}>

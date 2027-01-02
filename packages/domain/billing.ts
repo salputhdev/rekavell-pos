@@ -40,7 +40,9 @@ export type Limits = {
   profiles: number | null;
 };
 export type Kind = "start" | "renew" | "upgrade" | "downgrade";
-export type Stage = "trial" | "active" | "grace" | "readonly";
+export type Stage = "trial" | "active" | "grace" | "readonly" | "archived";
+// Counted from the day a business became read only. Nothing is deleted.
+export const ARCHIVE_DAYS = 90;
 // Inside a paid period a change depends on price. Outside it a new plan starts.
 export function kindOf(
   now: { plan: string; state: Stage; price: number },

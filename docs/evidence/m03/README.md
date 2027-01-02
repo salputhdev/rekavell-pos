@@ -294,3 +294,55 @@ Kontrak RC2 dan DDS tidak berubah. Migrasi lokal `009_pin_local.sql` menambah `p
 - Masuk dengan PIN memerlukan koneksi. Membuka terminal dengan PIN saat tanpa jaringan dikerjakan di FR-OFF.
 - PIN bukan persetujuan atasan. Modul yang memerlukan persetujuan tidak boleh menganggap sesi PIN manajer sebagai persetujuan.
 - Petugas membuat PIN di setiap perangkat yang dipakainya.
+
+## FR-OPS · 2 Januari 2027
+
+Kontrak RC2 dan DDS tidak berubah. `grantSupport` dan `revokeGrant` sekarang aktif. Migrasi lokal `010_support_local.sql` menambah daftar petugas, permintaan izin, berkas diagnosa, indeks ID dan hitungan permintaan gagal.
+
+### Keputusan pemilik produk, 2 Januari 2027
+| Hal | Keputusan |
+|---|---|
+| Akses darurat | Disetujui manajer yang membuka tiket dan petugas Rekavell kedua. Hanya kesehatan terminal dan antrean, paling lama 1 jam. Pemilik langsung diberi tahu dan wajib meninjau |
+| Izin biasa | Disetujui pemilik, paling lama 4 jam |
+| Arsip | 90 hari setelah usaha menjadi hanya baca. Akses staf ditutup, pemilik tetap bisa membaca dan membayar. Tidak ada penghapusan otomatis |
+
+### Perilaku
+| Hal | Aturan |
+|---|---|
+| Petugas | Didaftarkan lewat `pnpm run org operator add EMAIL` oleh pemegang database. Aplikasi tidak punya jalan untuk menambahnya. Wajib kata sandi dan verifikasi kedua. Sesi PIN ditolak |
+| Tiket | Dibuat pemilik atau manajer di `/support`. Manajer hanya melihat tiketnya sendiri |
+| Izin | Petugas meminta cakupan, lama dan alasan. Keputusan pemilik tersimpan. `grantSupport` menolak penyetuju yang tidak pernah memutuskan, cakupan yang lebih luas dan waktu yang lebih panjang. Persetujuan hangus bila tidak dipakai sehari |
+| Lihat | Tiga tampilan baca dari RC2: kesehatan, catatan kejadian dengan nama disamarkan, pengaturan. Tidak ada struk, pelanggan, harga barang atau kontak |
+| Terikat | Satu izin hanya berlaku di satu login petugas |
+| Berakhir | Saat waktu habis, dicabut, tiket ditutup, petugas keluar atau diberhentikan, atau penyetuju kehilangan perannya. Diperiksa di setiap permintaan, tidak menunggu worker |
+| Berkas | Disiapkan worker. Isinya dihapus saat izin berakhir |
+| Jejak | Setiap tampilan, berkas dan penolakan tampil untuk pemilik. Penolakan berulang dalam satu menit dicatat sekali |
+| Cabut | Pemilik, manajer yang menyetujui keadaan darurat, atau petugas. Pihak lain ditolak `FORBIDDEN` |
+| Konflik kepentingan | Petugas yang menjadi anggota usaha itu ditolak `OPERATOR_IS_MEMBER` |
+| Dasbor | Usaha berjalan dan berbayar, MRR, tagihan, antrean, masalah 30 hari dan permintaan gagal 24 jam. MRR memakai harga revisi paket yang dibayar dan hanya menghitung langganan aktif |
+
+Rute di bawah `/iam/support` dan `/iam/platform` adalah perluasan lokal di luar RC2.
+
+### Kriteria penerimaan
+| Kriteria | Pembuktian |
+|---|---|
+| Petugas kehilangan akses ke dokumen dan file lama | Sesudah dicabut: tampilan, tautan berkas lama, berkas yang masih antre dan permintaan berkas baru ditolak `GRANT_EXPIRED`. Di browser, akses dicabut saat berkas terbuka: layar dikosongkan dan tautan lama menjawab 403. Lima cara lain berakhirnya izin diuji terpisah |
+| Pemilik melihat jejak sesi | Urutan lengkap dibandingkan, termasuk percobaan membuka setelah izin dicabut |
+| Tanpa refund dan rekening | Cakupan di luar tiga pilihan RC2 ditolak. Petugas tidak punya keanggotaan, jadi rute usaha menjawab `SCOPE_DENIED` |
+| Kuota jual offline | Baris jatah offline identik sebelum dan sesudah pencabutan |
+| UAT-01 | Tampilan, catatan dan berkas hanya memuat usaha yang memberi izin. Cache dan pencarian struk menunggu modulnya |
+| UAT-02, UAT-56 | Hak dicabut saat berkas menunggu worker: berkas ditutup, penyebab tercatat |
+| UAT-58 | Basis uji termasuk tabel baru dipulihkan ke klaster kedua, isinya identik, salinan menolak tulisan dan tidak mengirim apa pun. RPO dan RTO nyata menunggu INI-10B |
+
+### Uji atas pengujian
+Tiga puluh enam kerusakan sengaja di layanan. Putaran pertama meloloskan dua. Satu kelemahan tes diperbaiki: tanggal langganan yang dibuka kembali sesudah arsip. Satu tidak mengubah hasil, karena persetujuan petugas kedua diperiksa lagi di baris berikutnya dan oleh database.
+
+### Hasil
+`scripts/native-qa.sh` lulus di salinan dengan port 55433, 56380 dan 25253: `fr-ops-native.log`. Contoh layar: `shots/support-open.png`, `shots/support-trail.png`, `shots/support-emergency-360.png`. Basis tanpa migrasi 010 dinaikkan dua kali berturut-turut: hak sesuai. Perintah `operator` diuji pada basis itu, termasuk email yang belum terverifikasi.
+
+### Batas
+- Dasbor membaca usaha satu per satu di bawah RLS dan diperbarui setiap 3,2 detik. Cukup untuk pilot, perlu proyeksi bila usaha mencapai ratusan.
+- Permintaan gagal dihitung saat database masih bisa ditulis. Gangguan database harus dipantau dari luar, menyusul di INI-10B.
+- Nama petugas diambil dari akunnya. Semua petugas punya hak yang sama.
+- Email permintaan izin dikirim ke pemilik. Manajer melihat permintaan darurat di halaman Bantuan.
+- Ekspor arsip terstruktur menunggu FR-REP. Masa simpan per jenis data dan prosedur penghapusan belum disahkan, jadi tidak ada data yang dihapus. Arsip tidak menutup shift yang masih terbuka, FR-CLS dan FR-OFF perlu mengujinya.

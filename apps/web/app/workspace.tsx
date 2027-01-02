@@ -16,6 +16,8 @@ export type Session = {
   authz_version?: string;
   permissions: string[];
   pin?: boolean;
+  operator?: boolean;
+  mfa_enabled?: boolean;
   choices: { label: string; membership_id: string; outlet_id: string }[];
   csrf: string;
 };
@@ -228,6 +230,7 @@ const pages = [
   ["/settings/terminal", "Terminal"],
   ["/audit", "Riwayat"],
   ["/billing", "Paket"],
+  ["/support", "Bantuan"],
   ["/", "Akses usaha"],
 ] as const;
 export function Workspace({
@@ -237,6 +240,9 @@ export function Workspace({
   denied,
   space,
   extra,
+  area = "Pengaturan",
+  links = pages,
+  gate,
   children,
 }: {
   page: string;
@@ -245,6 +251,10 @@ export function Workspace({
   denied: string;
   space: Omit<ReturnType<typeof useWorkspace>, "data"> & { data: unknown };
   extra?: ReactNode;
+  area?: string;
+  links?: readonly (readonly [string, string])[];
+  // Shown instead of the usual advice while there is no data.
+  gate?: ReactNode;
   children: ReactNode;
 }) {
   const { s, data, error, status, offline, notice, choice, owner } = space;
@@ -262,8 +272,8 @@ export function Workspace({
             />{" "}
             Rekavell POS
           </strong>
-          <nav aria-label="Pengaturan">
-            {pages
+          <nav aria-label={area}>
+            {links
               .filter(([href]) => href !== page)
               .map(([href, label]) => (
                 <a key={href} href={href}>
@@ -274,7 +284,7 @@ export function Workspace({
         </div>
       </header>
       <div className="iam-wrap">
-        <p className="eyebrow">Pengaturan</p>
+        <p className="eyebrow">{area}</p>
         <h1>{title}</h1>
         <p>{(!offline && choice?.label) || intro}</p>
         {offline && (
@@ -314,6 +324,8 @@ export function Workspace({
               <h2>Masuk untuk melanjutkan</h2>
               <a href="/">Masuk ke akun</a>
             </section>
+          ) : !data && gate ? (
+            gate
           ) : !data ? (
             <section>
               <h2>

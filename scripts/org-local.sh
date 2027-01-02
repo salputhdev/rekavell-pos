@@ -21,9 +21,18 @@ case "${1:-start}" in
  stack up -d --wait
  MIGRATION_URL="postgres://postgres:$PG_PASSWORD@127.0.0.1:55432/rekavell_org" pnpm migrate ;;
  upgrade)
- # Adds grants, main locations, the alert index, trial subscriptions, terminals and cashier PINs. Existing local data is kept.
+ # Adds grants, main locations, the alert index, trial subscriptions, terminals, cashier PINs and support access. Existing local data is kept.
  stack up -d --wait
- cat packages/db/00[5-9]_*_local.sql | stack exec -T postgres psql -U postgres -Xq -v ON_ERROR_STOP=1 -d rekavell_org ;;
+ cat packages/db/00[5-9]_*_local.sql packages/db/01[0-9]_*_local.sql | stack exec -T postgres psql -U postgres -Xq -v ON_ERROR_STOP=1 -d rekavell_org ;;
+ operator)
+ # Rekavell staff are added here only, by whoever owns the database. The account must exist and be verified.
+ [[ ${2:-} =~ ^(add|remove)$ && ${3:-} == *@* ]] || { echo "Usage: pnpm run org operator add|remove EMAIL" >&2;exit 2; }
+ stack up -d --wait
+ if [[ $2 == add ]];then q="insert into public.pos_operator(subject_id) select id from public.\"user\" where email=lower(:'email') and \"emailVerified\" on conflict(subject_id) do update set revoked_at=null returning 1"
+ else q="update public.pos_operator set revoked_at=now() where revoked_at is null and subject_id=(select id from public.\"user\" where email=lower(:'email')) returning 1";fi
+ done=$(stack exec -T postgres psql -U postgres -Xqtv ON_ERROR_STOP=1 -v email="$3" -d rekavell_org <<<"$q")
+ [[ -n $done ]] || { echo "No verified account or active operator with that email" >&2;exit 1; }
+ echo "Operator $2: done" ;;
  start)
  stack up -d --wait
  unset PG_PASSWORD RUNTIME_PASSWORD MIGRATION_URL

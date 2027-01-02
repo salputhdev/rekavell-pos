@@ -10,7 +10,10 @@ export const alerts = [
   "subscription.grace",
   "subscription.readonly",
   "invoice.due",
+  "subscription.archived",
   "payment.review",
+  "support.requested",
+  "support.emergency",
 ] as const;
 export type Alert = (typeof alerts)[number];
 export const isAlert = (action: string): action is Alert =>
