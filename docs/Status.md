@@ -92,10 +92,10 @@ Bukti terdapat di `docs/evidence/051/clean.log`. Tes utama ada di `tests/iam.ts`
 Per 2 Januari 2027. Status per tugas mengikuti [issue GitHub](https://github.com/salputhdev/rekavell-pos/issues).
 
 - M00 dan M01 selesai. INI-03 lulus di GitHub CI, termasuk jalur Docker Compose.
-- M02 menyisakan INI-02: tiga wawancara dan satu merchant ritel dengan dua outlet. Standar perangkat dan batas offline pilot ritel sudah disetujui, lihat [Perangkat](Perangkat.md). PR-04 masih contoh.
-- M03 berjalan atas keputusan pemilik produk. FR-ORG dan FR-IAM selesai. FR-OUT dalam tinjauan. Bukti ada di [evidence/m03](evidence/m03/README.md).
+- M02: INI-02 memakai [profil sintetis dari literatur](INI-02-Simulasi.md) untuk pengembangan, atas keputusan pemilik produk. Belum ada wawancara. Merchant ritel nyata dengan dua outlet dan uji [alat](Perangkat.md) fisik tetap wajib sebelum pilot.
+- M03 berjalan atas keputusan pemilik produk. FR-ORG, FR-IAM dan FR-OUT selesai. Bukti ada di [evidence/m03](evidence/m03/README.md).
 - INI-10A lulus lokal. INI-10B ditunda hingga sebelum pilot. VPS, domain staging, email eksternal, R2 privat, alarm serta uji pemulihan staging belum tersedia.
 
-Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya sesudah FR-OUT dipilih dari issue M03 yang masih terbuka. Belum ada perubahan pada server eksternal.
+Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya adalah FR-AUD. Belum ada perubahan pada server eksternal.
 
 Riwayat pendaftaran ada di `docs/sources/05-history`. Indeks lengkap ada di `docs/Sources.md`. Sumber awal build ini adalah 0.5.0-local.1 dengan SHA-256 `f24e6ef3fcde1e369135c4b2ef076ba47550914fe19268341d68ac4a6fe52f40`.

@@ -1,5 +1,7 @@
 # INI-02 · Usulan nilai dan lembar wawancara
 
+**2 Januari 2027.** Pemilik produk memakai [profil sintetis dari literatur](INI-02-Simulasi.md) sebagai dasar pengembangan. Profil itu bukan wawancara. Persetujuan merchant dan uji alat fisik tetap wajib sebelum pilot. Catatan di bawah adalah riwayat sebelum keputusan ini.
+
 30 Desember 2026, diperbarui 31 Desember 2026. **Status INI-02 tetap tertahan.** Belum ada wawancara, merchant, atau alat fisik. Batas offline dan peran PIC pilot ritel sudah disetujui pemilik produk. Nilai lain di bawah masih usulan, kecuali daftar alat. Pemilik meminta alat mengikuti penelitian untuk seluruh merchant, dan hasilnya ada di [Perangkat.md](Perangkat.md). Ketiga profil dan mode offline tetap tertutup.
 
 ## Keputusan 31 Desember 2026
