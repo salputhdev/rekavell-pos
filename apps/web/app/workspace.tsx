@@ -25,6 +25,8 @@ const common: Record<string, string> = {
   ALREADY_MEMBER: "Akun sudah menjadi anggota usaha ini.",
   MFA_REQUIRED: "Verifikasi berakhir. Verifikasi lagi di Tim dan akses.",
   SCOPE_DENIED: "Akses berubah. Pilih ulang usaha dan outlet.",
+  PLAN_READONLY:
+    "Masa bayar sudah berakhir. Bayar tagihan di halaman Paket untuk membuka tindakan ini.",
   INVALID_INPUT: "Periksa kembali isian formulir.",
 };
 export const badge = (s: Session) =>
@@ -187,6 +189,7 @@ const pages = [
   ["/settings", "Tim"],
   ["/outlets", "Outlet"],
   ["/audit", "Riwayat"],
+  ["/billing", "Paket"],
   ["/", "Akses usaha"],
 ] as const;
 export function Workspace({

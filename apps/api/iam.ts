@@ -19,6 +19,23 @@ import { activate, addOutlet, archive, list, manage } from "./outlet";
 import { audit } from "../../packages/db/audit";
 import { follow, readAudit, resend } from "../../packages/domain/audit";
 import { again, followed, history, inboxOf } from "./audit";
+import { measure } from "../../packages/db/plan";
+import {
+  changePlan,
+  orderPlan,
+  payInvoice,
+  planNext,
+} from "../../packages/domain/billing";
+import {
+  advance,
+  change as changeTo,
+  getPlan,
+  invoice,
+  next,
+  order,
+  overview,
+  system,
+} from "./billing";
 import { checked } from "./scope";
 import { type Identity, identify, elevated, factor } from "./factor";
 import { AccessError } from "./organization";
@@ -31,6 +48,10 @@ const activatePath = /^\/iam\/outlets\/([^/]+)\/activate$/;
 const archivePath = /^\/outlets\/([^/]+)\/archive$/;
 const followPath = /^\/iam\/alerts\/([^/]+)\/follow$/;
 const resendPath = /^\/iam\/deliveries\/([^/]+)\/resend$/;
+const planPath = /^\/subscriptions\/([^/]+)$/;
+const changePath = /^\/subscriptions\/([^/]+)\/change$/;
+const PLAN = "/iam/subscription";
+export const PAY_PATH = PLAN + "/pay";
 export function iamPath(path: string, method: string) {
   return method === "GET"
     ? [
@@ -39,7 +60,10 @@ export function iamPath(path: string, method: string) {
         "/outlets",
         "/audit-events",
         "/iam/alerts",
-      ].includes(path) || filePath.test(path)
+        PLAN,
+      ].includes(path) ||
+        filePath.test(path) ||
+        planPath.test(path)
     : [
         "/invitations",
         "/invitations/accept",
@@ -47,7 +71,11 @@ export function iamPath(path: string, method: string) {
         "/iam/mfa/verify",
         "/iam/pin",
         "/outlets",
+        PLAN + "/invoices",
+        PLAN + "/next",
+        PAY_PATH,
       ].includes(path) ||
+        changePath.test(path) ||
         followPath.test(path) ||
         resendPath.test(path) ||
         activatePath.test(path) ||
@@ -317,6 +345,9 @@ export async function iam(
     resending = path.match(resendPath);
   let alertsOpen: Awaited<ReturnType<typeof inboxOf>> = { items: [] };
   const outletWork = path === "/outlets" || draft || closing;
+  const changing = path.match(changePath),
+    reading = path.match(planPath);
+  const planWork = path.startsWith(PLAN) || changing || reading;
   return scoped(t, async (c) => {
     const user = await identify(c, p);
     // Every IAM writer uses the same lock, including competing last-owner changes.
@@ -328,11 +359,14 @@ export async function iam(
         )
       ).rowCount,
     );
+    // Time may already have ended a period or started a planned change.
+    if (planWork || outletWork || path === "/iam/outlets")
+      await advance(c, system(t, correlation));
     let actorName = user.name,
       o: string | null = null;
     const attempt = () => {
       // An outlet retry may come from a new login or another selected outlet.
-      const origin = outletWork ? [] : [p.sid, o];
+      const origin = outletWork || planWork ? [] : [p.sid, o];
       return {
         k: parse(z.uuid(), requestKey),
         hash: digest(JSON.stringify([path, ...origin, data])),
@@ -427,6 +461,13 @@ export async function iam(
           },
           parse(readAudit, data),
         );
+      if (read && reading) return getPlan(c, target(reading[1]));
+      if (read && path === PLAN)
+        return {
+          ...(await overview(c)),
+          membership_id: access.membership_id,
+          outlet_id: access.outlet_id,
+        };
       if (path === "/iam/team" || path === "/iam/outlets")
         return {
           ...(path === "/iam/team" ? await team(c) : await manage(c)),
@@ -469,6 +510,29 @@ export async function iam(
     } else if (resending) {
       parse(resend, data);
       result = await again(c, target(resending[1]));
+      action = "";
+      targetName = "";
+    } else if (planWork) {
+      // These write their own history, the same way the worker does.
+      const who = { tenant: t, actor: p.subject, name: actorName, correlation };
+      if (changing)
+        result = await changeTo(
+          c,
+          who,
+          target(changing[1]),
+          parse(changePlan, data),
+        );
+      else if (path === PLAN + "/next")
+        result = await next(c, who, parse(planNext, data));
+      else if (path === PAY_PATH) {
+        const i = await invoice(c, parse(payInvoice, data).invoice_ref);
+        if (!["open", "overdue"].includes(i.state))
+          throw new AccessError(
+            409,
+            i.state === "paid" ? "INVOICE_USED" : "INVOICE_VOID",
+          );
+        result = { reference: t + "." + i.invoice_no, amount: i.amount };
+      } else result = await order(c, who, parse(orderPlan, data));
       action = "";
       targetName = "";
     } else if (path === "/outlets") {
@@ -615,6 +679,7 @@ export async function iam(
  values($1,$2,$3,now(),$4,$3,'outlet',$5,'outlet.archived',1,$6,'ready',now(),0)`,
         [t, k, o, correlation, result.version, { outlet_id: o }],
       );
+    if (outletWork) await measure(c, t);
     if (role || session || closing)
       await c.query("select pg_notify('pos_access',$1)", [t]);
     return result;

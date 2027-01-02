@@ -1,51 +1,26 @@
 import { createHash } from "node:crypto";
 import type { PoolClient } from "pg";
 import type { z } from "zod";
-import {
-  OUTLET_LIMIT,
-  type Blocker,
-  type activateOutlet,
-  type archiveOutlet,
-  type createOutlet,
-  type listOutlets,
+import type {
+  Blocker,
+  activateOutlet,
+  archiveOutlet,
+  createOutlet,
+  listOutlets,
 } from "../../packages/domain/outlet";
 import { AccessError } from "./organization";
+import { commercial, quota, seat } from "./quota";
 import { DRAFT } from "./scope";
 
-const STATE = `case when o.archived_at is not null then 'archived' when ${DRAFT} then 'draft' else 'active' end`;
+export const STATE = `case when o.archived_at is not null then 'archived' when ${DRAFT} then 'draft' else 'active' end`;
 
-async function quota(c: PoolClient) {
-  const {
-    rows: [r],
-  } = await c.query(
-    `select e.enabled,e.quota from pos.entitlement e join pos.subscription s on s.id=e.subscription_id
- where e.feature_code='outlets' and s.state in ('trial','active','grace') and s.starts_at<=now()
- order by s.starts_at desc limit 1`,
-  );
-  const {
-    rows: [{ used }],
-  } = await c.query(
-    "select count(*)::int used from pos.outlet where archived_at is null",
-  );
-  // An entitlement without a number is unlimited.
-  const limit: number | null = !r
-    ? OUTLET_LIMIT
-    : !r.enabled
-      ? 0
-      : r.quota === null
-        ? null
-        : Number(r.quota);
-  return { used: used as number, limit };
-}
 // Callers hold the business lock, so the quota and the code cannot race.
 export async function addOutlet(
   c: PoolClient,
   t: string,
   input: z.infer<typeof createOutlet>,
 ) {
-  const { used, limit } = await quota(c);
-  if (limit !== null && used >= limit)
-    throw new AccessError(409, "OUTLET_LIMIT");
+  await seat(c, "outlets", "OUTLET_LIMIT");
   const {
     rows: [o],
   } = await c.query(
@@ -69,7 +44,7 @@ export async function addOutlet(
     version: o.version as string,
   };
 }
-async function locked(c: PoolClient, id: string, expected: string) {
+async function locked(c: PoolClient, id: string, expected?: string) {
   // FOR UPDATE also waits for a shift or order that is being inserted now.
   const { rowCount } = await c.query(
     "select 1 from pos.outlet where id=$1 for update",
@@ -83,7 +58,8 @@ async function locked(c: PoolClient, id: string, expected: string) {
     [id],
   );
   if (o.state === "archived") throw new AccessError(409, "ALREADY_ARCHIVED");
-  if (o.version !== expected) throw new AccessError(409, "VERSION_STALE");
+  if (expected && o.version !== expected)
+    throw new AccessError(409, "VERSION_STALE");
   return o as {
     name: string;
     version: string;
@@ -99,6 +75,7 @@ export async function activate(
 ) {
   const o = await locked(c, id, input.expected_version);
   if (o.state !== "draft") throw new AccessError(409, "ALREADY_ACTIVE");
+  await commercial(c);
   await c.query(
     `insert into pos.outlet_policy(tenant_id,outlet_id,revision,effective_at,rules)
  select $1,$2,max(revision)+1,now(),$3 from pos.outlet_policy where outlet_id=$2`,
@@ -133,9 +110,10 @@ async function blockers(c: PoolClient, id: string, active: boolean) {
 export async function archive(
   c: PoolClient,
   id: string,
-  input: z.infer<typeof archiveOutlet>,
+  input?: z.infer<typeof archiveOutlet>,
 ) {
-  const o = await locked(c, id, input.expected_version);
+  // A plan change archives the outlets its owner already chose.
+  const o = await locked(c, id, input?.expected_version);
   // Transfers and stock moves reference the location, not the outlet.
   await c.query(
     "select 1 from pos.stock_location where outlet_id=$1 order by id for update",
@@ -172,7 +150,7 @@ export async function manage(c: PoolClient) {
  (select max(business_date)::text from pos.day_close d where d.outlet_id=o.id) last_report
  from pos.outlet o order by o.created_at,o.id`,
   );
-  return { items: rows, quota: await quota(c) };
+  return { items: rows, quota: await quota(c, "outlets") };
 }
 export async function list(
   c: PoolClient,

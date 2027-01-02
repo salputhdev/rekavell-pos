@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import type { z } from "zod";
 import { db } from "../../packages/db/index";
 import { audit } from "../../packages/db/audit";
+import { openTrial } from "../../packages/db/plan";
 import type {
   Profile,
   Progress,
@@ -185,6 +186,7 @@ export function create(
       `insert into pos.onboarding_step(tenant_id,step_key,completed_at,details) values($1,'business',now(),'{"currency":"IDR"}')`,
       [t],
     );
+    await openTrial(c, t);
     await audit(c, {
       tenant: t,
       operation: key,

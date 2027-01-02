@@ -51,11 +51,24 @@ const titles: Record<string, string> = {
   "outlet.archived": "Outlet diarsipkan",
   "audit.read": "Riwayat dibuka",
   "alert.followed": "Pemberitahuan ditindaklanjuti",
+  "subscription.ending": "Masa uji coba hampir berakhir",
+  "subscription.grace": "Langganan memasuki masa tenggang",
+  "subscription.readonly": "Langganan berakhir, usaha hanya bisa dibaca",
+  "subscription.scheduled": "Penurunan paket dijadwalkan",
+  "subscription.changed": "Paket berubah",
+  "subscription.renewed": "Langganan diperpanjang",
+  "subscription.stopped": "Langganan akan berhenti",
+  "subscription.kept": "Rencana perubahan langganan dibatalkan",
+  "invoice.issued": "Tagihan langganan dibuat",
+  "invoice.due": "Tagihan perpanjangan terbit",
+  "invoice.paid": "Tagihan langganan dibayar",
+  "payment.review": "Pembayaran langganan perlu diperiksa",
 };
 const fields: Record<string, string> = {
   roles: "Peran",
   status: "Status",
   cutoff: "Hari usaha mulai",
+  plan: "Paket",
   price: "Harga",
   version: "Versi",
 };
@@ -66,6 +79,12 @@ const words: Record<string, string> = {
   draft: "Belum aktif",
   active: "Aktif",
   archived: "Diarsipkan",
+  trial: "Uji coba",
+  grace: "Masa tenggang",
+  readonly: "Hanya baca",
+  starter: "Starter",
+  business: "Business",
+  professional: "Professional",
 };
 const states = {
   queued: "Menunggu kirim",

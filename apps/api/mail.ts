@@ -70,6 +70,11 @@ const subjects: Record<string, string> = {
   "membership.changed": "Peran anggota tim berubah",
   "session.revoked": "Akses sesi anggota dicabut",
   "outlet.archived": "Outlet diarsipkan",
+  "subscription.ending": "Masa uji coba hampir berakhir",
+  "subscription.grace": "Langganan memasuki masa tenggang",
+  "subscription.readonly": "Langganan berakhir, usaha hanya bisa dibaca",
+  "invoice.due": "Tagihan perpanjangan langganan terbit",
+  "payment.review": "Pembayaran langganan perlu diperiksa",
 };
 // No names or reasons in the message. Details stay behind sign-in and MFA.
 export async function sendAlert(

@@ -1,0 +1,51 @@
+.rv .plan-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 6px 0;
+}
+.rv .plan-facts dt {
+  color: var(--text-secondary);
+}
+.rv .plan-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.rv .iam .plan-price {
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.rv .iam .plan-price small {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+}
+.rv .plan-keep {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rv .plan-keep legend {
+  font-weight: 600;
+  padding: 0;
+}
+.rv .plan-keep label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.rv .plan-keep input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--text-link);
+}
+.rv .iam .plan-warning {
+  border-left: 3px solid var(--text-link);
+  padding-left: 12px;
+  color: var(--text-primary);
+}
