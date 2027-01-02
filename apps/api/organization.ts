@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { PoolClient } from "pg";
 import type { z } from "zod";
 import { db } from "../../packages/db/index";
+import { audit } from "../../packages/db/audit";
 import type {
   Profile,
   Progress,
@@ -184,10 +185,16 @@ export function create(
       `insert into pos.onboarding_step(tenant_id,step_key,completed_at,details) values($1,'business',now(),'{"currency":"IDR"}')`,
       [t],
     );
-    await c.query(
-      `insert into pos.audit_event(tenant_id,operation_id,actor_ref,outlet_id,action,occurred_at,redacted,correlation_id) values($1,$2,$3,$4,'tenant.created',now(),'{}',$5)`,
-      [t, key, p.subject, o, correlation],
-    );
+    await audit(c, {
+      tenant: t,
+      operation: key,
+      actor: p.subject,
+      outlet: o,
+      action: "tenant.created",
+      aggregate: t,
+      targetName: input.name,
+      correlation,
+    });
     await c.query(
       `insert into pos.outbox(tenant_id,operation_id,outlet_id,occurred_at,correlation_id,aggregate_id,aggregate_type,aggregate_version,event_type,schema_version,payload,state,next_attempt_at,attempts) values($1,$2,$3,now(),$4,$1,'tenant',1,'tenant.created',1,'{}','ready',now(),0)`,
       [t, key, o, correlation],
@@ -221,16 +228,14 @@ export function finish(
       [r.tenant_id, input.step, input],
     );
     if (insert.rowCount)
-      await c.query(
-        `insert into pos.audit_event(tenant_id,actor_ref,outlet_id,action,occurred_at,redacted,correlation_id) values($1,$2,$3,$4,now(),'{}',$5)`,
-        [
-          r.tenant_id,
-          p.subject,
-          r.outlet_id,
-          "onboarding." + input.step,
-          correlation,
-        ],
-      );
+      await audit(c, {
+        tenant: r.tenant_id,
+        actor: p.subject,
+        outlet: r.outlet_id,
+        action: "onboarding." + input.step,
+        aggregate: r.tenant_id,
+        correlation,
+      });
     return (await existing(c, p))!.progress;
   });
 }

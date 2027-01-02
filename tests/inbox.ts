@@ -2,7 +2,8 @@ import { createServer } from "node:net";
 import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 export async function inbox() {
-  const links: string[] = [];
+  const links: string[] = [],
+    alerts: { job: string; to: string; text: string }[] = [];
   const sink = createServer((socket) => {
     socket.write("220 localhost ready\r\n");
     let pending = "",
@@ -29,6 +30,13 @@ export async function inbox() {
             /Kode undangan ([a-f0-9-]{36}\.[a-f0-9]{64})/,
           );
           if (invite) links.push(invite[1]);
+          const job = text.match(/^Pemberitahuan ([a-f0-9-]{36})/m)?.[1];
+          if (job)
+            alerts.push({
+              job,
+              to: text.match(/^To: (.+)$/m)![1].trim(),
+              text,
+            });
           mail = "";
         }
         body = line === "DATA";
@@ -39,6 +47,7 @@ export async function inbox() {
   sink.listen(25251, "127.0.0.1");
   await once(sink, "listening");
   return {
+    alerts,
     close: () => sink.close(),
     next: async () => {
       for (let i = 0; i < 100; i++) {

@@ -39,13 +39,16 @@ export async function verifyMail({
   });
 }
 
-export async function sendInvite(email: string, token: string) {
+function localMail() {
   if (
     process.env.FIXTURE_MODE !== "isolated" ||
     process.env.SMTP_HOST !== "127.0.0.1" ||
     process.env.ORG_LOCAL !== "1"
   )
     throw Error("MAIL_DISABLED");
+}
+export async function sendInvite(email: string, token: string) {
+  localMail();
   await createTransport({
     host: "127.0.0.1",
     port: Number(process.env.SMTP_PORT),
@@ -60,5 +63,45 @@ export async function sendInvite(email: string, token: string) {
     text:
       "Masuk dengan email yang dituju. Kode ini berlaku sekali dalam 24 jam.\nKode undangan " +
       token,
+  });
+}
+
+const subjects: Record<string, string> = {
+  "membership.changed": "Peran anggota tim berubah",
+  "session.revoked": "Akses sesi anggota dicabut",
+  "outlet.archived": "Outlet diarsipkan",
+};
+// No names or reasons in the message. Details stay behind sign-in and MFA.
+export async function sendAlert(
+  email: string,
+  job: string,
+  event: {
+    action: string;
+    occurred_at: Date;
+    business: string;
+    outlet: string | null;
+  },
+) {
+  localMail();
+  const line = (s: string) => s.replace(/[\r\n]+/g, " ");
+  await createTransport({
+    host: "127.0.0.1",
+    port: Number(process.env.SMTP_PORT),
+    secure: false,
+    ignoreTLS: true,
+    connectionTimeout: 3000,
+    socketTimeout: 5000,
+  }).sendMail({
+    from: z.email().parse(process.env.SMTP_FROM),
+    to: email,
+    // The same ID on every attempt lets a mailbox recognise a repeat.
+    messageId: `<${job}@rekavell.local>`,
+    subject: subjects[event.action] ?? "Pemberitahuan keamanan",
+    text: [
+      `Pemberitahuan ${job}`,
+      `${subjects[event.action] ?? "Perubahan penting"} di ${line(event.business)}${event.outlet ? " · " + line(event.outlet) : ""}.`,
+      `Waktu: ${event.occurred_at.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "long", timeStyle: "short" })} WIB.`,
+      `Buka ${process.env.APP_ORIGIN}/audit untuk memeriksa detailnya.`,
+    ].join("\n"),
   });
 }

@@ -16,6 +16,9 @@ import {
   listOutlets,
 } from "../../packages/domain/outlet";
 import { activate, addOutlet, archive, list, manage } from "./outlet";
+import { audit } from "../../packages/db/audit";
+import { follow, readAudit, resend } from "../../packages/domain/audit";
+import { again, followed, history, inboxOf } from "./audit";
 import { checked } from "./scope";
 import { type Identity, identify, elevated, factor } from "./factor";
 import { AccessError } from "./organization";
@@ -26,10 +29,17 @@ const revokePath = /^\/sessions\/([^/]+)\/revoke$/;
 const filePath = /^\/iam\/files\/([^/]+)$/;
 const activatePath = /^\/iam\/outlets\/([^/]+)\/activate$/;
 const archivePath = /^\/outlets\/([^/]+)\/archive$/;
+const followPath = /^\/iam\/alerts\/([^/]+)\/follow$/;
+const resendPath = /^\/iam\/deliveries\/([^/]+)\/resend$/;
 export function iamPath(path: string, method: string) {
   return method === "GET"
-    ? ["/iam/team", "/iam/outlets", "/outlets"].includes(path) ||
-        filePath.test(path)
+    ? [
+        "/iam/team",
+        "/iam/outlets",
+        "/outlets",
+        "/audit-events",
+        "/iam/alerts",
+      ].includes(path) || filePath.test(path)
     : [
         "/invitations",
         "/invitations/accept",
@@ -38,6 +48,8 @@ export function iamPath(path: string, method: string) {
         "/iam/pin",
         "/outlets",
       ].includes(path) ||
+        followPath.test(path) ||
+        resendPath.test(path) ||
         activatePath.test(path) ||
         archivePath.test(path) ||
         rolePath.test(path) ||
@@ -174,6 +186,13 @@ async function change(c: PoolClient, t: string, target: string, data: unknown) {
   // Owner is always tenant-wide. Explicitly replacing that role requires the complete list.
   if (wasOwner || isOwner)
     requireAccess(input.outlets.length === outlets.length);
+  const {
+    rows: [old],
+  } = await c.query(
+    `select coalesce(array_agg(distinct role_code order by role_code),'{}') roles from pos.role_assignment
+ where membership_id=$1 and revoked_at is null and (outlet_id is null or outlet_id=any($2::uuid[]))`,
+    [target, input.outlets],
+  );
   await c.query(
     `update pos.role_assignment set revoked_at=now() where membership_id=$1 and revoked_at is null and ($3 or outlet_id=any($2::uuid[]))`,
     [target, input.outlets, wasOwner || isOwner],
@@ -201,6 +220,10 @@ async function change(c: PoolClient, t: string, target: string, data: unknown) {
   return {
     result,
     name: m.display_name,
+    // Several outlets have no single place, so only owners are warned.
+    outlet: input.outlets.length === 1 ? input.outlets[0] : null,
+    before: { roles: old.roles },
+    after: { roles: input.roles },
     detail: { roles: input.roles, outlets: input.outlets },
   };
 }
@@ -289,7 +312,10 @@ export async function iam(
   const t = token ? parse(z.uuid(), token.split(".")[0]) : initial?.tenant_id;
   requireAccess(t);
   const draft = path.match(activatePath),
-    closing = path.match(archivePath);
+    closing = path.match(archivePath),
+    closingAlert = path.match(followPath),
+    resending = path.match(resendPath);
+  let alertsOpen: Awaited<ReturnType<typeof inboxOf>> = { items: [] };
   const outletWork = path === "/outlets" || draft || closing;
   return scoped(t, async (c) => {
     const user = await identify(c, p);
@@ -355,9 +381,52 @@ export async function iam(
           all.filter((a) => a.membership_id === m.id).map((a) => a.outlet_id),
           parse(listOutlets, data),
         );
-      requireAccess(await owner(c, m.id));
-      requireAccess(await elevated(c, p), "MFA_REQUIRED");
-      requireAccess(access.permissions.includes("iam.manage"));
+      const chief = await owner(c, m.id);
+      if (path === "/iam/alerts" || closingAlert) {
+        // Managers follow up at their own outlets, owners everywhere.
+        requireAccess(
+          chief
+            ? access.permissions.includes("iam.manage")
+            : access.permissions.includes("document.read"),
+          chief ? "MFA_REQUIRED" : "SCOPE_DENIED",
+        );
+        alertsOpen = await inboxOf(
+          c,
+          m.id,
+          all
+            .filter(
+              (a) =>
+                a.membership_id === m.id &&
+                a.permissions.includes("document.read"),
+            )
+            .map((a) => a.outlet_id),
+          chief,
+        );
+        if (read)
+          return {
+            ...alertsOpen,
+            membership_id: access.membership_id,
+            outlet_id: access.outlet_id,
+          };
+      } else {
+        requireAccess(chief);
+        requireAccess(await elevated(c, p), "MFA_REQUIRED");
+        requireAccess(access.permissions.includes("iam.manage"));
+      }
+      if (path === "/audit-events")
+        return history(
+          c,
+          {
+            tenant: t,
+            subject: p.subject,
+            sid: p.sid,
+            member: m.id,
+            name: actorName,
+            outlet: access.outlet_id,
+            correlation,
+          },
+          parse(readAudit, data),
+        );
       if (path === "/iam/team" || path === "/iam/outlets")
         return {
           ...(path === "/iam/team" ? await team(c) : await manage(c)),
@@ -373,6 +442,10 @@ export async function iam(
     let result: Record<string, unknown>,
       action: string,
       targetName: string,
+      place: string | null | undefined,
+      before: Record<string, unknown> | undefined,
+      after: Record<string, unknown> | undefined,
+      aggregate: string | undefined,
       detail: Record<string, unknown> = {};
     if (token) {
       const a = await accept(c, t, token, p, user);
@@ -381,6 +454,23 @@ export async function iam(
       o = a.outlet;
       action = "membership.changed";
       detail = a.detail;
+      before = { roles: [] };
+      after = { roles: [a.detail.role] };
+    } else if (closingAlert) {
+      const input = parse(follow, data);
+      const id = target(closingAlert[1]);
+      const a = await followed(c, id, alertsOpen);
+      result = { audit_id: id };
+      action = "alert.followed";
+      targetName = a.target_name ?? "";
+      aggregate = a.aggregate_id;
+      place = a.outlet_id;
+      detail = { alert: a.action, through: id, note: input.note };
+    } else if (resending) {
+      parse(resend, data);
+      result = await again(c, target(resending[1]));
+      action = "";
+      targetName = "";
     } else if (path === "/outlets") {
       const input = parse(createOutlet, data);
       const a = await addOutlet(c, t, input);
@@ -396,7 +486,8 @@ export async function iam(
       result = a.result;
       action = "outlet.activated";
       targetName = a.name;
-      detail = { cutoff: input.cutoff };
+      before = { status: "draft", cutoff: a.before };
+      after = { status: "active", cutoff: input.cutoff };
     } else if (closing) {
       const input = parse(archiveOutlet, data);
       o = target(closing[1]);
@@ -404,6 +495,8 @@ export async function iam(
       result = a.result;
       action = "outlet.archived";
       targetName = a.name;
+      before = { status: a.before };
+      after = { status: "archived" };
       detail = { reason: input.reason };
     } else if (path === "/invitations") {
       const input = parse(invitations, data);
@@ -435,13 +528,21 @@ export async function iam(
       result = i;
       action = "staff.invited";
       targetName = "";
-      detail = { invitation_id: i.invitation_id, role: input.role };
+      aggregate = i.invitation_id;
+      detail = {
+        invitation_id: i.invitation_id,
+        role: input.role,
+        email: input.email,
+      };
     } else if (role) {
       const a = await change(c, t, parse(z.uuid(), role[1]), data);
       result = a.result;
       action = "membership.changed";
       targetName = a.name;
       detail = a.detail;
+      before = a.before;
+      after = a.after;
+      place = a.outlet;
     } else if (session) {
       const input = parse(revoke, data);
       const {
@@ -471,24 +572,26 @@ export async function iam(
  values($1,$2,$3,$4,$5,$6,'committed',$7,now())`,
       [t, k, p.subject, o, path, hash, result],
     );
-    await c.query(
-      `insert into pos.audit_event(tenant_id,operation_id,actor_ref,outlet_id,action,occurred_at,redacted,correlation_id)
- values($1,$2,$3,$4,$5,now(),$6,$7)`,
-      [
-        t,
-        k,
-        p.subject,
-        o,
+    // A resend only adds a delivery attempt. Its operation row names the actor.
+    if (action)
+      await audit(c, {
+        tenant: t,
+        operation: k,
+        actor: p.subject,
+        actorName,
+        targetName,
+        outlet: place === undefined ? o : place,
         action,
-        {
-          actor_name: actorName,
-          target_name: targetName,
-          membership_id: result.membership_id,
-          ...detail,
-        },
+        aggregate:
+          aggregate ??
+          (outletWork
+            ? o!
+            : String(result.membership_id ?? detail.membership_id)),
+        before,
+        after,
+        detail: { membership_id: result.membership_id, ...detail },
         correlation,
-      ],
-    );
+      });
     if (action === "membership.changed")
       await c.query(
         `insert into pos.outbox(tenant_id,operation_id,outlet_id,occurred_at,correlation_id,aggregate_id,aggregate_type,aggregate_version,event_type,schema_version,payload,state,next_attempt_at,attempts)

@@ -19,14 +19,15 @@ case "${1:-start}" in
  stack up -d --wait
  MIGRATION_URL="postgres://postgres:$PG_PASSWORD@127.0.0.1:55432/rekavell_org" pnpm migrate ;;
  upgrade)
- # Adds FR-OUT grants and main locations. Existing local data is kept.
+ # Adds grants, main locations and the alert index. Existing local data is kept.
  stack up -d --wait
- stack exec -T postgres psql -U postgres -Xq -v ON_ERROR_STOP=1 -d rekavell_org <packages/db/005_outlet_local.sql ;;
+ cat packages/db/00[5-9]_*_local.sql | stack exec -T postgres psql -U postgres -Xq -v ON_ERROR_STOP=1 -d rekavell_org ;;
  start)
  stack up -d --wait
  unset PG_PASSWORD RUNTIME_PASSWORD MIGRATION_URL
  ENABLE_LIVE=1 node --import tsx apps/api/main.ts & api=$!
- trap 'kill "$api" 2>/dev/null || true' EXIT
+ env -u BETTER_AUTH_SECRET node --import tsx apps/worker/notify-local.ts & notify=$!
+ trap 'kill "$api" "$notify" 2>/dev/null || true' EXIT
  env -u BETTER_AUTH_SECRET -u DATABASE_URL node node_modules/next/dist/bin/next start apps/web -H 127.0.0.1 -p 3100 ;;
  stop) stack stop ;;
  *) exit 2 ;;

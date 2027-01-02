@@ -7,6 +7,7 @@ values=json.loads(Path(sys.argv[1]).read_text())
 expected={'CreateTenantInput','CreateTenantResult','Error'} if sys.argv[2:]==['org'] else {'GetSessionResult','SelectScopeResult','Error'}
 if sys.argv[2:]==["iam"]:expected={op+s for op in ["InviteStaff","ChangeRoles","RevokeSession"] for s in ["Input","Result"]}|{"Error","GetSessionResult","SelectScopeResult"}
 if sys.argv[2:]==["outlet"]:expected={"CreateOutletInput","CreateOutletResult","ListOutletsResult","ArchiveOutletInput","ArchiveOutletResult","Error"}
+if sys.argv[2:]==["audit"]:expected={"ReadAuditResult","AuditItem","Error"}
 assert set(values)==expected
 for name,sample in values.items():
     schema={'components':spec['components'],'$ref':'#/components/schemas/'+name}

@@ -79,12 +79,17 @@ async function locked(c: PoolClient, id: string, expected: string) {
   const {
     rows: [o],
   } = await c.query(
-    `select o.name,o.version::text,${STATE} state from pos.outlet o where id=$1`,
+    `select o.name,o.version::text,to_char(o.cutoff,'HH24:MI') cutoff,${STATE} state from pos.outlet o where id=$1`,
     [id],
   );
   if (o.state === "archived") throw new AccessError(409, "ALREADY_ARCHIVED");
   if (o.version !== expected) throw new AccessError(409, "VERSION_STALE");
-  return o as { name: string; version: string; state: "draft" | "active" };
+  return o as {
+    name: string;
+    version: string;
+    cutoff: string;
+    state: "draft" | "active";
+  };
 }
 export async function activate(
   c: PoolClient,
@@ -105,7 +110,7 @@ export async function activate(
     "update pos.outlet set cutoff=$2 where id=$1 returning id outlet_id,version::text",
     [id, input.cutoff],
   );
-  return { result: r, name: o.name };
+  return { result: r, name: o.name, before: o.cutoff };
 }
 async function blockers(c: PoolClient, id: string, active: boolean) {
   const {
@@ -156,7 +161,7 @@ export async function archive(
     "update pos.staff_invitation set cancelled_at=now() where outlet_id=$1 and consumed_at is null and cancelled_at is null",
     [id],
   );
-  return { result: r, name: o.name };
+  return { result: r, name: o.name, before: o.state };
 }
 // Owner view: drafts and archived outlets stay visible with their history.
 export async function manage(c: PoolClient) {

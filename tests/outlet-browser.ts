@@ -1,4 +1,3 @@
-import { audit } from "./axe";
 import { chromium, type Page } from "playwright";
 import assert from "node:assert/strict";
 import { randomUUID as uuid } from "node:crypto";
@@ -10,7 +9,7 @@ import { start } from "../apps/api/server";
 import { inbox } from "./inbox";
 import { stock } from "./exports";
 import { ledger } from "./outlet-ledger";
-import { button, walk } from "./walk";
+import { button, inspector, walk } from "./walk";
 assert(localOrg(process.env.DATABASE_URL!));
 assert(localOrg(process.env.MIGRATION_URL!));
 const admin = new Client({ connectionString: process.env.MIGRATION_URL });
@@ -20,6 +19,7 @@ const url = process.env.APP_ORIGIN!,
   app = await start(),
   browser = await chromium.launch({ executablePath: process.env.CHROME });
 const { signup, pick, found } = walk(sink);
+const inspect = inspector("outlet", process.env.OUTLET_TEMP);
 const heading = (p: Page, name: string) =>
   p.getByRole("heading", { name, exact: true });
 const card = (p: Page, name: string) =>
@@ -31,32 +31,6 @@ const choices = async (p: Page) =>
       (c: { label: string }) => c.label,
     ),
   );
-async function shot(p: Page, name: string) {
-  if (process.env.OUTLET_TEMP)
-    await p.screenshot({
-      path: process.env.OUTLET_TEMP + "/" + name + ".png",
-      fullPage: true,
-    });
-}
-// Every state is checked at four widths, in both themes.
-async function inspect(p: Page, name: string) {
-  for (const width of [360, 768, 1024, 1440]) {
-    await p.setViewportSize({ width, height: 900 });
-    for (const colorScheme of ["light", "dark"] as const) {
-      await p.emulateMedia({ colorScheme });
-      await wait(400);
-      await audit(p, `outlet ${name} ${width} ${colorScheme}`);
-      if (width === 360 || width === 1440)
-        await shot(p, `${name}-${width}-${colorScheme}`);
-    }
-    assert(
-      await p.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    );
-  }
-  await p.emulateMedia({ colorScheme: "light" });
-}
 try {
   const person = async (options: Parameters<typeof browser.newContext>[0]) =>
     (await browser.newContext(options)).newPage();
@@ -117,7 +91,6 @@ try {
   await draft.getByText("Undang staf baru").click();
   await draft.getByLabel("Email staf").fill(email);
   await inspect(owner, "draft");
-  await owner.setViewportSize({ width: 1024, height: 900 });
   await button(owner, "Kirim undangan").click();
   await owner.getByText(/Undangan terkirim/).waitFor();
   const token = await sink.next();
@@ -208,7 +181,6 @@ try {
     await owner.getByText(text, { exact: true }).waitFor();
   assert.equal(await reason.inputValue(), "Sewa berakhir");
   await inspect(owner, "busy");
-  await owner.setViewportSize({ width: 1024, height: 900 });
   for (const kind of ["orders", "grants", "stock", "transfers"] as const)
     await books[kind](false);
   // UI-OUT: refused while the shift is active, accepted after reconciliation.
@@ -226,7 +198,6 @@ try {
   await owner.getByText(/terakhir 31 Desember 2026/).waitFor();
   assert(!(await choices(owner)).includes("Warung Timur · Cabang Dago"));
   await inspect(owner, "archived");
-  await owner.setViewportSize({ width: 1024, height: 900 });
 
   // The only active outlet stays, with its own explanation.
   const first = card(owner, "Outlet Utama");

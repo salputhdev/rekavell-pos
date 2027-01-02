@@ -1,0 +1,28 @@
+.rv .audit-change {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 0;
+}
+.rv .audit-change dt {
+  color: var(--text-secondary);
+}
+.rv .audit-change dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.rv .audit-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rv .audit-list > li {
+  border-top: 1px solid var(--border-default);
+  padding-top: 14px;
+  margin-top: 10px;
+}
+.rv .iam .audit-list form {
+  margin-top: 4px;
+}
