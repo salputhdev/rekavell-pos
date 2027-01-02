@@ -45,12 +45,20 @@ pnpm run org upgrade
 
 Pemilik terverifikasi membuka [Riwayat](http://127.0.0.1:3100/audit) untuk melihat siapa mengubah apa, lengkap dengan nilai lama dan baru. Perubahan peran, pencabutan sesi dan arsip outlet juga muncul sebagai pemberitahuan dan dikirim ke [kotak masuk lokal](http://127.0.0.1:8025). Manajer hanya melihat pemberitahuan outletnya. `pnpm run org start` ikut menjalankan pengirimnya.
 
+## Terminal kasir
+
+Manajer outlet atau pemilik terverifikasi membuka [Terminal kasir](http://127.0.0.1:3100/settings/terminal) dan menambah terminal beserta lacinya. Di perangkat kasir, masuk sebagai manajer, pilih laci, masukkan kode pemasangan, lalu uji printer, jalankan sinkron awal dan aktifkan. Sesudah itu kasir masuk dengan akunnya sendiri di perangkat yang sama. Kode berlaku sekali selama lima menit.
+
+Hanya satu tab yang boleh bekerja di satu terminal. Perangkat yang hilang dicabut dari halaman ini. Petugas yang masuk di perangkat itu ikut dikeluarkan, sedangkan terminalnya ditahan selama masih ada shift, jatah atau transaksi yang belum selesai.
+
+Jalankan `pnpm run org upgrade` sekali untuk database lokal yang dibuat sebelum fitur ini.
+
 ## Hak yang berlaku di build ini
 
 | Peran | Izin di lingkungan lokal |
 |---|---|
-| Pemilik | Pengaturan awal. Pengelolaan tim, baca dokumen dan unduhan uji memerlukan verifikasi kedua yang aktif. |
-| Manajer | Izin kasir, baca dokumen dan unduh berkas yang diberikan khusus kepadanya di outlet aktif. |
+| Pemilik | Pengaturan awal. Pengelolaan tim dan terminal, baca dokumen dan unduhan uji memerlukan verifikasi kedua yang aktif. |
+| Manajer | Izin kasir, baca dokumen dan unduh berkas yang diberikan khusus kepadanya di outlet aktif, serta mengelola terminal outlet itu. |
 | Kasir | Izin kasir di outlet yang dipilih. Tidak dapat mengelola tim atau mengunduh ekspor. |
 | Tanpa akses | Tidak memiliki peran di outlet tersebut. Izin di outlet lain dipertahankan. |
 
@@ -60,7 +68,7 @@ Izin kasir adalah penanda otorisasi. Layanan transaksi komersial belum dibuka. A
 
 - Undangan berlaku 24 jam, hanya untuk email terverifikasi yang dituju. Pengiriman ulang menggantikan kode aktif sebelumnya. Penerimaan ganda dengan kunci operasi sama mengembalikan hasil awal. Kunci baru setelah undangan dipakai ditolak.
 - Pengaturan faktor kedua memerlukan login dalam 10 menit terakhir dan pemeriksaan ulang kata sandi. Kunci awal berlaku lima menit. Kode TOTP satu kali per interval 30 detik. Bukti verifikasi khusus sesi berlaku 10 menit. Lima kegagalan beruntun menahan percobaan selama lima menit.
-- Satu kode pemulihan memberi akses sementara sekali pakai setelah login baru. Penggantian perangkat autentikator, penerbitan ulang kode pemulihan dan pemulihan akun melalui dukungan belum tersedia. Akun keuangan dan platform belum diaktifkan. PIN perangkat ditolak sampai otorisasi perangkat tersedia.
+- Satu kode pemulihan memberi akses sementara sekali pakai setelah login baru. Penggantian perangkat autentikator, penerbitan ulang kode pemulihan dan pemulihan akun melalui dukungan belum tersedia. Akun keuangan dan platform belum diaktifkan. PIN tetap ditolak. Otorisasi perangkat sudah ada, tetapi RC2 belum memuat operasi PIN.
 - Perubahan peran menaikkan versi keanggotaan dan otorisasi, membatalkan undangan yang diterbitkan anggota itu serta mencabut sesi lama di usaha terkait. Pencabutan satu sesi hanya memengaruhi sesi tersebut di usaha itu. Hak diperiksa pada permintaan berikut. Halaman pengaturan memeriksa sesi setiap 3,2 detik saat terlihat dan saat mendapat fokus. Bila pemeriksaan gagal, layar dikunci tanpa menghapus isian atau kode pemulihan.
 - File uji tersimpan di basis lokal dengan hak unduh lima menit per sesi, anggota, outlet dan versi otorisasi. Pengujian memakai pekerjaan ekspor katalog sintetis. Belum ada ekspor produksi, pengiriman notifikasi hasil ekspor, URL R2 atau sinkronisasi pencabutan untuk perangkat offline.
 
@@ -78,6 +86,8 @@ Izin kasir adalah penanda otorisasi. Layanan transaksi komersial belum dibuka. A
 | GET /iam/outlets dan POST /iam/outlets/{id}/activate | Perluasan lokal untuk mengelola draf dan arsip serta mengaktifkan outlet. |
 | GET /audit-events | readAudit. Riwayat usaha aktif untuk pemilik terverifikasi. |
 | GET /iam/alerts, POST /iam/alerts/{id}/follow dan POST /iam/deliveries/{id}/resend | Perluasan lokal untuk pemberitahuan, tindak lanjut dan kirim ulang email. |
+| POST /registers, /registers/{id}/pair-tokens, /registers/{id}/pair dan /devices/{id}/block | createRegister, issuePairToken dan pairRegister status 201, blockDevice status 200. |
+| GET /iam/registers, POST /iam/registers/{id}/archive dan POST /iam/terminal/{printer, sync, activate, writer} | Perluasan lokal untuk daftar terminal, arsip, langkah penyiapan dan tab yang memegang terminal. |
 | GET /iam/files/{id} dan POST /iam/pin | Pemeriksaan unduhan lokal dan penolakan PIN tanpa otorisasi perangkat. |
 
 Tiga perubahan utama RC2 dan penerimaan undangan memakai sesi terverifikasi, pemeriksaan Origin, CSRF dan Idempotency-Key. Pemeriksaan skema menggunakan masukan dan respons nyata dari pengujian lokal. Kontrak RC1 asli dan matriks 0.4.2 tetap disimpan sebagai acuan. Keputusan RC2 sudah mencakup 61 usulan. Perluasan lokal di luar daftar itu tidak otomatis masuk RC2.
@@ -99,9 +109,9 @@ Per 2 Januari 2027. Status per tugas mengikuti [issue GitHub](https://github.com
 
 - M00 dan M01 selesai. INI-03 lulus di GitHub CI, termasuk jalur Docker Compose.
 - M02: INI-02 memakai [profil sintetis dari literatur](INI-02-Simulasi.md) untuk pengembangan, atas keputusan pemilik produk. Belum ada wawancara. Merchant ritel nyata dengan dua outlet dan uji [alat](Perangkat.md) fisik tetap wajib sebelum pilot.
-- M03 berjalan atas keputusan pemilik produk. FR-ORG, FR-IAM, FR-OUT, FR-AUD dan FR-BIL selesai. Pembayaran langganan masih simulasi lokal. Bukti ada di [evidence/m03](evidence/m03/README.md).
+- M03 berjalan atas keputusan pemilik produk. FR-ORG, FR-IAM, FR-OUT, FR-AUD, FR-BIL dan FR-DEV selesai. Pembayaran langganan masih simulasi lokal. Terminal baru diuji di browser, belum dengan printer atau laci fisik. Bukti ada di [evidence/m03](evidence/m03/README.md).
 - INI-10A lulus lokal. INI-10B ditunda hingga sebelum pilot. VPS, domain staging, email eksternal, R2 privat, alarm serta uji pemulihan staging belum tersedia.
 
-Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya adalah FR-DEV. Belum ada perubahan pada server eksternal.
+Kode dan migrasi masih perlu ditinjau. UAT lintas modul tetap terbuka. Pekerjaan berikutnya adalah FR-OPS. Belum ada perubahan pada server eksternal.
 
 Riwayat pendaftaran ada di `docs/sources/05-history`. Indeks lengkap ada di `docs/Sources.md`. Sumber awal build ini adalah 0.5.0-local.1 dengan SHA-256 `f24e6ef3fcde1e369135c4b2ef076ba47550914fe19268341d68ac4a6fe52f40`.

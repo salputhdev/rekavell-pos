@@ -174,6 +174,14 @@ function Session() {
               </a>
             )}
           {"mfa_enabled" in q.data &&
+            ["organization.setup", "checkout.use"].some((x) =>
+              q.data?.permissions.includes(x),
+            ) && (
+              <a className="btn" data-v="outline" href="/settings/terminal">
+                Terminal kasir
+              </a>
+            )}
+          {"mfa_enabled" in q.data &&
             q.data.permissions.includes("organization.setup") && (
               <a className="btn" data-v="outline" href="/billing">
                 Paket dan tagihan

@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import type { PoolClient } from "pg";
-import type { z } from "zod";
+import { z } from "zod";
 import { db } from "../../packages/db/index";
 import { audit } from "../../packages/db/audit";
+import { permissions } from "../../packages/domain/iam";
 import { openTrial } from "../../packages/db/plan";
 import type {
   Profile,
@@ -26,6 +27,16 @@ export class AccessError extends Error {
   ) {
     super(code);
   }
+}
+export function parse<T extends z.ZodType>(schema: T, v: unknown): z.output<T> {
+  const r = schema.safeParse(v);
+  if (!r.success) throw new AccessError(422, "INVALID_INPUT");
+  return r.data;
+}
+// A malformed ID names nothing in this business, the same as a foreign one.
+export function target(id: string) {
+  if (!z.uuid().safeParse(id).success) throw new AccessError(404, "NOT_FOUND");
+  return id;
 }
 async function transaction<T>(p: Principal, fn: (c: PoolClient) => Promise<T>) {
   const c = await db.connect();
@@ -175,8 +186,8 @@ export function create(
       [t, o],
     );
     await c.query(
-      `insert into pos.role_assignment(tenant_id,membership_id,role_code,permissions) values($1,$2,'owner','["organization.setup","iam.manage","report.download","document.read"]')`,
-      [t, m],
+      `insert into pos.role_assignment(tenant_id,membership_id,role_code,permissions) values($1,$2,'owner',$3)`,
+      [t, m, JSON.stringify(permissions.owner)],
     );
     await c.query(
       `insert into pos.operation(tenant_id,id,actor_ref,outlet_id,action,input_digest,status,result,completed_at) values($1,$2,$3,$4,'createTenant',$5,'committed',$6,now())`,

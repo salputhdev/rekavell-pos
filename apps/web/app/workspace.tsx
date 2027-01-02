@@ -18,7 +18,11 @@ export type Session = {
   choices: { label: string; membership_id: string; outlet_id: string }[];
   csrf: string;
 };
-export type Failure = { text: string; counts?: Record<string, number> };
+export type Failure = {
+  text: string;
+  counts?: Record<string, number>;
+  again?: () => void;
+};
 export type Read = (path: string) => Promise<Record<string, unknown>>;
 const common: Record<string, string> = {
   VERSION_STALE: "Data sudah berubah. Periksa kembali lalu ulangi.",
@@ -114,59 +118,89 @@ export function useWorkspace<T>(
     path: string | ((f: FormData) => string),
     make: (f: FormData) => unknown,
     message: string,
-    done?: () => unknown,
+    done?: (result: unknown) => unknown,
+    refused?: (code: string) => void,
   ) {
     return async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       if (!s || guard.current) return;
       const form = e.currentTarget,
-        fields = new FormData(form),
-        content = make(fields);
-      if (!content) return;
-      const target = typeof path === "string" ? path : path(fields),
-        body = JSON.stringify(content);
-      // An unanswered request keeps its key, so sending it again cannot repeat it.
-      if (retry.current.request !== target + body)
-        retry.current = { request: target + body, key: crypto.randomUUID() };
+        fields = new FormData(form);
+      let content: unknown;
       guard.current = true;
-      turn.current++;
-      lock(true);
-      notify("");
-      fail(undefined);
       try {
-        const res = await fetch("/api/v1" + target, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRF-Token": s.csrf,
-            "Idempotency-Key": retry.current.key,
-          },
-          body,
-        });
-        const r = await res.json();
-        if (res.status < 500) retry.current = { request: "", key: "" };
-        if (res.ok) {
+        content = await make(fields);
+      } catch (e) {
+        fail({ text: (e as Error).message });
+      }
+      if (!content) {
+        guard.current = false;
+        return;
+      }
+      await send(
+        s.csrf,
+        typeof path === "string" ? path : path(fields),
+        JSON.stringify(content),
+        async (r) => {
           form.reset();
           notify(message);
-          await done?.();
-        } else
-          fail({
-            text:
-              messages[r.code] ??
-              common[r.code] ??
-              "Tindakan belum berhasil. Periksa sesi dan coba lagi.",
-            counts: r.details?.counts,
-          });
-      } catch {
-        fail({
-          text: "Respons terputus. Kirim lagi isian yang sama, hasilnya tidak akan tercatat dua kali.",
-        });
-      } finally {
-        await refresh(true);
-        guard.current = false;
-        lock(false);
-      }
+          await done?.(r);
+        },
+        refused,
+      );
     };
+  }
+  async function send(
+    csrf: string,
+    target: string,
+    body: string,
+    saved: (result: unknown) => Promise<void>,
+    refused?: (code: string) => void,
+  ) {
+    // An unanswered request keeps its key, so sending it again cannot repeat it.
+    if (retry.current.request !== target + body)
+      retry.current = { request: target + body, key: crypto.randomUUID() };
+    guard.current = true;
+    turn.current++;
+    lock(true);
+    notify("");
+    fail(undefined);
+    try {
+      const res = await fetch("/api/v1" + target, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrf,
+          "Idempotency-Key": retry.current.key,
+        },
+        body,
+      });
+      const r = await res.json();
+      if (res.status < 500) retry.current = { request: "", key: "" };
+      if (res.ok) await saved(r);
+      else {
+        refused?.(r.code);
+        fail({
+          text:
+            messages[r.code] ??
+            common[r.code] ??
+            "Tindakan belum berhasil. Periksa sesi dan coba lagi.",
+          counts: r.details?.counts,
+        });
+      }
+    } catch {
+      // The form may be gone once the server has saved it. Offer the same request.
+      fail({
+        text: "Respons terputus. Kirim lagi isian yang sama, hasilnya tidak akan tercatat dua kali.",
+        again: () => {
+          if (!guard.current) void send(csrf, target, body, saved, refused);
+        },
+      });
+    } finally {
+      await refresh(true);
+      guard.current = false;
+      lock(false);
+    }
   }
   const choice = s?.choices.find(
     (x) => x.membership_id === s.membership_id && x.outlet_id === s.outlet_id,
@@ -188,6 +222,7 @@ export function useWorkspace<T>(
 const pages = [
   ["/settings", "Tim"],
   ["/outlets", "Outlet"],
+  ["/settings/terminal", "Terminal"],
   ["/audit", "Riwayat"],
   ["/billing", "Paket"],
   ["/", "Akses usaha"],
@@ -254,6 +289,11 @@ export function Workspace({
               <div className="iam-alert" role="alert">
                 <p>{error.text}</p>
                 {extra}
+                {error.again && (
+                  <Action variant="outline" onClick={error.again}>
+                    Kirim ulang
+                  </Action>
+                )}
               </div>
             )}
             {status && (

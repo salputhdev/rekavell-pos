@@ -38,7 +38,14 @@
   font-weight: 650;
 }
 @media (max-width: 740px) {
+  .rv .iam header div:has(nav) {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    padding: 8px 0;
+  }
   .rv .iam header nav {
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 0 14px;
   }
 }

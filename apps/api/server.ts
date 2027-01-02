@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { mfaEnabled } from "./factor";
 import { PAY_PATH, iam, iamPath } from "./iam";
+import { made, type Client } from "./terminal";
 import { simulatePayment } from "./payment-sim";
 import { PAYMENT_PATH, paymentRoute } from "./platform-payment";
 import { localOrg } from "../../packages/db/local";
@@ -130,6 +131,18 @@ export async function start(port = 3101) {
         )
           return error(res, 403, "CSRF_INVALID");
         const p = { subject: s.user.id, sid: s.session.id };
+        const client: Client = {
+          cookie: req.get("cookie"),
+          agent: req.get("user-agent"),
+          keep: (name, value) =>
+            void res.cookie(name, value, {
+              httpOnly: true,
+              sameSite: "strict",
+              secure: origin.startsWith("https://"),
+              path: "/api/v1",
+              maxAge: 400 * 86400000,
+            }),
+        };
         if (org && req.method === "GET" && iamPath(req.path, "GET")) {
           const result = await iam(
             p,
@@ -138,6 +151,7 @@ export async function start(port = 3101) {
             undefined,
             String(res.get("X-Request-Id")),
             true,
+            client,
           );
           return res.json(result);
         }
@@ -171,6 +185,8 @@ export async function start(port = 3101) {
               data,
               req.get("Idempotency-Key"),
               requestID,
+              false,
+              client,
             );
             if (req.path === PAY_PATH)
               return res.json(
@@ -186,7 +202,7 @@ export async function start(port = 3101) {
                   "/invitations",
                   "/outlets",
                   "/iam/subscription/invoices",
-                ].includes(req.path)
+                ].includes(req.path) || made(req.path)
                   ? 201
                   : 200,
               )
@@ -215,6 +231,7 @@ export async function start(port = 3101) {
             input.data,
             key.data,
             String(res.get("X-Request-Id")),
+            client.cookie,
           );
           if (typeof result === "number")
             return error(

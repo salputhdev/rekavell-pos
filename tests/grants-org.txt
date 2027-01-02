@@ -3,7 +3,18 @@ pos_runtime pos.active_handle INSERT,SELECT
 pos_runtime pos.audit_event INSERT,SELECT
 pos_runtime pos.consumer_inbox INSERT,SELECT
 pos_runtime pos.delivery_attempt INSERT,SELECT
+pos_runtime pos.device INSERT,SELECT
+pos_runtime pos.device(revoked_at) UPDATE
+pos_runtime pos.device_binding INSERT,SELECT
+pos_runtime pos.device_binding(printer_test_at) UPDATE
+pos_runtime pos.device_binding(unpaired_at) UPDATE
+pos_runtime pos.device_cursor INSERT,SELECT
+pos_runtime pos.device_epoch INSERT,SELECT
+pos_runtime pos.device_epoch(closed_at) UPDATE
+pos_runtime pos.device_session INSERT,SELECT
 pos_runtime pos.document INSERT,SELECT
+pos_runtime pos.drawer INSERT,SELECT
+pos_runtime pos.drawer(archived_at) UPDATE
 pos_runtime pos.entitlement INSERT,SELECT
 pos_runtime pos.entitlement(enabled) UPDATE
 pos_runtime pos.entitlement(quota) UPDATE
@@ -16,6 +27,7 @@ pos_runtime pos.membership(version) UPDATE
 pos_runtime pos.notification_job INSERT,SELECT
 pos_runtime pos.notification_job(next_attempt_at) UPDATE
 pos_runtime pos.notification_job(state) UPDATE
+pos_runtime pos.offline_grant(state) UPDATE
 pos_runtime pos.onboarding_step INSERT,SELECT
 pos_runtime pos.operation INSERT,SELECT,UPDATE
 pos_runtime pos.outbox INSERT,SELECT,UPDATE
@@ -24,6 +36,9 @@ pos_runtime pos.outlet(archived_at) UPDATE
 pos_runtime pos.outlet(cutoff) UPDATE
 pos_runtime pos.outlet(version) UPDATE
 pos_runtime pos.outlet_policy INSERT,SELECT
+pos_runtime pos.pair_token INSERT,SELECT
+pos_runtime pos.pair_token(expires_at) UPDATE
+pos_runtime pos.pair_token(used_at) UPDATE
 pos_runtime pos.platform_inbox INSERT,SELECT
 pos_runtime pos.platform_invoice INSERT,SELECT
 pos_runtime pos.platform_invoice(paid_at) UPDATE
@@ -36,6 +51,8 @@ pos_runtime pos.platform_invoice_term(period_to) UPDATE
 pos_runtime pos.projection_cursor INSERT,SELECT,UPDATE
 pos_runtime pos.quota_usage INSERT,SELECT
 pos_runtime pos.quota_usage(used) UPDATE
+pos_runtime pos.register INSERT,SELECT
+pos_runtime pos.register(archived_at) UPDATE
 pos_runtime pos.report_job(file_key) UPDATE
 pos_runtime pos.report_job(state) UPDATE
 pos_runtime pos.role_assignment INSERT,SELECT
@@ -56,6 +73,9 @@ pos_runtime pos.subscription(starts_at) UPDATE
 pos_runtime pos.subscription(state) UPDATE
 pos_runtime pos.tenant INSERT,SELECT
 pos_runtime pos.tenant(version) UPDATE
+pos_runtime pos.terminal INSERT,SELECT
+pos_runtime pos.terminal(activated_at) UPDATE
+pos_runtime pos.terminal(writer) UPDATE
 pos_runtime public.account DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.pos_factor INSERT,SELECT,UPDATE
 pos_runtime public.pos_first_business INSERT,SELECT
@@ -69,4 +89,4 @@ pos_runtime public.session DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.user DELETE,INSERT,SELECT,UPDATE
 pos_runtime public.verification DELETE,INSERT,SELECT,UPDATE
 pos_runtime schema pos USAGE
-pos_runtime other pos tables (121) SELECT
+pos_runtime other pos tables (114) SELECT

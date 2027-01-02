@@ -2,12 +2,18 @@ import { z } from "zod";
 const titles = z.enum(["cashier", "manager", "owner"]);
 export const permissions = {
   cashier: ["checkout.use"],
-  manager: ["checkout.use", "document.read", "report.download"],
+  manager: [
+    "checkout.use",
+    "document.read",
+    "report.download",
+    "register.manage",
+  ],
   owner: [
     "organization.setup",
     "iam.manage",
     "document.read",
     "report.download",
+    "register.manage",
   ],
 };
 export const invitations = z.strictObject({

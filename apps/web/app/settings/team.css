@@ -164,6 +164,11 @@
 .rv .iam .iam-alert p {
   color: var(--danger-foreground);
 }
+.rv .iam .iam-alert .btn {
+  margin-top: 10px;
+  background: var(--surface-default);
+  color: var(--text-primary);
+}
 .rv .iam code {
   background: var(--surface-subtle);
   font-family: var(--font-mono);

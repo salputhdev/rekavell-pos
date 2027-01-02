@@ -14,7 +14,7 @@
     "check": "tsc --noEmit",
     "worker": "node --import tsx apps/worker/main.ts",
     "migrate": "node --import tsx packages/db/migrate.ts",
-    "lint": "biome lint --diagnostic-level=error apps/api/*.ts apps/worker/*.ts apps/web/app/*.tsx apps/web/app/start/*.tsx apps/web/app/settings/*.tsx apps/web/app/outlets/*.tsx apps/web/app/audit/*.tsx apps/web/app/billing/*.tsx packages/db/*.ts packages/domain/*.ts tests/*.ts && prettier --check \"apps/**/*.{tsx,ts}\" \"packages/{db,domain}/*.ts\" \"tests/*.ts\"",
+    "lint": "biome lint --diagnostic-level=error apps/api/*.ts apps/worker/*.ts apps/web/app/*.tsx apps/web/app/start/*.tsx apps/web/app/settings/*.tsx apps/web/app/settings/terminal/*.tsx apps/web/app/outlets/*.tsx apps/web/app/audit/*.tsx apps/web/app/billing/*.tsx packages/db/*.ts packages/domain/*.ts tests/*.ts && prettier --check \"apps/**/*.{tsx,ts}\" \"packages/{db,domain}/*.ts\" \"tests/*.ts\"",
     "test": "vitest run",
     "integration": "node --import tsx tests/integration.ts",
     "org": "bash scripts/org-local.sh"

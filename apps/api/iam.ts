@@ -38,7 +38,19 @@ import {
 } from "./billing";
 import { checked } from "./scope";
 import { type Identity, identify, elevated, factor } from "./factor";
-import { AccessError } from "./organization";
+import { AccessError, parse, target } from "./organization";
+import {
+  REGISTERS,
+  WRITER,
+  registers,
+  seal,
+  seen,
+  takeOver,
+  terminal,
+  terminalPath,
+  type Client,
+  type Here,
+} from "./terminal";
 import { sendInvite } from "./mail";
 
 const rolePath = /^\/memberships\/([^/]+)\/roles$/;
@@ -53,6 +65,7 @@ const changePath = /^\/subscriptions\/([^/]+)\/change$/;
 const PLAN = "/iam/subscription";
 export const PAY_PATH = PLAN + "/pay";
 export function iamPath(path: string, method: string) {
+  if (terminalPath(path, method)) return true;
   return method === "GET"
     ? [
         "/iam/team",
@@ -82,11 +95,6 @@ export function iamPath(path: string, method: string) {
         archivePath.test(path) ||
         rolePath.test(path) ||
         revokePath.test(path);
-}
-function parse<T extends z.ZodType>(schema: T, v: unknown): z.output<T> {
-  const r = schema.safeParse(v);
-  if (!r.success) throw new AccessError(422, "INVALID_INPUT");
-  return r.data;
 }
 function requireAccess(value: unknown, code = "SCOPE_DENIED"): asserts value {
   if (!value) throw new AccessError(403, code);
@@ -135,11 +143,6 @@ async function stillOwner(
     (await owner(c, scope.membership_id)) &&
     (await elevated(c, p))
   );
-}
-// A malformed ID names nothing in this business, the same as a foreign one.
-function target(id: string) {
-  if (!z.uuid().safeParse(id).success) throw new AccessError(404, "NOT_FOUND");
-  return id;
 }
 async function outlet(c: PoolClient, id: string) {
   requireAccess(
@@ -331,6 +334,7 @@ export async function iam(
   requestKey: string | undefined,
   correlation: string,
   read = false,
+  client: Client = {},
 ) {
   if (path === "/iam/pin") throw new AccessError(403, "DEVICE_REQUIRED");
   if (path.startsWith("/iam/mfa/")) return factor(p, path, data);
@@ -348,7 +352,8 @@ export async function iam(
   const changing = path.match(changePath),
     reading = path.match(planPath);
   const planWork = path.startsWith(PLAN) || changing || reading;
-  return scoped(t, async (c) => {
+  const deviceWork = terminalPath(path, read ? "GET" : "POST");
+  const done = await scoped(t, async (c) => {
     const user = await identify(c, p);
     // Every IAM writer uses the same lock, including competing last-owner changes.
     await c.query("select pg_advisory_xact_lock(hashtextextended($1,0))", [t]);
@@ -360,10 +365,11 @@ export async function iam(
       ).rowCount,
     );
     // Time may already have ended a period or started a planned change.
-    if (planWork || outletWork || path === "/iam/outlets")
+    if (planWork || outletWork || deviceWork || path === "/iam/outlets")
       await advance(c, system(t, correlation));
     let actorName = user.name,
-      o: string | null = null;
+      o: string | null = null,
+      from: Here | null = null;
     const attempt = () => {
       // An outlet retry may come from a new login or another selected outlet.
       const origin = outletWork || planWork ? [] : [p.sid, o];
@@ -372,6 +378,13 @@ export async function iam(
         hash: digest(JSON.stringify([path, ...origin, data])),
       };
     };
+    const desk = () => ({
+      tenant: t,
+      outlet: o!,
+      member: initial!.membership_id,
+      sid: p.sid,
+      client,
+    });
     const replay = async () => {
       const { k, hash } = attempt();
       const {
@@ -406,6 +419,7 @@ export async function iam(
       const m = await member(c, access.membership_id);
       actorName = m.display_name;
       o = access.outlet_id;
+      from = await seen(c, t, client.cookie, m.id, p.sid);
       const file = path.match(filePath);
       if (file) return download(c, parse(z.uuid(), file[1]), access, p);
       if (read && path === "/outlets")
@@ -442,6 +456,22 @@ export async function iam(
             membership_id: access.membership_id,
             outlet_id: access.outlet_id,
           };
+      } else if (deviceWork) {
+        const manager = access.permissions.includes("register.manage");
+        const shared = path === REGISTERS || path === WRITER;
+        requireAccess(
+          manager || (shared && access.permissions.includes("checkout.use")),
+          chief ? "MFA_REQUIRED" : "SCOPE_DENIED",
+        );
+        if (read)
+          return {
+            ...(await registers(c, desk(), from, manager)),
+            membership_id: access.membership_id,
+            outlet_id: access.outlet_id,
+          };
+        // Repeating it changes nothing, so it needs no operation or history.
+        if (path === WRITER)
+          return takeOver(c, t, access.outlet_id, client, data);
       } else {
         requireAccess(chief);
         requireAccess(await elevated(c, p), "MFA_REQUIRED");
@@ -512,6 +542,17 @@ export async function iam(
       result = await again(c, target(resending[1]));
       action = "";
       targetName = "";
+    } else if (deviceWork) {
+      const a = await terminal(c, desk(), path, data);
+      result = a.result;
+      action = a.action;
+      targetName = a.name;
+      aggregate = a.aggregate;
+      before = a.before;
+      after = a.after;
+      detail = a.detail ?? {};
+      for (const s of a.ended ?? [])
+        await cancelReports(c, s.membership_id, s.session_ref);
     } else if (planWork) {
       // These write their own history, the same way the worker does.
       const who = { tenant: t, actor: p.subject, name: actorName, correlation };
@@ -653,7 +694,11 @@ export async function iam(
             : String(result.membership_id ?? detail.membership_id)),
         before,
         after,
-        detail: { membership_id: result.membership_id, ...detail },
+        detail: {
+          membership_id: result.membership_id,
+          ...(from && { terminal: from.snapshot.register.name }),
+          ...detail,
+        },
         correlation,
       });
     if (action === "membership.changed")
@@ -679,9 +724,28 @@ export async function iam(
  values($1,$2,$3,now(),$4,$3,'outlet',$5,'outlet.archived',1,$6,'ready',now(),0)`,
         [t, k, o, correlation, result.version, { outlet_id: o }],
       );
+    if (action === "register.paired")
+      await c.query(
+        `insert into pos.outbox(tenant_id,operation_id,outlet_id,occurred_at,correlation_id,aggregate_id,aggregate_type,aggregate_version,event_type,schema_version,payload,state,next_attempt_at,attempts)
+ values($1,$2,$3,now(),$4,$5,'register',$6,'register.paired',1,$7,'ready',now(),0)`,
+        [
+          t,
+          k,
+          o,
+          correlation,
+          result.register_id,
+          result.epoch,
+          {
+            register_id: result.register_id,
+            device_id: result.device_id,
+            epoch: result.epoch,
+          },
+        ],
+      );
     if (outletWork) await measure(c, t);
-    if (role || session || closing)
+    if (role || session || closing || action === "device.blocked")
       await c.query("select pg_notify('pos_access',$1)", [t]);
     return result;
   });
+  return deviceWork ? seal(t, path, done, client) : done;
 }
