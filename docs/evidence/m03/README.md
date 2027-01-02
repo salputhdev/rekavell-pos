@@ -73,7 +73,7 @@ Uji ini juga menemukan tiga kelemahan tes, yang sudah diperbaiki: cek anggota be
 
 ### Batas
 - Ekspor memakai pekerjaan katalog sintetis dan isi berkas tersimpan di database lokal. URL R2 dan laporan nyata diuji lagi di FR-REP.
-- PIN ditolak `DEVICE_REQUIRED` sampai otorisasi perangkat tersedia di FR-DEV.
+- PIN ditolak `DEVICE_REQUIRED` tanpa otorisasi perangkat. PIN kasir tersedia sejak 2 Januari 2027, lihat bagian terakhir.
 - UAT-02 dan UAT-56 belum mencakup terminal, modul biaya dan notifikasi hasil ekspor.
 - Penggantian perangkat autentikator dan penerbitan ulang kode pemulihan belum tersedia.
 
@@ -263,5 +263,34 @@ Bila jawaban terputus setelah layanan menyimpan, formulirnya bisa sudah hilang d
 - Pembayaran, shift, jatah dan sinkron belum punya layanan, jadi barisnya sintetis. FR-SHF, FR-SAL dan FR-CSH wajib memanggil `here()` lalu `writing()` dari `apps/api/terminal.ts` di awal setiap transaksi terminal. Tanpa itu dua tab bisa menulis.
 - FR-OFF wajib menahan kiriman dari perangkat yang dicabut dan menyediakan berita acara. Nota pemulihan manual UAT-51 menunggu FR-OFF.
 - Data sinkron awal baru berisi identitas terminal. FR-CAT, FR-PRC dan FR-OFF menambahkan isinya. Kunci penulis saat tanpa jaringan dikerjakan di FR-OFF.
-- PIN tetap ditolak `DEVICE_REQUIRED`. Otorisasi perangkat sudah ada, tetapi RC2 dan DDS belum memuat operasi atau tempat menyimpan PIN.
+- PIN kasir menyusul di bagian berikut.
 - Laci yang tidak dipakai belum bisa diarsipkan atau diganti nama.
+
+## PIN kasir (FR-IAM, FR-DEV) · 2 Januari 2027
+Keputusan pemilik produk: PIN kasir masuk V1, enam angka. Dasarnya PRD V1 ("PIN cepat terikat perangkat") dan SDD ("PIN lokal hanya membuka sesi perangkat yang sudah diberi izin"). Batas percobaan, masa sesi dan cakupan izin di bawah adalah pilihan implementasi.
+
+Kontrak RC2 dan DDS tidak berubah. Migrasi lokal `009_pin_local.sql` menambah `pos.device_pin` dan `public.pos_pin_session`. Tabel kedua sengaja tanpa RLS: isinya hanya mengurangi hak, jadi harus terbaca dari usaha mana pun.
+
+### Perilaku
+| Hal | Aturan |
+|---|---|
+| Buat | Petugas dengan izin kasir membuat PIN sendiri di terminal aktif, dengan kata sandinya. Angka berurutan dan angka sama semua ditolak. Lima kata sandi salah menahan lima menit |
+| Simpan | Hanya HMAC dengan kunci server, usaha, perangkat dan anggota. PIN tidak masuk riwayat, operasi atau log |
+| Masuk | Halaman masuk di perangkat terpasang menampilkan nama petugas yang punya PIN di sana, lalu enam angka. Outlet langsung terpilih. Masuk dengan email tetap ada |
+| Hak | Hanya `checkout.use` di outlet perangkat, juga untuk manajer. Tim, terminal, usaha baru, undangan dan verifikasi kedua ditolak `PASSWORD_REQUIRED` |
+| Salah PIN | Lima kali menahan lima menit. Sepuluh kali mematikan PIN dan tercatat di riwayat. PIN baru memerlukan kata sandi. Petugas lain tidak ikut tertahan |
+| Berakhir | Saat browser ditutup, paling lama 24 jam. Ganti petugas mengakhiri sesi sebelumnya di browser itu. Perubahan peran dan pencabutan perangkat membatalkan sesi dan PIN |
+
+### Pembuktian
+`tests/pin.ts` menguji layanan, `tests/terminal-browser.ts` menguji layar sentuh 360 piksel sampai 1440 piksel, terang dan gelap. Dua puluh delapan kerusakan sengaja di layanan: putaran pertama meloloskan enam, lalu tes ditambah. Dua tersisa tidak mengubah hasil karena diperiksa lagi di lapisan berikutnya: keanggotaan oleh RLS, tanda tangan perangkat oleh `here()`.
+
+`scripts/native-qa.sh` lulus di salinan dengan port 55433, 56380 dan 25253: `pin-native.log`. Contoh layar: `shots/pin-names.png`, `shots/pin-wrong.png`.
+
+### Perbaikan ikutan
+- Pesan gagal masuk di mode gelap memakai teks putih di atas latar terang. axe melaporkan kontras tepat 1:1 sebagai belum pasti, jadi tidak menggagalkan tes. Warnanya diperbaiki dan `tests/axe.ts` sekarang menolaknya.
+- Tautan di halaman Sesi aktif setinggi 36 piksel, di bawah target sentuh 44 piksel. Sudah diperbesar.
+
+### Batas
+- Masuk dengan PIN memerlukan koneksi. Membuka terminal dengan PIN saat tanpa jaringan dikerjakan di FR-OFF.
+- PIN bukan persetujuan atasan. Modul yang memerlukan persetujuan tidak boleh menganggap sesi PIN manajer sebagai persetujuan.
+- Petugas membuat PIN di setiap perangkat yang dipakainya.

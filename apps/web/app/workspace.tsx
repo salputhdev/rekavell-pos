@@ -15,6 +15,7 @@ export type Session = {
   outlet_id?: string;
   authz_version?: string;
   permissions: string[];
+  pin?: boolean;
   choices: { label: string; membership_id: string; outlet_id: string }[];
   csrf: string;
 };
@@ -31,6 +32,8 @@ const common: Record<string, string> = {
   SCOPE_DENIED: "Akses berubah. Pilih ulang usaha dan outlet.",
   PLAN_READONLY:
     "Masa bayar sudah berakhir. Bayar tagihan di halaman Paket untuk membuka tindakan ini.",
+  PASSWORD_REQUIRED:
+    "Anda masuk dengan PIN. Keluar, lalu masuk dengan email dan kata sandi untuk tindakan ini.",
   INVALID_INPUT: "Periksa kembali isian formulir.",
 };
 export const badge = (s: Session) =>

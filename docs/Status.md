@@ -68,7 +68,8 @@ Izin kasir adalah penanda otorisasi. Layanan transaksi komersial belum dibuka. A
 
 - Undangan berlaku 24 jam, hanya untuk email terverifikasi yang dituju. Pengiriman ulang menggantikan kode aktif sebelumnya. Penerimaan ganda dengan kunci operasi sama mengembalikan hasil awal. Kunci baru setelah undangan dipakai ditolak.
 - Pengaturan faktor kedua memerlukan login dalam 10 menit terakhir dan pemeriksaan ulang kata sandi. Kunci awal berlaku lima menit. Kode TOTP satu kali per interval 30 detik. Bukti verifikasi khusus sesi berlaku 10 menit. Lima kegagalan beruntun menahan percobaan selama lima menit.
-- Satu kode pemulihan memberi akses sementara sekali pakai setelah login baru. Penggantian perangkat autentikator, penerbitan ulang kode pemulihan dan pemulihan akun melalui dukungan belum tersedia. Akun keuangan dan platform belum diaktifkan. PIN tetap ditolak. Otorisasi perangkat sudah ada, tetapi RC2 belum memuat operasi PIN.
+- Satu kode pemulihan memberi akses sementara sekali pakai setelah login baru. Penggantian perangkat autentikator, penerbitan ulang kode pemulihan dan pemulihan akun melalui dukungan belum tersedia. Akun keuangan dan platform belum diaktifkan.
+- PIN kasir enam angka dibuat oleh petugas sendiri di terminal aktif dengan kata sandinya, dan hanya berlaku di perangkat itu. Sesi PIN hanya memiliki izin kasir di outlet perangkat, paling lama 24 jam. Lima kali salah menahan PIN lima menit, sepuluh kali mematikannya. Perubahan peran dan pencabutan perangkat membatalkannya. Aturan lengkap ada di [evidence/m03](evidence/m03/README.md).
 - Perubahan peran menaikkan versi keanggotaan dan otorisasi, membatalkan undangan yang diterbitkan anggota itu serta mencabut sesi lama di usaha terkait. Pencabutan satu sesi hanya memengaruhi sesi tersebut di usaha itu. Hak diperiksa pada permintaan berikut. Halaman pengaturan memeriksa sesi setiap 3,2 detik saat terlihat dan saat mendapat fokus. Bila pemeriksaan gagal, layar dikunci tanpa menghapus isian atau kode pemulihan.
 - File uji tersimpan di basis lokal dengan hak unduh lima menit per sesi, anggota, outlet dan versi otorisasi. Pengujian memakai pekerjaan ekspor katalog sintetis. Belum ada ekspor produksi, pengiriman notifikasi hasil ekspor, URL R2 atau sinkronisasi pencabutan untuk perangkat offline.
 
@@ -88,7 +89,9 @@ Izin kasir adalah penanda otorisasi. Layanan transaksi komersial belum dibuka. A
 | GET /iam/alerts, POST /iam/alerts/{id}/follow dan POST /iam/deliveries/{id}/resend | Perluasan lokal untuk pemberitahuan, tindak lanjut dan kirim ulang email. |
 | POST /registers, /registers/{id}/pair-tokens, /registers/{id}/pair dan /devices/{id}/block | createRegister, issuePairToken dan pairRegister status 201, blockDevice status 200. |
 | GET /iam/registers, POST /iam/registers/{id}/archive dan POST /iam/terminal/{printer, sync, activate, writer} | Perluasan lokal untuk daftar terminal, arsip, langkah penyiapan dan tab yang memegang terminal. |
-| GET /iam/files/{id} dan POST /iam/pin | Pemeriksaan unduhan lokal dan penolakan PIN tanpa otorisasi perangkat. |
+| GET /iam/files/{id} | Pemeriksaan unduhan lokal. |
+| POST /iam/pin | Perluasan lokal untuk membuat PIN kasir dengan kata sandi. Ditolak tanpa otorisasi perangkat. |
+| GET /iam/pin dan POST /iam/pin/open | Perluasan lokal tanpa login. Cookie perangkat yang sah wajib ada. Daftar nama petugas dan masuk dengan PIN. |
 
 Tiga perubahan utama RC2 dan penerimaan undangan memakai sesi terverifikasi, pemeriksaan Origin, CSRF dan Idempotency-Key. Pemeriksaan skema menggunakan masukan dan respons nyata dari pengujian lokal. Kontrak RC1 asli dan matriks 0.4.2 tetap disimpan sebagai acuan. Keputusan RC2 sudah mencakup 61 usulan. Perluasan lokal di luar daftar itu tidak otomatis masuk RC2.
 

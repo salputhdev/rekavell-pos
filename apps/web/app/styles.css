@@ -4,6 +4,8 @@
 .rv .access .brand{gap:var(--space-2);font-size:var(--text-md)}
 .rv .access h1{font-size:var(--text-2xl);font-weight:700;line-height:1.25}
 .rv .access p{color:var(--text-secondary)}
+/* The kit has no dark danger surface for the system theme, so keep its own pair. */
+.rv .access .alr[data-t=danger]{color:var(--danger-foreground)}
 .rv .access form{gap:var(--space-4)}
 .rv .access .inp,.rv .access button{min-height:var(--touch-target)}
 .rv .access .inp{font-size:var(--text-md)}

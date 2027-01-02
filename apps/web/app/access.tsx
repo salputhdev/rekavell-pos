@@ -8,6 +8,7 @@ import type { components } from "../../../packages/contract/schema";
 type Session = components["schemas"]["GetSessionResult"] & {
   choices: Choice[];
   csrf: string;
+  pin?: boolean;
 };
 export function Access({
   session,
@@ -70,7 +71,8 @@ export function Access({
             ? selected.label
             : "Akses usaha belum dipilih."}
       </p>
-      {session.choices.length > 0 && (
+      {/* A PIN opens one outlet, so there is nothing to choose. */}
+      {!session.pin && session.choices.length > 0 && (
         <div className="fld">
           <label htmlFor="scope">Usaha dan outlet</label>
           <select
@@ -89,7 +91,7 @@ export function Access({
           </select>
         </div>
       )}
-      {session.choices.length > 0 && (
+      {!session.pin && session.choices.length > 0 && (
         <Action disabled={busy || picked === ""} onClick={choose}>
           Gunakan akses
         </Action>

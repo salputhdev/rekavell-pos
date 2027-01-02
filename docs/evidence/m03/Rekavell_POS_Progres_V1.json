@@ -151,7 +151,7 @@
         true,
         true
       ],
-      "notes": "01-01-2027. SKU sama, berkas lintas usaha, anggota, sesi dan outlet ditolak. Nama audit bertahan. Kode pemulihan tidak hilang saat koneksi putus. Terbuka: R2 dan laporan FR-REP, PIN FR-DEV. docs/evidence/m03/README.md"
+      "notes": "01-01-2027. SKU sama, berkas lintas usaha, anggota, sesi dan outlet ditolak. Nama audit bertahan. Kode pemulihan tidak hilang saat koneksi putus. Terbuka: R2 dan laporan FR-REP. docs/evidence/m03/README.md"
     },
     "FR-OUT": {
       "checks": [
@@ -203,7 +203,7 @@
         false,
         false
       ],
-      "notes": "02-01-2027. Kode sekali pakai, uji alat, sinkron awal, satu tab penulis, pindah, cabut dengan karantina, arsip. Dua admin satu register terakhir. Terbuka: alat fisik INT-04, pembayaran FR-CSH, shift FR-SHF, berita acara FR-OFF, PIN belum ada di RC2. docs/evidence/m03/README.md"
+      "notes": "02-01-2027. Kode sekali pakai, uji alat, sinkron awal, satu tab penulis, pindah, cabut dengan karantina, arsip. Dua admin satu register terakhir. Terbuka: alat fisik INT-04, pembayaran FR-CSH, shift FR-SHF, berita acara dan PIN tanpa jaringan FR-OFF. PIN kasir 6 angka selesai. docs/evidence/m03/README.md"
     }
   }
 }

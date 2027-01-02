@@ -50,6 +50,54 @@ export async function mfaEnabled(p: Identity) {
     c.release();
   }
 }
+async function own(c: PoolClient, p: Identity) {
+  await c.query(
+    "insert into public.pos_factor(subject_id) values($1) on conflict do nothing",
+    [p.subject],
+  );
+  const {
+    rows: [f],
+  } = await c.query(
+    "select *,retry_at>now() as locked,pending_until>now() as pending from public.pos_factor where subject_id=$1 for update",
+    [p.subject],
+  );
+  return f;
+}
+const missed = (c: PoolClient, p: Identity) =>
+  c.query(
+    `update public.pos_factor set failures=(failures+1)%5,retry_at=case when failures>=4 then now()+interval '5 minutes' end where subject_id=$1`,
+    [p.subject],
+  );
+async function knows(c: PoolClient, p: Identity, password: string) {
+  const {
+    rows: [a],
+  } = await c.query(
+    'select password from public.account where "userId"=$1 and "providerId"=\'credential\'',
+    [p.subject],
+  );
+  return (
+    !!a?.password && (await verifyPassword({ hash: a.password, password }))
+  );
+}
+// Asks for the password again. Success leaves the count alone: it is shared
+// with the authenticator, and a known password must not buy more code guesses.
+export async function confirm(p: Identity, password: string) {
+  const c = await db.connect();
+  try {
+    await c.query("begin");
+    await identify(c, p);
+    if ((await own(c, p)).locked) throw new AccessError(429, "PASSWORD_LIMIT");
+    const right = await knows(c, p, password);
+    if (!right) await missed(c, p);
+    await c.query("commit");
+    if (!right) throw new AccessError(403, "PASSWORD_INVALID");
+  } catch (e) {
+    await c.query("rollback");
+    throw e;
+  } finally {
+    c.release();
+  }
+}
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 // Enrollment requires the password again. The short-lived proof belongs only to this login.
 export async function factor(p: Identity, action: string, data: unknown) {
@@ -64,22 +112,10 @@ export async function factor(p: Identity, action: string, data: unknown) {
   try {
     await c.query("begin");
     const user = await identify(c, p);
-    await c.query(
-      "insert into public.pos_factor(subject_id) values($1) on conflict do nothing",
-      [p.subject],
-    );
-    const {
-      rows: [f],
-    } = await c.query(
-      "select *,retry_at>now() as locked,pending_until>now() as pending from public.pos_factor where subject_id=$1 for update",
-      [p.subject],
-    );
+    const f = await own(c, p);
     if (f.locked) throw new AccessError(429, "MFA_LIMIT");
     const reject = async () => {
-      await c.query(
-        `update public.pos_factor set failures=(failures+1)%5,retry_at=case when failures>=4 then now()+interval '5 minutes' end where subject_id=$1`,
-        [p.subject],
-      );
+      await missed(c, p);
       await c.query("commit");
       throw new AccessError(403, "MFA_INVALID");
     };
@@ -87,20 +123,7 @@ export async function factor(p: Identity, action: string, data: unknown) {
     if ("password" in parsed.data) {
       if (f.confirmed) throw new AccessError(409, "MFA_ALREADY_ENABLED");
       if (!user.recent) throw new AccessError(403, "LOGIN_REQUIRED");
-      const {
-        rows: [a],
-      } = await c.query(
-        'select password from public.account where "userId"=$1 and "providerId"=\'credential\'',
-        [p.subject],
-      );
-      if (
-        !a?.password ||
-        !(await verifyPassword({
-          hash: a.password,
-          password: parsed.data.password,
-        }))
-      )
-        return await reject();
+      if (!(await knows(c, p, parsed.data.password))) return await reject();
       const secret = randomBytes(24).toString("hex");
       await c.query(
         "update public.pos_factor set secret_box=$2,pending_until=now()+interval '5 minutes' where subject_id=$1",

@@ -16,6 +16,7 @@ import {
   testPrinter,
   type Hold,
 } from "../../packages/domain/terminal";
+import { PIN_LIMIT } from "../../packages/domain/pin";
 import { AccessError, parse, target } from "./organization";
 import { commercial, quota, seat } from "./quota";
 // What the HTTP layer knows about the browser, and how to answer with a cookie.
@@ -57,7 +58,7 @@ export const made = (path: string) =>
   path === "/registers" || tokenPath.test(path) || pairPath.test(path);
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
-const sign = (s: string) =>
+export const sign = (s: string) =>
   createHmac("sha256", process.env.BETTER_AUTH_SECRET!).update(s).digest();
 // Derived, not stored: a repeated request gets the same code back while the
 // database only holds its digest.
@@ -85,6 +86,19 @@ function proven(tenant: string, cookie = "") {
     Buffer.from(proofOf(tenant, m[1], m[2])),
   );
   return good ? { device: m[1], binding: m[2] } : null;
+}
+// Businesses this browser holds a signed proof for, before anyone signs in.
+export function paired(cookie = "") {
+  return [...cookie.matchAll(/(?:^|;\s*)pos_device_([0-9a-f]{32})=/g)].flatMap(
+    ([, id]) => {
+      const tenant = id.replace(
+        /^(.{8})(.{4})(.{4})(.{4})(.{12})$/,
+        "$1-$2-$3-$4-$5",
+      );
+      const p = proven(tenant, cookie);
+      return p ? [{ tenant, device: p.device }] : [];
+    },
+  );
 }
 // Runs after commit, so a failed pairing never replaces a working cookie.
 export function seal(
@@ -155,7 +169,7 @@ export async function here(c: PoolClient, tenant: string, cookie?: string) {
   };
 }
 export type Here = NonNullable<Awaited<ReturnType<typeof here>>>;
-function mine(h: Here | null, outlet: string) {
+export function mine(h: Here | null, outlet: string) {
   if (!h) throw new AccessError(409, "DEVICE_REQUIRED");
   if (h.state === "blocked") throw new AccessError(403, "DEVICE_BLOCKED");
   if (h.snapshot.outlet.id !== outlet)
@@ -625,7 +639,15 @@ export async function registers(
   h: Here | null,
   manager: boolean,
 ) {
+  const {
+    rows: [pin],
+  } = await c.query(
+    `select p.failures>=$3 locked from pos.device_pin p join pos.membership m on m.id=p.membership_id and m.authz_version=p.authz_version
+ where p.device_id=$1 and m.id=$2`,
+    [h?.snapshot.device_id ?? null, w.member, PIN_LIMIT],
+  );
   const device = h && {
+    pin: !pin ? "none" : pin.locked ? "locked" : "set",
     label: h.label,
     state: h.state,
     elsewhere: h.snapshot.outlet.id !== w.outlet,

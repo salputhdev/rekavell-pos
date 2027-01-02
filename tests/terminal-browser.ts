@@ -208,6 +208,59 @@ try {
   assert.equal(await tablet.getByText("Cabut terminal").count(), 0);
   await inspect(tablet, "cashier");
 
+  // The cashier picks a PIN, leaves, and comes back with six digits.
+  const mine = tablet.getByRole("region", { name: "PIN kasir" });
+  const choose = async (
+    pin: string,
+    again = pin,
+    secret: string = nadia.password,
+  ) => {
+    await mine.getByLabel("PIN baru").fill(pin);
+    await mine.getByLabel("Ulangi PIN").fill(again);
+    await mine.getByLabel("Kata sandi akun").fill(secret);
+    await mine.getByRole("button", { name: /PIN/ }).tap();
+  };
+  await choose("123456");
+  await tablet.getByText(/terlalu mudah ditebak/).waitFor();
+  await choose("482915", "482916");
+  await tablet.getByText("Kedua PIN belum sama.").waitFor();
+  await choose("482915", "482915", "salah-sandi");
+  await tablet.getByText(/Kata sandi salah/).waitFor();
+  await mine.getByText("Belum dibuat").waitFor();
+  await choose("482915");
+  await tablet.getByText(/PIN tersimpan/).waitFor();
+  await mine.getByText("Aktif", { exact: true }).waitFor();
+  await inspect(tablet, "pin-set");
+  await tablet.goto(url);
+  await button(tablet, "Keluar").tap();
+  await tablet.getByRole("heading", { name: "Siapa yang bertugas?" }).waitFor();
+  await tablet.getByText("Kasir 2 · Outlet Utama").waitFor();
+  await inspect(tablet, "pin-names");
+  // The e-mail form stays one tap away, in both directions.
+  await button(tablet, "Masuk dengan email").tap();
+  await tablet.getByLabel("Email").waitFor();
+  await button(tablet, "Masuk dengan PIN").tap();
+  await button(tablet, "Nadia").tap();
+  const digits = tablet.getByLabel("PIN, 6 angka");
+  await digits.fill("111111");
+  await tablet.getByText("PIN salah. Coba lagi.").waitFor();
+  assert.equal(await digits.inputValue(), "");
+  await tablet.waitForFunction(() => document.activeElement?.id === "pin");
+  await inspect(tablet, "pin-wrong");
+  await tablet.keyboard.type("482915");
+  await tablet.getByRole("heading", { name: "Sesi aktif" }).waitFor();
+  // The outlet is already chosen, and only cashier pages are offered.
+  await tablet.getByText(/Masuk dengan PIN, hanya untuk kasir/).waitFor();
+  await tablet.getByRole("status").getByText(place).waitFor();
+  assert.equal(
+    await tablet.getByRole("link", { name: "Tim dan akses" }).count(),
+    0,
+  );
+  await inspect(tablet, "pin-in");
+  await tablet.getByRole("link", { name: "Terminal kasir" }).tap();
+  await there.getByText(/Tab ini memegang terminal/).waitFor();
+  assert.equal(await mine.count(), 0);
+
   // The tablet is lost with an open shift. Its login ends, the reason stays.
   const {
     rows: [e],
@@ -265,7 +318,7 @@ try {
   await admin.query("delete from public.pos_stepup");
   await owner.getByRole("heading", { name: "Verifikasi pemilik" }).waitFor();
   console.log(
-    "PASS TERMINAL browser pair with lost reply, printed ticket only, both checks required, first sync, activation, second tab refused and takeover, typed code on a tablet, cashier on the same device, quarantine with reasons and recovery, 360/768/1024/1440 light and dark",
+    "PASS TERMINAL browser pair with lost reply, printed ticket only, both checks required, first sync, activation, second tab refused and takeover, typed code on a tablet, cashier on the same device, PIN chosen and used with six digits, quarantine with reasons and recovery, 360/768/1024/1440 light and dark",
   );
 } finally {
   await browser.close();

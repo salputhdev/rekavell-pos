@@ -21,6 +21,7 @@ CONTRACT_SAMPLE="$tmp/billing" node --import tsx tests/billing.ts
 python3 scripts/active-contract.py "$tmp/billing" billing
 CONTRACT_SAMPLE="$tmp/terminal" node --import tsx tests/terminal.ts
 python3 scripts/active-contract.py "$tmp/terminal" terminal
+ENABLE_LIVE=1 node --import tsx tests/pin.ts
 node --import tsx tests/roles.ts tests/grants-org.txt
 admin=$MIGRATION_URL
 unset MIGRATION_URL PG_PASSWORD PGPASSWORD RUNTIME_PASSWORD
